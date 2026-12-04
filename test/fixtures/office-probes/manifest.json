@@ -418,5 +418,329 @@
       7,
       null
     ]
+  },
+  "odt-roman-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "roman-style",
+    "numbering": [
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "vii",
+      "8"
+    ],
+    "starts": [
+      7,
+      null
+    ],
+    "styles": [
+      "lowerRoman",
+      "decimal"
+    ]
+  },
+  "word-roman-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "roman-style",
+    "normalized_format": "docx",
+    "numbering": [
+      true,
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "vii",
+      "8"
+    ],
+    "starts": [
+      null,
+      7,
+      null
+    ],
+    "styles": [
+      "decimal",
+      "lowerRoman",
+      "decimal"
+    ]
+  },
+  "odt-roman-upper-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "roman-upper-style",
+    "numbering": [
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "VII",
+      "8"
+    ],
+    "starts": [
+      7,
+      null
+    ],
+    "styles": [
+      "upperRoman",
+      "decimal"
+    ]
+  },
+  "word-roman-upper-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "roman-upper-style",
+    "normalized_format": "docx",
+    "numbering": [
+      true,
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "VII",
+      "8"
+    ],
+    "starts": [
+      null,
+      7,
+      null
+    ],
+    "styles": [
+      "decimal",
+      "upperRoman",
+      "decimal"
+    ]
+  },
+  "odt-letter-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "letter-style",
+    "numbering": [
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "g",
+      "8"
+    ],
+    "starts": [
+      7,
+      null
+    ],
+    "styles": [
+      "lowerLetter",
+      "decimal"
+    ]
+  },
+  "word-letter-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "letter-style",
+    "normalized_format": "docx",
+    "numbering": [
+      true,
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "g",
+      "8"
+    ],
+    "starts": [
+      null,
+      7,
+      null
+    ],
+    "styles": [
+      "decimal",
+      "lowerLetter",
+      "decimal"
+    ]
+  },
+  "odt-letter-upper-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "letter-upper-style",
+    "numbering": [
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "G",
+      "8"
+    ],
+    "starts": [
+      7,
+      null
+    ],
+    "styles": [
+      "upperLetter",
+      "decimal"
+    ]
+  },
+  "word-letter-upper-style": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "letter-upper-style",
+    "normalized_format": "docx",
+    "numbering": [
+      true,
+      true,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "G",
+      "8"
+    ],
+    "starts": [
+      null,
+      7,
+      null
+    ],
+    "styles": [
+      "decimal",
+      "upperLetter",
+      "decimal"
+    ]
   }
 }

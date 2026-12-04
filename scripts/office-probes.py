@@ -36,10 +36,14 @@ def select_cases(manifest, choice):
         if 'starts' in spec:
             require(isinstance(spec['starts'], list) and len(spec['starts']) == len(spec['sections']) and
                     all(value is None or type(value) is int and 1 <= value <= 9999 for value in spec['starts']), 'Invalid section starts.')
+        if 'styles' in spec:
+            require(isinstance(spec['styles'], list) and len(spec['styles']) == len(spec['sections']) and
+                    all(value in {'decimal', 'lowerRoman', 'upperRoman', 'lowerLetter', 'upperLetter'} for value in spec['styles']), 'Invalid section styles.')
         if 'page_field_values' in spec:
-            require(spec['page_field_values'] == (['1', '', '8'] if spec.get('source_transform') == 'restart' else ['1', '', '3']) and len(spec['pages']) == 3, 'Invalid page-field control.')
+            expected = {'restart': ['1', '', '8'], 'roman-style': ['1', 'vii', '8'], 'roman-upper-style': ['1', 'VII', '8'], 'letter-style': ['1', 'g', '8'], 'letter-upper-style': ['1', 'G', '8']}.get(spec.get('source_transform'), ['1', '', '3'])
+            require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
-        require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'numbering', 'restart'}, 'Invalid source transform.')
+        require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
     return cases
@@ -79,9 +83,10 @@ def run_case(key, spec, output):
         inputs.mkdir()
         input_copy = inputs / (key + '.odt')
         shutil.copyfile(source, input_copy)
-        if spec.get('source_transform') in {'furniture', 'geometry', 'numbering', 'restart'}:
-            generator = ROOT / ('scripts/prepare-' + spec['source_transform'] + '-probe.mjs')
-            command(['node', str(generator), str(input_copy), str(input_copy)])
+        if spec.get('source_transform'):
+            style_control = spec['source_transform'].endswith('-style')
+            generator = ROOT / ('scripts/prepare-page-style-probe.mjs' if style_control else 'scripts/prepare-' + spec['source_transform'] + '-probe.mjs')
+            command(['node', str(generator), str(input_copy), str(input_copy), *([spec['source_transform']] if style_control else [])])
             validate_input(input_copy)
             validated_parts += 2
             shutil.copyfile(input_copy, case_output / 'reference-input.odt')
@@ -116,7 +121,7 @@ def run_case(key, spec, output):
                     'Office page count/orientations changed.')
             if 'page_field_values' in spec:
                 fields = [' '.join(word[4] for word in page.get_text('words')
-                                   if word[1] > page.rect.height * .75 and re.fullmatch(r'[0-9]+', word[4]))
+                                   if word[1] > page.rect.height * .75 and (re.fullmatch(r'[0-9]+', word[4]) or spec.get('source_transform', '').endswith('-style') and word[4] == spec['page_field_values'][page.number]))
                           for page in document]
                 require(fields == spec['page_field_values'], 'Office hidden/continued page fields changed.')
         pages = []

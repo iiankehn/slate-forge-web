@@ -14,3 +14,5 @@ console.log(JSON.stringify({sections:orientations,warnings:result.warnings,marke
 if(spec.numbering&&JSON.stringify(sections.map(a=>typeof a.pageNumbers==='boolean'?a.pageNumbers:result.layout.pageNumbers))!==JSON.stringify(spec.numbering))throw Error('Native page-number visibility differs.');
 
 if(spec.starts&&JSON.stringify(sections.map(a=>a.pageStart??null))!==JSON.stringify(spec.starts))throw Error('Native page-number starts differ.');
+
+if(spec.styles&&JSON.stringify(sections.map(a=>a.pageNumberStyle||result.layout.pageNumberStyle||'decimal'))!==JSON.stringify(spec.styles))throw Error('Native page-number styles differ.');

@@ -1,0 +1,11 @@
+# Page-number styles — development batch
+
+This batch adds decimal, lower/uppercase Roman and lower/uppercase alphabetic footer labels. It is not yet merged, verified or published. The November 17 restart release remains live.
+
+Page design selects a document style; Insert section selects an explicit style or inherits. `pageNumberStyle` is optional in layout and section data, with the legacy layout/section defaults unchanged when absent. An explicit decimal section can override a Roman parent. Roman labels use subtractive notation; alphabetic labels use a…z, aa…az, ba… progression. Styles change the displayed label, never the logical count. Existing restart bounds 1–9999, hidden-page counting, physical preview labels and continuation after scope remain unchanged.
+
+Native ODT writes supported page-layout and footer field formats and restores parent scope in nested sections. Raw ODT imports current field/page-layout declarations. Native Word uses section page-number formats and preserves first-section/document defaults; omitted section numbering settings inherit the preceding format, while restart values remain events rather than inherited settings. Nested Word overrides explicitly refuse export. Unknown formats, repeated-letter modes, field offsets, chapter prefixes and first/even-page/complex furniture retain guarded fallbacks. Sequential DOCX remains refused.
+
+Saving, sanitized HTML, editable sharing and workspace backups retain optional style data. Storage/database/session identifiers and backup envelopes are unchanged. Older builds can ignore the optional fields; originals, review/history and backups are preserved. Fonts, mobile safe areas and hosting identities are unchanged.
+
+Authored checks cover strict input/label boundaries, repeated native and editor round trips, parent restoration, current raw/native edits, backup/sharing retention, hidden restarted pages and physical labels. Browser coverage downloads both native formats and saves/reopens them. Eight independent raw XML Office controls cover i/I/a/A at a middle-page restart of 7 and decimal continuation 8. ODT raw/normalized/actual-resaved and Word generated/actual-resaved comparisons must retain the strict existing render policy. These are required checks, not acceptance claims until Actions passes. Routine execution belongs to GitHub; work remains solo.

@@ -1,3 +1,5 @@
+> Active development: bounded Roman/alphabetic page-number styles. See [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The batch is unverified and unpublished; the November 17 release remains live.
+
 > Published November 17: bounded decimal section restarts are delivered through PR #43, with a test-readiness repair in PR #44. See [release evidence](RELEASE_2026_11_17_SECTION_RESTARTS.md). Windows recovery is off the task list.
 
 # Word/ODT compatibility inventory — November 15, 2026
