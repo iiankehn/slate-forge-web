@@ -1,3 +1,5 @@
+> Active development: bounded Roman/alphabetic page-number styles. See [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The batch is unverified and unpublished; the November 17 release remains live.
+
 # Slate Forge development roadmap
 
 ## Published section-restart continuation — November 17, 2026
