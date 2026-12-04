@@ -40,7 +40,7 @@ def select_cases(manifest, choice):
             require(isinstance(spec['styles'], list) and len(spec['styles']) == len(spec['sections']) and
                     all(value in {'decimal', 'lowerRoman', 'upperRoman', 'lowerLetter', 'upperLetter'} for value in spec['styles']), 'Invalid section styles.')
         if 'page_field_values' in spec:
-            expected = {'restart': ['1', '', '8'], 'roman-style': ['1', 'vii', '8'], 'roman-upper-style': ['1', 'VII', '8'], 'letter-style': ['1', 'g', '8'], 'letter-upper-style': ['1', 'G', '8']}.get(spec.get('source_transform'), ['1', '', '3'])
+            expected = {'restart': ['1', '', '8'], 'roman-style': ['1', 'xlix', '50'], 'roman-upper-style': ['1', 'XLIX', '50'], 'letter-style': ['1', 'ab', '29'], 'letter-upper-style': ['1', 'AB', '29']}.get(spec.get('source_transform'), ['1', '', '3'])
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
