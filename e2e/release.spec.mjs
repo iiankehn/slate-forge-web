@@ -341,3 +341,20 @@ test('saved templates create independent documents and persist automatically',as
  await page.locator('#backstageToggle').click();await page.locator('.home-document').filter({hasText:'Original letter'}).click();await expect(page.locator('#document-content')).toHaveText('Reusable letter text.');
  await menu(page,'Home','new');await page.getByRole('button',{name:'Delete template My letter',exact:true}).click();await expect(page.locator('#savedTemplates')).toHaveText('No saved templates yet.');await page.locator('#closeDialog').click();await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await enterEditor(page);await menu(page,'Home','new');await expect(page.locator('#savedTemplates')).toHaveText('No saved templates yet.');
 });
+
+test('ribbon dialog actions open their corresponding controls',async({page})=>{
+ await start(page);
+ for(const [tab,action,control] of [
+  ['Home','new','#templateStyle'],['Home','fontSettings','#formatFont'],
+  ['Review','writingTools','#nativeSpellcheck'],['Review','documentChecks','#dialogTitle'],
+  ['Tools','productivity','#snippetName'],['Tools','productivity:openDesignTemplates','#templatePoster'],
+  ['Tools','commands','#commandQuery'],['View','appearance','[data-ui-theme]']
+ ]){
+  await menu(page,tab,action);await expect(page.locator('#dialog')).toBeVisible();
+  if(action==='documentChecks')await expect(page.locator(control)).toHaveText('Document checks');
+  else if(action==='productivity:openDesignTemplates')await expect(page.locator('#dialogTitle')).toHaveText('Design templates');
+  else if(action==='appearance')await expect(page.locator('#dialogTitle')).toHaveText('Appearance');
+  else await expect(page.locator(control)).toBeVisible();
+  await page.locator('#closeDialog').click();
+ }
+});
