@@ -1,6 +1,12 @@
-> Active development: bounded Roman/alphabetic page-number styles. See [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The batch is unverified and unpublished; the November 17 release remains live.
-
 # Slate Forge development roadmap
+
+## Published page-number styles — December 4, 2026
+
+PR #45 is merged and live from runtime `7bbcc1e81091371f32c7c2b65990102eb2ed7f8f`. Accepted PR source `fe203a714158c8a6f547759de71d69248debf004` passed CI 47411643312; main CI 47413318993 passed the same 789 Node regressions, 20 tooling checks, all 285 browser cases without flaky results and 22 actual LibreOffice 24.2.7.2 exchanges. Pages 47415193408 promoted exact artifact 15882358804 (50,272,853 bytes), archive SHA-256 `05cbc4ecbd6657bd572f38e7a38eb14deaae4c4825130041322fe743806a720a`. GitHub verified all 56 live shell/worker URLs and cache `4a3a94726be07739` on its first publication check. See [release evidence](RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md).
+
+Document and section footers support decimal, lower/uppercase Roman and Word-compatible repeated alphabetic labels. Styles preserve logical counts, hidden-page advancement, restarts and physical preview labels. Native ODT/Word, raw projection, HTML, saving, sharing and backups retain optional style data; nested ODT restores parent scope and nested Word overrides refuse export. Boundary evidence caught ODT sequential `ab` versus Word `bb` at 28: the supported mode now uses repeated letters with explicit ODF letter synchronization, while sequential-letter ODT retains a warned fallback. Independent controls require Roman 49 and alphabetic 28 with strict render comparisons. Read [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md).
+
+Other numbering formats, first/even-page furniture, complex native paint/history/layout and sequential DOCX retain explicit limits. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification; no background watcher or device gate. Windows recovery is off the task list.
 
 ## Published section-restart continuation — November 17, 2026
 

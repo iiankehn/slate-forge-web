@@ -1,3 +1,5 @@
+> Current Roman and Word-compatible repeated-letter support is recorded in [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The earlier release bounds below describe the original visibility/restart extension.
+
 # Section page-number restarts
 
 Status: published through PR #43 and the PR #44 readiness repair, runtime `cc64a5bd9c2a805631fc55aa570e11cc66e1c903`. [Release evidence](RELEASE_2026_11_17_SECTION_RESTARTS.md) records successful PR/main checks, Pages 44016060269, exact artifact 14297719448 and live verification.

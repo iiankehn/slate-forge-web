@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 4: [Roman and Word-compatible repeated-letter page-number styles](docs/PAGE_NUMBER_STYLES.md) for documents and sections. [Release evidence](docs/RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md) records accepted PR/main checks and exact-artifact Pages publication.
+
 Published November 17: [bounded section page-number restarts](docs/SECTION_RESTARTS.md), including a hidden restart at 7 followed by visible 8. [Release verification](docs/RELEASE_2026_11_17_SECTION_RESTARTS.md) records the accepted PR/main checks and exact-artifact Pages publication.
 
 > **Development continuation:** Start with [docs/DEV_HANDOFF.md](docs/DEV_HANDOFF.md) and [AGENTS.md](AGENTS.md). The DEV handoff includes tool installation, the published release, remaining compatibility work and the GitHub-owned build/test/release workflow. Older release/test-count notes below are historical; current evidence is in [docs/ROADMAP.md](docs/ROADMAP.md).

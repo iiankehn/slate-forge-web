@@ -1,6 +1,12 @@
-> Active development: bounded Roman/alphabetic page-number styles. See [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The batch is unverified and unpublished; the November 17 release remains live.
-
 # Slate Forge Web — DEV remote-computer handoff
+
+## Published page-number styles — December 4, 2026
+
+PR #45 is merged and live from runtime `7bbcc1e81091371f32c7c2b65990102eb2ed7f8f`. Accepted PR source `fe203a714158c8a6f547759de71d69248debf004` passed CI 47411643312; main CI 47413318993 passed the same 789 Node regressions, 20 tooling checks, all 285 browser cases without flaky results and 22 actual LibreOffice 24.2.7.2 exchanges. Pages 47415193408 promoted exact artifact 15882358804 (50,272,853 bytes), archive SHA-256 `05cbc4ecbd6657bd572f38e7a38eb14deaae4c4825130041322fe743806a720a`. GitHub verified all 56 live shell/worker URLs and cache `4a3a94726be07739` on its first publication check. See [release evidence](RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md).
+
+Document and section footers support decimal, lower/uppercase Roman and Word-compatible repeated alphabetic labels. Styles preserve logical counts, hidden-page advancement, restarts and physical preview labels. Native ODT/Word, raw projection, HTML, saving, sharing and backups retain optional style data; nested ODT restores parent scope and nested Word overrides refuse export. Boundary evidence caught ODT sequential `ab` versus Word `bb` at 28: the supported mode now uses repeated letters with explicit ODF letter synchronization, while sequential-letter ODT retains a warned fallback. Independent controls require Roman 49 and alphabetic 28 with strict render comparisons. Read [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md).
+
+Other numbering formats, first/even-page furniture, complex native paint/history/layout and sequential DOCX retain explicit limits. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification; no background watcher or device gate. Windows recovery is off the task list.
 
 ## Published section-restart continuation — November 17, 2026
 
@@ -10,7 +16,7 @@ Top-level sections starting on a new page can restart decimal numbering from 1 t
 
 Nested/continuous restarts, nondecimal numbering, first/even-page furniture, complex native history/paint/layout and sequential DOCX export retain explicit limits. Preserve originals, storage/backup/session identifiers, hosting identities, fonts and mobile safe areas. Work solo with GitHub-owned verification, no background watcher and no device gate. Windows recovery is off the task list.
 
-> **Continuation update:** DEV/Windows boot repair is deferred by the user. Continue in the hosted workspace, solo, with verification on GitHub. PR #43 and the PR #44 readiness repair are merged and published; current release status is in [SECTION_RESTARTS.md](SECTION_RESTARTS.md). The transfer snapshot below records the earlier handoff, not a claim that DEV boots or has been configured.
+> **Continuation update:** DEV/Windows boot repair is deferred by the user. Continue in the hosted workspace, solo, with verification on GitHub. PR #45 is merged and published; current release status is in [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The transfer snapshot below records the earlier handoff, not a claim that DEV boots or has been configured.
 
 Prepared November 15, 2026. This is the current entry point for continuing on **DEV**, the remote development computer. It describes the source and workflow; it does not assert that DEV has already been connected, provisioned or authenticated. No DEV hostname or filesystem path was supplied. Run the setup in the actual remote session and discover its checkout before cloning.
 
@@ -189,7 +195,7 @@ The latest feature and release are complete. No partially implemented next featu
 
 | Remaining area | Boundary / evidence needed |
 | --- | --- |
-| Section/layout fidelity | Custom paper and asymmetric/custom margins, numbering styles/first-even variants, complex furniture and nested Word geometry remain bounded/refused. Bounded decimal restarts are delivered through PR #43. Extending these needs an explicit supported representation and independent actual-editor controls. |
+| Section/layout fidelity | Custom paper and asymmetric/custom margins, other numbering formats/first-even variants, complex furniture and nested Word geometry remain bounded/refused. Bounded decimal restarts are delivered through PR #43. Extending these needs an explicit supported representation and independent actual-editor controls. |
 | Sequential DOCX export | Still refused: Writer discarded the tested noColumnBalance setting. Keep the original failed representation; do not remove the guard without a different representation and strict actual-resave evidence. Explicit foreign declarations may import; absent declarations are never guessed. See WORD_SECTION_FLOW.md and SEQUENTIAL_COLUMNS.md. |
 | Native structural review | Individual row/cell/list-item/object/nested or unanchored revisions remain incomplete. App-retained history already preserves broader data but does not establish native editor history exchange. |
 | Rich paragraph boundaries | Keep/page-break combinations retain explicit refusals after actual Writer formatting loss. |
@@ -197,7 +203,7 @@ The latest feature and release are complete. No partially implemented next featu
 | Other picture dialects | Unsupported animation/effects/metadata and raw cropped WebP remain refused after actual failures; supported WebP export already normalizes to full-resolution PNG. |
 | Inherent missing history | Native ODT format-change metadata lacks prior values. Do not invent faithful Reject; app-retained full review is a distinct delivered path. |
 
-Recommended next planning step, **not a new user-selected priority**: inspect the section/layout rows following PR #43 and compare their representation cost with a bounded native-review extension. Define acceptance and refusal behavior before coding. Do not rerun baseline suites simply to start work. Update the inventory when a row changes and explain actual progress without declaring the whole project complete.
+Recommended next planning step, **not a new user-selected priority**: inspect the section/layout rows following PR #45 and compare their representation cost with a bounded native-review extension. Define acceptance and refusal behavior before coding. Do not rerun baseline suites simply to start work. Update the inventory when a row changes and explain actual progress without declaring the whole project complete.
 
 ## 8. Last-batch traps to preserve
 
