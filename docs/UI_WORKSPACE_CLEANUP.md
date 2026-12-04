@@ -1,0 +1,17 @@
+# Workspace interface cleanup
+
+This branch is an unpublished implementation. GitHub verification must pass before it can be accepted. The existing icon is retained pending a separate redesign.
+
+The interface uses the symbol without the wordmark in the header and File sidebar. Start screens, onboarding, template descriptions and editor placeholder use direct descriptions instead of slogans. Ribbon commands have consistent SVG icons alongside their text labels, including accessible names. File keeps document export, printing, PDF redaction and workspace backups separate; duplicate export/backup shortcuts and the prominent manual Save buttons are removed.
+
+Writing already saves automatically through the device writer, tab cache and recovery scheduler. This change preserves those paths, failure notifications and Ctrl/Cmd+S for an explicit flush. Backups remain independent copies for transfer and recovery. Storage identifiers, database versions, backup envelopes, fonts, origins and safe areas are unchanged.
+
+New document now lists built-in and saved templates, with a named template save action and deletion. Saving snapshots the current content and layout; creating a document clones the template so changes cannot mutate it. Existing templates and workspace backups retain their previous representation and twenty-template limit. The old Writing tools template controls open this same manager.
+
+The editor no longer replaces right-click or keyboard context menus. Browser spelling dictionaries, suggestions and normal editing commands remain available through the native menu. Language and spelling preferences still apply to the editor. Web JavaScript cannot inspect the browser's dictionary or native suggestion list; automated evidence checks that the event is not cancelled and spelling/language remain enabled, rather than claiming a dictionary is installed on every computer.
+
+## Ribbon audit
+
+The six ribbon tabs retain their command routes. Clipboard routes use the scoped clipboard service with denial and stale-selection guards; formatting uses editor transactions; dialog commands use their existing handler buttons; nested section/comment/compare/design actions open their owning dialog before invoking its child control. Page navigation remains capability-gated, as does installation. A complete execution audit remains pending GitHub results; icons and dispatch alone do not prove OS clipboard, printer or installation support.
+
+Regression additions cover icon/label coverage, native context-menu ownership, template creation/reuse/deletion, unchanged originals and automatic reload persistence. Existing five-profile browser, clipboard, storage, backup, mobile and Office checks remain required. No local test/build/browser suite is run under the GitHub-owned verification policy.
