@@ -1,5 +1,13 @@
 # Slate Forge handoff — current published state
 
+## Published workspace interface cleanup — December 4, 2026
+
+PR #46 is merged and live from runtime `1a936ca8d139d8005ba4a7af5b43cfeb4e56d005`. Accepted PR source `8925a40d837b146c9d9ae6163bef8e6891d63519` passed CI 47422484438; main CI 47425178446 passed 789 Node regressions, 20 tooling checks, all 295 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47427137070 promoted exact artifact 15891105081 (50,272,772 bytes), archive SHA-256 `dc49437e35c141a1773101b287551708cb2dc666919867d979616f7561a715b7`. GitHub verified all 56 live shell/worker URLs and cache `4df4243bcb1c46c9`.
+
+Headers use the existing icon without the wordmark. Plain descriptions replace start-screen slogans, every ribbon action has an icon beside its label, and File has fewer duplicate export/backup controls and manual-save prompts. Browser context menus retain native spelling suggestions. New document exposes saved template creation, reuse and deletion through the existing autosave/backup representation. A retained Firefox safe-area failure showed an 83px opening scroll offset; the repair resets File scroll and focuses without scrolling, with the original assertion unchanged.
+
+The icon redesign remains separate. Browser dictionaries, clipboard permissions, printers and installation depend on the user environment. Existing native-format limits remain in the compatibility inventory. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_04_WORKSPACE_UI.md) and [interface guide](UI_WORKSPACE_CLEANUP.md).
+
 ## Published page-number styles — December 4, 2026
 
 PR #45 is merged and live from runtime `7bbcc1e81091371f32c7c2b65990102eb2ed7f8f`. Accepted PR source `fe203a714158c8a6f547759de71d69248debf004` passed CI 47411643312; main CI 47413318993 passed the same 789 Node regressions, 20 tooling checks, all 285 browser cases without flaky results and 22 actual LibreOffice 24.2.7.2 exchanges. Pages 47415193408 promoted exact artifact 15882358804 (50,272,853 bytes), archive SHA-256 `05cbc4ecbd6657bd572f38e7a38eb14deaae4c4825130041322fe743806a720a`. GitHub verified all 56 live shell/worker URLs and cache `4a3a94726be07739` on its first publication check. See [release evidence](RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md).

@@ -1,6 +1,6 @@
 # Workspace interface cleanup
 
-This branch is an unpublished implementation. GitHub verification must pass before it can be accepted. The existing icon is retained pending a separate redesign.
+Published through PR #46 on December 4, 2026. [Release evidence](RELEASE_2026_12_04_WORKSPACE_UI.md) records passing PR/main verification and exact-artifact Pages publication. The existing icon is retained pending a separate redesign.
 
 The interface uses the symbol without the wordmark in the header and File sidebar. Start screens, onboarding, template descriptions and editor placeholder use direct descriptions instead of slogans. Ribbon commands have consistent SVG icons alongside their text labels, including accessible names. File keeps document export, printing, PDF redaction and workspace backups separate; duplicate export/backup shortcuts and the prominent manual Save buttons are removed.
 
@@ -12,6 +12,6 @@ The editor no longer replaces right-click or keyboard context menus. Browser spe
 
 ## Ribbon audit
 
-The six ribbon tabs retain their command routes. Clipboard routes use the scoped clipboard service with denial and stale-selection guards; formatting uses editor transactions; dialog commands use their existing handler buttons; nested section/comment/compare/design actions open their owning dialog before invoking its child control. Page navigation remains capability-gated, while installation opens platform-specific instructions when no browser install prompt is available. A complete execution audit remains pending GitHub results; icons and dispatch alone do not prove OS clipboard, printer or installation support.
+The six ribbon tabs retain their command routes. Clipboard routes use the scoped clipboard service with denial and stale-selection guards; formatting uses editor transactions; dialog commands use their existing handler buttons; nested section/comment/compare/design actions open their owning dialog before invoking its child control. Page navigation remains capability-gated, while installation opens platform-specific instructions when no browser install prompt is available. Source review found command paths for every ribbon action. GitHub passed all 295 browser cases, including key dialog routes, clipboard/selection guards and page navigation. This evidence does not prove OS clipboard, printer or installation support in every user environment.
 
 Regression additions cover icon/label coverage, native context-menu ownership, template creation/reuse/deletion, unchanged originals and automatic reload persistence. Existing five-profile browser, clipboard, storage, backup, mobile and Office checks remain required. No local test/build/browser suite is run under the GitHub-owned verification policy.

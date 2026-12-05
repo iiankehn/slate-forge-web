@@ -1,3 +1,5 @@
+> Published December 4: PR #46 delivers the workspace interface cleanup, native browser spelling menus and saved template management without changing native-format support or storage/backup formats. See [release evidence](RELEASE_2026_12_04_WORKSPACE_UI.md).
+
 > Published December 4: decimal, Roman and Word-compatible repeated-letter page styles are delivered through PR #45. See [release evidence](RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md). Windows recovery is off the task list.
 
 # Word/ODT compatibility inventory — December 4, 2026

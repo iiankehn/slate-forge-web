@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 4: [workspace interface cleanup](docs/UI_WORKSPACE_CLEANUP.md), including ribbon icons, native spelling menus and saved template management. [Release evidence](docs/RELEASE_2026_12_04_WORKSPACE_UI.md) records PR/main checks and verified Pages publication.
+
 Published December 4: [Roman and Word-compatible repeated-letter page-number styles](docs/PAGE_NUMBER_STYLES.md) for documents and sections. [Release evidence](docs/RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md) records accepted PR/main checks and exact-artifact Pages publication.
 
 Published November 17: [bounded section page-number restarts](docs/SECTION_RESTARTS.md), including a hidden restart at 7 followed by visible 8. [Release verification](docs/RELEASE_2026_11_17_SECTION_RESTARTS.md) records the accepted PR/main checks and exact-artifact Pages publication.
