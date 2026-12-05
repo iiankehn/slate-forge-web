@@ -14,7 +14,7 @@ import {loadPDF,describeFields} from '../src/pdf-model.mjs';
 
 async function enterEditor(page){await expect(page.locator('#workspaceHome')).toBeAttached();if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();if(await page.locator('#workspaceHome').isVisible())await page.locator('#continueWriting').click();await expect(page.locator('#workspaceHome')).toBeHidden()}
 async function menu(page,name,action){await enterEditor(page);if(action==='saveNow'){await page.locator('#document-content').press('ControlOrMeta+s');return}if(name==='File'){
- await page.locator('#backstageToggle').click();const section=['backup','encryptedBackup','end','recovery','privacy'].includes(action)?'Session':['deviceStorage','appearance','appStatus'].includes(action)?'Settings':action==='redact'?'Print':null;if(section)await page.locator('[data-home-page="'+section+'"]').click();await page.locator('[data-home-action="'+action+'"]').click();
+ await page.locator('#backstageToggle').click();const section=['backup','encryptedBackup','end','recovery','privacy','deviceStorage'].includes(action)?'Session':['appearance','appStatus'].includes(action)?'Settings':['export','redact','editableRedact','pagePreview'].includes(action)?'Print':null;if(section)await page.locator('[data-home-page="'+section+'"]').click();await page.locator('[data-home-action="'+action+'"]').click();
  }else{const tab=action==='pagePreview'?'Layout':{Edit:'Home',Format:'Home',View:'View',Insert:'Insert',Review:'Review',Tools:'Tools'}[name]||name;await page.locator('[role="tab"]').filter({hasText:new RegExp('^'+tab+'$')}).click();await page.locator('.ribbon-panel:not([hidden]) [data-menu-action="'+action+'"]').click()}}
 async function start(page){await page.goto('./');await expect(page.locator('#document-content')).toBeAttached();await enterEditor(page)}
 async function write(page){await page.locator('#title').fill('Release smoke document');await page.locator('#document-content').fill('An independent backup keeps this document safe.');await menu(page,'File','saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await expect(page.locator('#toast')).toHaveText('Workspace saved on this device.')}
@@ -359,4 +359,13 @@ test('ribbon dialog actions open their corresponding controls',async({page})=>{
   else await expect(page.locator(control)).toBeVisible();
   await page.locator('#closeDialog').click();
  }
+});
+
+test('File output and backups have distinct destinations and preserve the document',async({page})=>{
+ await start(page);await page.locator('#title').fill('Output navigation');await page.locator('#document-content').fill('Keep this original document.');
+ await page.locator('#backstageToggle').click();await expect(page.locator('[data-home-action=export]')).toHaveCount(0);await page.locator('[data-home-destination=Print]').click();await expect(page.locator('#workspaceHome')).toBeVisible();await expect(page.locator('#workspaceHomeTitle')).toHaveText('Export and print');
+ for(const action of ['export','pagePreview','redact','editableRedact'])await expect(page.locator('[data-home-action='+action+']')).toHaveCount(1);
+ await page.locator('[data-home-action=export]').click();await expect(page.locator('#dialogTitle')).toHaveText('Export document');for(const id of ['docxExport','odtExport','htmlExport','txtExport'])await expect(page.locator('#'+id)).toBeVisible();await page.locator('#closeDialog').click();
+ await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();await expect(page.locator('[data-home-action=deviceStorage]')).toHaveCount(0);await page.locator('[data-home-page=Session]').click();await expect(page.locator('.home-action-danger [data-home-action=end]')).toBeVisible();await expect(page.locator('.home-action-danger [data-home-action=backup]')).toHaveCount(0);await page.locator('[data-home-action=deviceStorage]').click();await expect(page.locator('#dialog')).toBeVisible();await expect(page.locator('#dialogTitle')).toHaveText('Device storage');await page.locator('#closeDialog').click();
+ await expect(page.locator('#title')).toHaveValue('Output navigation');await expect(page.locator('#document-content')).toHaveText('Keep this original document.');
 });
