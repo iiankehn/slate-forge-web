@@ -5,7 +5,7 @@ import {prepareOdtNativePictures} from './src/odt-picture-preparation.mjs';
 import {hasOdtReviewHistory} from './src/odt-review-history.mjs';
 import {odtEditorContent} from './src/odt-editor-content.mjs';
 import {createWritingClipboard} from './src/writing-clipboard.mjs';
-import {initWritingContextMenu,writingSelectionContext} from './src/writing-context-menu.mjs';
+import {initWritingContextMenu,writingSelectionContext,writingSelectAllIntent} from './src/writing-context-menu.mjs';
 import {automaticUpdates} from './src/app-updates.mjs';
 import {navigationChannel} from './src/tab-channel.mjs';
 import {LiveImageExclusions} from './src/live-image-exclusions.mjs';
@@ -372,7 +372,7 @@ const appUpdates=automaticUpdates({beforeReload:prepareAppUpdate});
 appUpdates.ready.then(()=>{if(!appUpdates.reloading)return start()}).catch(error=>{if($('startupHelp'))$('startupHelp').hidden=false;$('saveState').textContent='Workspace could not start';toast('The editor could not start. Reload the page or try another browser.');console.error(error)});
 
 // Keep select-all inside writing; native fields and other editors own their shortcuts.
-document.addEventListener('keydown',event=>{if(event.defaultPrevented||event.isComposing||event.altKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='a')return;if(writingSelectionContext(event.target,editor?.view.dom,document)){event.preventDefault();runMenuAction('selectAll')}});
+document.addEventListener('keydown',event=>{if(writingSelectAllIntent(event,editor?.view.dom,document)){event.preventDefault();runMenuAction('selectAll')}});
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape'||writingSelectionContext(event.target,editor?.view.dom,document))writingClipboard.keydown(event)},true);
 document.addEventListener('pointerdown',()=>writingClipboard.cancel(),true);
