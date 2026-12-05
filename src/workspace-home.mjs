@@ -4,7 +4,7 @@ const wordmark='<img class="forge-mark" src="brand/sf-symbol-small.svg" width="4
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const remember=key=>{try{localStorage.setItem(key,'1');return true}catch{return false}};
-export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onAction,appearance,onFocus,selectRibbon}){
+export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onAction,appearance,onFocus,selectRibbon,renderTemplates}){
  const home=document.createElement('dialog');home.id='workspaceHome';home.setAttribute('aria-labelledby','workspaceHomeTitle');document.body.append(home);
  let page='Home',query='',onboardingStep=0,tourStep=0,origin=null;
  const onboarding=document.createElement('dialog');onboarding.id='firstVisit';onboarding.setAttribute('aria-labelledby','onboardingTitle');document.body.append(onboarding);
@@ -20,9 +20,14 @@ export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onAction,a
   for(const b of home.querySelectorAll('[data-home-page]'))b.onclick=()=>{page=b.dataset.homePage;query='';render();home.querySelector('[aria-current="page"]')?.focus()};
   home.querySelector('[data-tour]').onclick=startTour;
   const content=home.querySelector('#homeContent');
-  if(page==='Home'||page==='Templates'){
+  if(page==='Home'){
    content.innerHTML='<section class="home-starters" aria-label="Start a document"><button type="button" class="blank-starter" data-blank><span class="paper-preview" aria-hidden="true">＋</span><strong>Blank document</strong><small>Create an empty document.</small></button><button type="button" class="template-starter" data-templates><span class="template-lines" aria-hidden="true">Aa</span><strong>Start with a template</strong><small>Letters, reports and proposals.</small></button></section>';
    content.querySelector('[data-blank]').onclick=()=>{dismiss();onCreate()};content.querySelector('[data-templates]').onclick=()=>run('new');
+  }
+  if(page==='Templates'){
+   content.innerHTML='<div class="home-explainer"><p>Create a document from a saved template, or choose a built-in layout. Changes to a new document do not change its template.</p></div><div class="home-actions"><button type="button" data-templates>Browse built-in templates</button><button type="button" data-save-template>Save current document as template</button></div><section aria-labelledby="savedTemplatesHeading"><h2 id="savedTemplatesHeading">Saved templates</h2><div id="homeSavedTemplates"></div></section>';
+   content.querySelector('[data-templates]').onclick=()=>run('new');content.querySelector('[data-save-template]').onclick=()=>run('saveTemplate');
+   if(renderTemplates)renderTemplates(content.querySelector('#homeSavedTemplates'),{beforeCreate:dismiss});else content.querySelector('#homeSavedTemplates').textContent='No saved templates yet.';
   }
   if(page==='Print')content.innerHTML='<div class="home-explainer"><h2>Export and print</h2><p>Preview your current document before printing. Save a PDF through your browser’s print window, or export an editable copy.</p></div>';
   if(page==='Settings')content.innerHTML='<div class="home-explainer"><h2>Appearance and settings</h2><p>Choose a light or dark palette, adjust your accent, and manage this browser’s storage. Preferences change your workspace, never the appearance of exported documents.</p></div>';

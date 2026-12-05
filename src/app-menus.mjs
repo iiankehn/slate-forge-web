@@ -2,7 +2,7 @@ import {commandLabel} from './command-labels.mjs';
 // Complete command catalog retained for search; the ribbon curates everyday tasks.
 export const APP_MENUS=[
  ['File',[
-  ['New document','new'],['Open a file…','import'],['Save on this device','saveNow','Ctrl/⌘ S'],['Documents…','documents'],null,
+  ['New document','new'],['Save as template…','saveTemplate'],['Open a file…','import'],['Save on this device','saveNow','Ctrl/⌘ S'],['Documents…','documents'],null,
   ['Export document…','export'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact'],['Print / Save as PDF…','export:print'],['Version history…','export:history'],['Duplicate document','export:duplicate'],null,
   ['Export workspace backup','backup'],['Encrypted workspace backup…','encryptedBackup'],['Device storage…','deviceStorage'],['Encrypted recovery…','recovery'],['Recently deleted…','trash'],['End session…','end']]],
  ['Edit',[
