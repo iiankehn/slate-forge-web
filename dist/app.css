@@ -442,3 +442,6 @@ button.app-wordmark{padding:8px;min-height:48px;flex-shrink:0}.app-wordmark .bra
 /* Saved templates use the same readable list in File and New document. */
 .saved-template-list{display:grid;gap:8px;margin:12px 0 20px}.saved-template-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.saved-template-use{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;white-space:normal}.template-rename{display:flex;align-items:end;gap:8px;width:100%;min-width:0}.template-rename label{flex:1;min-width:0}.template-rename input{width:100%;box-sizing:border-box}.saved-template-row button{flex-shrink:0}.saved-template-row .saved-template-use{flex-shrink:1}
 @media(max-width:520px){.saved-template-row{flex-wrap:wrap}.saved-template-use{flex-basis:100%}.template-rename{flex-wrap:wrap}.template-rename label{flex-basis:100%}}
+
+/* File groups document output separately from backups and workspace removal. */
+.home-action-section{padding:4px 0 24px;margin-bottom:20px;border-bottom:1px solid var(--line)}.home-action-section h2{font-size:19px;margin:0 0 8px}.home-action-section p{max-width:64ch;font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 16px}.home-action-section .home-actions{margin-bottom:0}.home-action-danger{margin-top:36px;border-bottom:0}
