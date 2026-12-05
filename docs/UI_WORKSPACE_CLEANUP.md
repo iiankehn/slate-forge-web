@@ -49,3 +49,9 @@ View commands now expose selected states for Continuous/Paged editing, Focus, Fi
 This continuation passed separate PR/main verification and exact-artifact Pages publication. Regression coverage checks stale availability, pressed-state updates without replacing focused controls, page-state notifications, and a five-profile mode/zoom/jump/scroll/focus workflow. Document formatting, pagination geometry, exports and saved preference identifiers remain unchanged.
 
 Phone WebKit exposed Escape being skipped after a child editor handler prevented default. Focus Escape now runs before that generic skip, while open dialogs and IME composition retain their own handling. The original five-profile assertion and timeouts remain unchanged; the repaired source passed both PR and main checks.
+
+## Link editing and Review action continuation
+
+The Link dialog distinguishes Add a link from Edit link, prefills an existing target, and applies edits/removal to the full link when the caret or selection is within it. The visible label stays intact. Selections spanning unrelated text/links retain their selected range. Remove is disabled when no selected link exists, and Link follows the existing rich-formatting restriction in code blocks. URL validation uses the existing safe-link policy; stale document/workspace/dialog snapshots cannot apply changes to another context.
+
+This continuation requires separate PR/main verification and Pages publication. Tests cover caret/partial/adjacent/mixed link targets, immutable document inspection, code-block availability, and a five-profile add → edit → reject unsafe URL → remove → comment-on-selection workflow. Link representation, native export support, original text, storage identifiers and backup formats remain unchanged.
