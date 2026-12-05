@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## Published dialog keyboard controls — December 5, 2026
+
+PR #52 is merged and live from runtime `e8064d6866befae7a9ccbdf74de15f4979895666`. Accepted PR source `bf3cd821a363c8a04dad0d071c4640ee49de7eb1` passed CI 47568821757; main CI 47569751422 passed 810 Node regressions, 20 tooling checks, all 320 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47570541130 promoted exact artifact 15954105549 (50,276,160 bytes), archive SHA-256 `84969e080600dd63ccedc2fb5658ca2d11f3cbd46a2a75518700d808f0e1fdac`. GitHub verified all 56 live shell/worker URLs and cache `dd0bf970aa05f05d`.
+
+Enter applies a link address or saves a template name. Comments keep ordinary Enter for newlines and use Ctrl/Cmd+Enter to add or save. Inline validation keeps drafts visible, and Escape cancels pending link/comment edits. Submission checks the current document/dialog context; unrelated controls cannot submit the forms. Existing mouse workflows, document text, storage/backup formats and native export representations remain unchanged.
+
+This dialog follow-up is complete. The icon redesign and existing native-format/platform limits remain separate. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](docs/RELEASE_2026_12_05_DIALOG_KEYBOARD.md) and [interface guide](docs/UI_WORKSPACE_CLEANUP.md#dialog-keyboard-continuation).
+
 ## Published link editing and writing selection — December 5, 2026
 
 PR #51 is merged and live from runtime `7173c0b22c6445c0e3ab3c1443c317ff4e09b4e9`. Accepted PR source `0bff9a1743465e6e7c221b91ec022af491ff6d1b` passed CI 47558139516; main CI 47559032673 passed 807 Node regressions, 20 tooling checks, all 315 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47559908219 promoted exact artifact 15949027223 (50,275,295 bytes), archive SHA-256 `1bb8c0ee002ddf5323ae252520807e07513c74a1b9e73cc81e7527961dafd927`. GitHub verified all 56 live shell/worker URLs and cache `80f6a1fd508d7197`.

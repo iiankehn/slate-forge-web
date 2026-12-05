@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 5: [keyboard controls for links, templates and comments](docs/UI_WORKSPACE_CLEANUP.md#dialog-keyboard-continuation). [Release evidence](docs/RELEASE_2026_12_05_DIALOG_KEYBOARD.md) records separate PR/main checks and verified publication.
+
 Published December 5: [existing-link editing and writing-selection fixes](docs/UI_WORKSPACE_CLEANUP.md#link-editing-and-review-action-continuation). [Release evidence](docs/RELEASE_2026_12_05_LINK_SELECTION.md) records accepted checks, retained failures and verified publication.
 
 Published December 5: [live ribbon view/page state and Focus Escape repair](docs/UI_WORKSPACE_CLEANUP.md#ribbon-state-audit-continuation). [Release evidence](docs/RELEASE_2026_12_05_RIBBON_STATE.md) records accepted checks, the retained failure and verified publication.

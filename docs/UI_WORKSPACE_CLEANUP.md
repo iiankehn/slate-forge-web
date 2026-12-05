@@ -62,6 +62,8 @@ Primary mouse use of ribbon tabs/commands now preserves the writing selection, w
 
 ## Dialog keyboard continuation
 
+Published through PR #52 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_DIALOG_KEYBOARD.md).
+
 Link addresses and new template names use native forms, so Enter applies their action once. Validation appears beside the field without losing typed input. Remove link and unrelated comment actions cannot submit those forms. Comment add/edit keeps ordinary Enter as a newline and offers a visible Ctrl/Cmd+Enter shortcut; the shortcut ignores composition, repeats, Alt and already-handled keys. Comment mutations and template submission check their current document/dialog context. Escape retains native dialog cancellation and does not apply pending drafts.
 
-This continuation requires separate PR/main verification and Pages publication. Tests cover native submission/click counts, non-submit controls, modifier/IME exclusions, invalid values, keyboard template creation without duplicates, multiline comment add/edit, and Escape cancelling link/comment drafts without changing their stored values or document text. Existing representations, storage/backup formats and mouse workflows remain unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Tests cover native submission/click counts, non-submit controls, modifier/IME exclusions, invalid values, keyboard template creation without duplicates, multiline comment add/edit, and Escape cancelling link/comment drafts without changing their stored values or document text. Existing representations, storage/backup formats and mouse workflows remain unchanged.
