@@ -42,6 +42,10 @@ The in-app guide and help page use current File destinations and explain automat
 
 ## Ribbon state audit continuation
 
+Published through PR #50 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_RIBBON_STATE.md).
+
 View commands now expose selected states for Continuous/Paged editing, Focus, Fit width and manual 100% zoom. The ribbon refreshes from the current zoom/focus preferences and page-navigation changes instead of waiting for an unrelated edit or tab selection. Previous page and Next page use clearer labels and update after scrolling, jumps and leaving Paged editing. Page navigation notifies only when its current page or total changes. Ribbon activation rechecks current availability to reject a stale enabled command.
 
-This continuation requires separate PR/main verification and Pages publication. Regression coverage checks stale availability, pressed-state updates without replacing focused controls, page-state notifications, and a five-profile mode/zoom/jump/scroll/focus workflow. Document formatting, pagination geometry, exports and saved preference identifiers remain unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Regression coverage checks stale availability, pressed-state updates without replacing focused controls, page-state notifications, and a five-profile mode/zoom/jump/scroll/focus workflow. Document formatting, pagination geometry, exports and saved preference identifiers remain unchanged.
+
+Phone WebKit exposed Escape being skipped after a child editor handler prevented default. Focus Escape now runs before that generic skip, while open dialogs and IME composition retain their own handling. The original five-profile assertion and timeouts remain unchanged; the repaired source passed both PR and main checks.

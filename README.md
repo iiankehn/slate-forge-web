@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 5: [live ribbon view/page state and Focus Escape repair](docs/UI_WORKSPACE_CLEANUP.md#ribbon-state-audit-continuation). [Release evidence](docs/RELEASE_2026_12_05_RIBBON_STATE.md) records accepted checks, the retained failure and verified publication.
+
 Published December 5: [live saving status in File and current help instructions](docs/UI_WORKSPACE_CLEANUP.md#saving-status-and-help-continuation). [Release evidence](docs/RELEASE_2026_12_05_SAVING_STATUS.md) records accepted checks and live publication.
 
 Published December 5: [File output and backup navigation](docs/UI_WORKSPACE_CLEANUP.md#output-and-backup-navigation-continuation), with one Export and print destination and separate backup/removal sections. [Release evidence](docs/RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md) records accepted checks and live publication.

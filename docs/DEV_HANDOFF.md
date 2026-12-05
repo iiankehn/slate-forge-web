@@ -1,5 +1,13 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published ribbon state and Focus Escape repair — December 5, 2026
+
+PR #50 is merged and live from runtime `e404e40187ef03e96e23f91daf3725945005dd07`. Accepted PR source `2688e6854049fa2ed2a44a954198ba858ca53e57` passed CI 47548772536; main CI 47549735466 passed 801 Node regressions, 20 tooling checks, all 310 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47550611539 promoted exact artifact 15945356278 (50,275,079 bytes), archive SHA-256 `ed315082a74dd226e0beb1bd32e5dca94bc70312614133edfeb560492ebeac85`. GitHub verified all 56 live shell/worker URLs and cache `4bbf0550b3be7e90`.
+
+View exposes selected editing/focus/zoom states. Previous page and Next page availability follows scrolling, jumps and page-count changes, and ribbon activation rechecks availability. Phone WebKit caught Escape being skipped in Focus mode after an editor-prevented event; the repair handles Focus Escape before the generic prevented-event skip, while excluding dialogs and IME composition. The original browser assertion and retry policy remain unchanged and passed on PR/main.
+
+This View/page-state follow-up is complete. The icon redesign remains separate; platform clipboard/printing/installation behavior and native-format limits remain explicit. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_05_RIBBON_STATE.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#ribbon-state-audit-continuation).
+
 ## Published saving status and help — December 5, 2026
 
 PR #49 is merged and live from runtime `6985a867153cb8b6091c5c933589bea7bc3fa630`. Accepted PR source `5c0e0cbc7747eafecfaa483b8e9f20b4f0b1e191` passed CI 47463289050; main CI 47464111157 passed 797 Node regressions, 20 tooling checks, all 305 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47465090350 promoted exact artifact 15908802139 (50,274,731 bytes), archive SHA-256 `dbba704fa93f67386b55b2940599ac4cf3e731c3a1c83bcb83a44bee126c6d41`. GitHub verified all 56 live shell/worker URLs and cache `60e929cfcd696138`.
