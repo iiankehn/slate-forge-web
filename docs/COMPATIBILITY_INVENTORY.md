@@ -1,3 +1,5 @@
+> Published December 5: PR #48 consolidates File output and backup navigation without changing export, native-format, storage or backup behavior. See [release evidence](RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md).
+
 > Published December 5: PR #47 exposes saved templates directly in File, with shared rename/create/delete controls and unchanged native-format/storage/backup support. See [release evidence](RELEASE_2026_12_05_TEMPLATE_LIBRARY.md).
 
 > Published December 4: PR #46 delivers the workspace interface cleanup, native browser spelling menus and saved template management without changing native-format support or storage/backup formats. See [release evidence](RELEASE_2026_12_04_WORKSPACE_UI.md).

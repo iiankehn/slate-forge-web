@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## Published output and backup navigation — December 5, 2026
+
+PR #48 is merged and live from runtime `0cbcb252694313915e89d6aeec4f2a8b80148891`. Accepted PR source `e646cdb77af03e232aa73b2af2e2779637709334` passed CI 47458836760; main CI 47459782985 passed 796 Node regressions, 20 tooling checks, all 300 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47460768693 promoted exact artifact 15906188122 (50,274,299 bytes), archive SHA-256 `4f5363f4b068f4728cb420cdee762c56e089545c93767b18aa5d6ab425c5a8da`. GitHub verified all 56 live shell/worker URLs and cache `96620972e96ed78d`.
+
+File has one Export and print destination for editable exports, page preview/printing and redacted copies. Home’s shortcut navigates there without starting an export. Backups separates backup downloads, recovery/storage and confirmed workspace removal; Device storage is now there rather than Settings. The export dialog uses plain wording and explains automatic saving versus a separate downloaded copy. Export, storage, backup and removal implementations are unchanged.
+
+This follow-up is complete. The icon redesign remains separate; native-format limits remain explicit. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](docs/RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md) and [interface guide](docs/UI_WORKSPACE_CLEANUP.md#output-and-backup-navigation-continuation).
+
 ## Published template library — December 5, 2026
 
 PR #47 is merged and live from runtime `681a9b4a3cb2351e88ea0218f7165994e89b273c`. Accepted PR source `7c8f7c8a5a0f438e0974cdfcf8d2f3fe244e3726` passed CI 47452732275; main CI 47453910177 passed 794 Node regressions, 20 tooling checks, all 295 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47455085112 promoted exact artifact 15903608597 (50,273,927 bytes), archive SHA-256 `d24a0308883b1cd48c3a390c1d310580f23767fce3ac637d5fb790746526e008`. GitHub verified all 56 live shell/worker URLs and cache `5ba9a42b9b579933`.

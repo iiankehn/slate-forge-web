@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 5: [File output and backup navigation](docs/UI_WORKSPACE_CLEANUP.md#output-and-backup-navigation-continuation), with one Export and print destination and separate backup/removal sections. [Release evidence](docs/RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md) records accepted checks and live publication.
+
 Published December 5: [saved template library](docs/UI_WORKSPACE_CLEANUP.md#template-library-continuation) in File, with inline rename and direct template saving. [Release evidence](docs/RELEASE_2026_12_05_TEMPLATE_LIBRARY.md) records PR/main checks and verified Pages publication.
 
 Published December 4: [workspace interface cleanup](docs/UI_WORKSPACE_CLEANUP.md), including ribbon icons, native spelling menus and saved template management. [Release evidence](docs/RELEASE_2026_12_04_WORKSPACE_UI.md) records PR/main checks and verified Pages publication.

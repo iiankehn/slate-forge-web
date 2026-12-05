@@ -26,6 +26,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Output and backup navigation continuation
 
+Published through PR #48 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md).
+
 The next follow-up gives File one Export and print destination for editable exports, page preview/printing and PDF/editable redaction. Home’s shortcut opens that destination without starting an export. The export dialog uses a plain title and distinguishes automatic browser saving from downloading a separate copy. Backups groups workspace backup files separately from recovery/storage and the existing confirmed End session action. Device storage moves from Settings to Backups. Internal action/page identifiers and all export/storage behavior remain unchanged.
 
-This continuation is not published until its separate PR/main checks and exact-artifact Pages verification pass. Tests cover destination-only navigation, unique output actions, backup/removal separation, unchanged dispatch routes, and preserving the current document while opening output and storage dialogs. Existing real download, redaction, backup, mobile and Office regressions remain required.
+This continuation passed separate PR/main checks and exact-artifact Pages verification. Tests cover destination-only navigation, unique output actions, backup/removal separation, unchanged dispatch routes, and preserving the current document while opening output and storage dialogs. Existing real download, redaction, backup, mobile and Office regressions remain required.
