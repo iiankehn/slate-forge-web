@@ -52,6 +52,10 @@ Phone WebKit exposed Escape being skipped after a child editor handler prevented
 
 ## Link editing and Review action continuation
 
+Published through PR #51 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_LINK_SELECTION.md).
+
 The Link dialog distinguishes Add a link from Edit link, prefills an existing target, and applies edits/removal to the full link when the caret or selection is within it. The visible label stays intact. Selections spanning unrelated text/links retain their selected range. Remove is disabled when no selected link exists, and Link follows the existing rich-formatting restriction in code blocks. URL validation uses the existing safe-link policy; stale document/workspace/dialog snapshots cannot apply changes to another context.
 
-This continuation requires separate PR/main verification and Pages publication. Tests cover caret/partial/adjacent/mixed link targets, immutable document inspection, code-block availability, and a five-profile add → edit → reject unsafe URL → remove → comment-on-selection workflow. Link representation, native export support, original text, storage identifiers and backup formats remain unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Tests cover caret/partial/adjacent/mixed link targets, immutable document inspection, code-block availability, and a five-profile add → edit → reject unsafe URL → remove → comment-on-selection workflow. Link representation, native export support, original text, storage identifiers and backup formats remain unchanged.
+
+Primary mouse use of ribbon tabs/commands now preserves the writing selection, while keyboard focus and secondary mouse behavior remain available. Ctrl/Cmd+A follows writing-wide selection even when an editor keymap already prevented default; native fields, dialogs, nested editors and composition remain excluded. Retained browser failures led to these production fixes. The Link scenario now asserts actual editor/native selection and clicks within the link rather than assuming arrow keys placed its caret. Existing label-preservation and document-wide selection assertions and timeouts remain enforced.

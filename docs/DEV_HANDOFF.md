@@ -1,5 +1,13 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published link editing and writing selection — December 5, 2026
+
+PR #51 is merged and live from runtime `7173c0b22c6445c0e3ab3c1443c317ff4e09b4e9`. Accepted PR source `0bff9a1743465e6e7c221b91ec022af491ff6d1b` passed CI 47558139516; main CI 47559032673 passed 807 Node regressions, 20 tooling checks, all 315 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47559908219 promoted exact artifact 15949027223 (50,275,295 bytes), archive SHA-256 `1bb8c0ee002ddf5323ae252520807e07513c74a1b9e73cc81e7527961dafd927`. GitHub verified all 56 live shell/worker URLs and cache `80f6a1fd508d7197`.
+
+Link now prefills an existing target and edits/removes the full link without inserting URL text into its label. Remove is disabled without a selected link, code blocks keep their rich-formatting restriction, and stale document/workspace/dialog snapshots are rejected. Primary ribbon mouse use preserves writing selection; scoped Ctrl/Cmd+A now runs after handled editor events while fields, dialogs, nested editors and IME retain native behavior. The browser workflow checks add/edit/unsafe-URL rejection/removal and Review comments on the unchanged label.
+
+This link/selection follow-up is complete. Superseded failures and stronger selection assertions are recorded in the release evidence. The icon redesign and existing native-format/platform limits remain separate. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_05_LINK_SELECTION.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#link-editing-and-review-action-continuation).
+
 ## Published ribbon state and Focus Escape repair — December 5, 2026
 
 PR #50 is merged and live from runtime `e404e40187ef03e96e23f91daf3725945005dd07`. Accepted PR source `2688e6854049fa2ed2a44a954198ba858ca53e57` passed CI 47548772536; main CI 47549735466 passed 801 Node regressions, 20 tooling checks, all 310 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47550611539 promoted exact artifact 15945356278 (50,275,079 bytes), archive SHA-256 `ed315082a74dd226e0beb1bd32e5dca94bc70312614133edfeb560492ebeac85`. GitHub verified all 56 live shell/worker URLs and cache `4bbf0550b3be7e90`.

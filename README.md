@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 5: [existing-link editing and writing-selection fixes](docs/UI_WORKSPACE_CLEANUP.md#link-editing-and-review-action-continuation). [Release evidence](docs/RELEASE_2026_12_05_LINK_SELECTION.md) records accepted checks, retained failures and verified publication.
+
 Published December 5: [live ribbon view/page state and Focus Escape repair](docs/UI_WORKSPACE_CLEANUP.md#ribbon-state-audit-continuation). [Release evidence](docs/RELEASE_2026_12_05_RIBBON_STATE.md) records accepted checks, the retained failure and verified publication.
 
 Published December 5: [live saving status in File and current help instructions](docs/UI_WORKSPACE_CLEANUP.md#saving-status-and-help-continuation). [Release evidence](docs/RELEASE_2026_12_05_SAVING_STATUS.md) records accepted checks and live publication.

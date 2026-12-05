@@ -1,3 +1,5 @@
+> Published December 5: PR #51 repairs existing-link editing and writing/ribbon selection without changing native link representation, storage identifiers or backup formats. See [release evidence](RELEASE_2026_12_05_LINK_SELECTION.md).
+
 > Published December 5: PR #50 updates ribbon view/page state and Focus Escape handling without changing pagination geometry, native-format support or storage/backup representations. See [release evidence](RELEASE_2026_12_05_RIBBON_STATE.md).
 
 > Published December 5: PR #49 makes File reflect live save failures/pending writes and updates help without changing storage, backup or native-format behavior. See [release evidence](RELEASE_2026_12_05_SAVING_STATUS.md).
