@@ -1,5 +1,13 @@
 # Next-session handoff — Slate Forge Web
 
+## Published saving status and help — December 5, 2026
+
+PR #49 is merged and live from runtime `6985a867153cb8b6091c5c933589bea7bc3fa630`. Accepted PR source `5c0e0cbc7747eafecfaa483b8e9f20b4f0b1e191` passed CI 47463289050; main CI 47464111157 passed 797 Node regressions, 20 tooling checks, all 305 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47465090350 promoted exact artifact 15908802139 (50,274,731 bytes), archive SHA-256 `dbba704fa93f67386b55b2940599ac4cf3e731c3a1c83bcb83a44bee126c6d41`. GitHub verified all 56 live shell/worker URLs and cache `60e929cfcd696138`.
+
+File now displays the editor’s live saving, failed and saved status instead of unconditional saved claims. Status updates preserve search and focus and provide a Saving details link. Help uses current File destinations and treats Ctrl/Cmd+S as an optional explicit flush, not a required Home button. A five-profile browser storage-unavailable case verifies the warning and retained typed content. Saving writers, error precedence, recovery and backup behavior are unchanged.
+
+This follow-up is complete. The icon redesign remains separate; native-format limits remain explicit. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_05_SAVING_STATUS.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#saving-status-and-help-continuation).
+
 ## Published output and backup navigation — December 5, 2026
 
 PR #48 is merged and live from runtime `0cbcb252694313915e89d6aeec4f2a8b80148891`. Accepted PR source `e646cdb77af03e232aa73b2af2e2779637709334` passed CI 47458836760; main CI 47459782985 passed 796 Node regressions, 20 tooling checks, all 300 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47460768693 promoted exact artifact 15906188122 (50,274,299 bytes), archive SHA-256 `4f5363f4b068f4728cb420cdee762c56e089545c93767b18aa5d6ab425c5a8da`. GitHub verified all 56 live shell/worker URLs and cache `96620972e96ed78d`.

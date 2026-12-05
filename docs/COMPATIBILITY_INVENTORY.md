@@ -1,3 +1,5 @@
+> Published December 5: PR #49 makes File reflect live save failures/pending writes and updates help without changing storage, backup or native-format behavior. See [release evidence](RELEASE_2026_12_05_SAVING_STATUS.md).
+
 > Published December 5: PR #48 consolidates File output and backup navigation without changing export, native-format, storage or backup behavior. See [release evidence](RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md).
 
 > Published December 5: PR #47 exposes saved templates directly in File, with shared rename/create/delete controls and unchanged native-format/storage/backup support. See [release evidence](RELEASE_2026_12_05_TEMPLATE_LIBRARY.md).

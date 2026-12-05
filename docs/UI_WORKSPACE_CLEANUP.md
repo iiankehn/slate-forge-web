@@ -34,6 +34,8 @@ This continuation passed separate PR/main checks and exact-artifact Pages verifi
 
 ## Saving status and help continuation
 
+Published through PR #49 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_SAVING_STATUS.md).
+
 File now reads the editor’s live workspace save state instead of displaying unconditional saved/automatic-save messages. Its saving notice covers pending writes, failures and completed saves, updates without rerendering search/template controls, and opens App status for details. Recent-document rows say In this workspace rather than promising that every row is already saved. The existing writer, tab cache, recovery scheduler, save warnings and error precedence are unchanged.
 
-The in-app guide and help page use current File destinations and explain automatic saving; Ctrl/Cmd+S remains an optional explicit flush rather than a required Home button. Page-design help also points to the current print destination. This continuation requires separate PR/main verification and Pages publication. Coverage includes live failed/pending/saved notices, inert error text, preserved search/focus, detail routing, and an actual browser storage-unavailable scenario that must keep writing available.
+The in-app guide and help page use current File destinations and explain automatic saving; Ctrl/Cmd+S remains an optional explicit flush rather than a required Home button. Page-design help also points to the current print destination. This continuation passed separate PR/main verification and exact-artifact Pages publication. Coverage includes live failed/pending/saved notices, inert error text, preserved search/focus, detail routing, and an actual browser storage-unavailable scenario that must keep writing available.
