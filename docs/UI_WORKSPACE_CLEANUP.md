@@ -70,6 +70,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Find keyboard continuation
 
+Published through PR #53 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_FIND_KEYBOARD.md).
+
 Find supports Enter for the next match and Shift+Enter for the previous match, wrapping at either end while keeping the query field focused. Escape closes the bar from any of its controls, clears the search and returns to writing. Replacement remains an explicit button action. Visible keyboard guidance and the named search region expose these controls. Composition, repeated keys, modified browser shortcuts and already-handled events are excluded.
 
-This continuation requires separate PR/main verification and exact-artifact Pages publication. New checks cover direction, focus, wraparound, no-match handling, Escape from either field, clearing on reopen and unchanged document text. Search matching, scoped ranges, revision-aware replacements, storage and native-format representations are unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. New checks cover direction, focus, wraparound, no-match handling, Escape from either field, clearing on reopen and unchanged document text. Search matching, scoped ranges, revision-aware replacements, storage and native-format representations are unchanged.

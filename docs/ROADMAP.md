@@ -1,5 +1,13 @@
 # Slate Forge development roadmap
 
+## Published Find keyboard controls — December 5, 2026
+
+PR #53 is merged and live from runtime `8ebff1437af474359fcea84f6d2ad91ba83fc6c0`. Accepted PR source `6cdef2234a43f15e0952f8a6a24c41b906208d58` passed CI 47581717915; main CI 47582955480 passed 813 Node regressions, 20 tooling checks, all 325 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47583700488 promoted exact artifact 15959461318 (50,276,544 bytes), archive SHA-256 `25727eb581f8ab288405e3fe2e6ccbcefa23ac998c8c54e2ac07c48a0f5407f4`. GitHub verified all 56 live shell/worker URLs and cache `b0c5419b087508dc`.
+
+Find supports Enter for the next match and Shift+Enter for the previous match, wrapping at either end while retaining query focus. Escape closes the bar and returns to writing. Visible shortcut guidance and a named region explain the controls. Replacement remains an explicit button action. Search matching, scoped ranges, revision-aware replacements, storage/backup formats and native export representations remain unchanged.
+
+The initial PR Office dependency download timed out before probes ran; its targeted infrastructure rerun passed, and main passed on its first attempt. Successful first-attempt browser results were retained. This Find follow-up is complete. The icon redesign and existing native-format/platform limits remain separate. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_05_FIND_KEYBOARD.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#find-keyboard-continuation).
+
 ## Published dialog keyboard controls — December 5, 2026
 
 PR #52 is merged and live from runtime `e8064d6866befae7a9ccbdf74de15f4979895666`. Accepted PR source `bf3cd821a363c8a04dad0d071c4640ee49de7eb1` passed CI 47568821757; main CI 47569751422 passed 810 Node regressions, 20 tooling checks, all 320 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47570541130 promoted exact artifact 15954105549 (50,276,160 bytes), archive SHA-256 `84969e080600dd63ccedc2fb5658ca2d11f3cbd46a2a75518700d808f0e1fdac`. GitHub verified all 56 live shell/worker URLs and cache `dd0bf970aa05f05d`.

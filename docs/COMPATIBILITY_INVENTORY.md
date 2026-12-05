@@ -1,3 +1,5 @@
+> Published December 5: PR #53 adds Find keyboard navigation and cancellation without changing native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_05_FIND_KEYBOARD.md).
+
 > Published December 5: PR #52 adds dialog keyboard submission and inline validation without changing native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_05_DIALOG_KEYBOARD.md).
 
 > Published December 5: PR #51 repairs existing-link editing and writing/ribbon selection without changing native link representation, storage identifiers or backup formats. See [release evidence](RELEASE_2026_12_05_LINK_SELECTION.md).
