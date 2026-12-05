@@ -67,3 +67,9 @@ Published through PR #52 on December 5, 2026. See [release evidence](RELEASE_202
 Link addresses and new template names use native forms, so Enter applies their action once. Validation appears beside the field without losing typed input. Remove link and unrelated comment actions cannot submit those forms. Comment add/edit keeps ordinary Enter as a newline and offers a visible Ctrl/Cmd+Enter shortcut; the shortcut ignores composition, repeats, Alt and already-handled keys. Comment mutations and template submission check their current document/dialog context. Escape retains native dialog cancellation and does not apply pending drafts.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. Tests cover native submission/click counts, non-submit controls, modifier/IME exclusions, invalid values, keyboard template creation without duplicates, multiline comment add/edit, and Escape cancelling link/comment drafts without changing their stored values or document text. Existing representations, storage/backup formats and mouse workflows remain unchanged.
+
+## Find keyboard continuation
+
+Find supports Enter for the next match and Shift+Enter for the previous match, wrapping at either end while keeping the query field focused. Escape closes the bar from any of its controls, clears the search and returns to writing. Replacement remains an explicit button action. Visible keyboard guidance and the named search region expose these controls. Composition, repeated keys, modified browser shortcuts and already-handled events are excluded.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. New checks cover direction, focus, wraparound, no-match handling, Escape from either field, clearing on reopen and unchanged document text. Search matching, scoped ranges, revision-aware replacements, storage and native-format representations are unchanged.
