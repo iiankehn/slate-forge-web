@@ -18,6 +18,8 @@ Regression additions cover icon/label coverage, native context-menu ownership, t
 
 ## Template library continuation
 
+Published through PR #47 on December 5, 2026. See [release evidence](RELEASE_2026_12_05_TEMPLATE_LIBRARY.md).
+
 The follow-up branch makes File → Templates a saved-template library rather than another Home page. The library and New document share the same list renderer, including create, rename and delete actions. A separate Save current document as template action focuses the template name field. Rename changes only the title in the existing `{title, content, layout}` record, uses automatic saving, and can be cancelled with Escape without closing File. Template commands are bound to their opening workspace and record identity. Creating a document still clones its template. No database identifiers, backup envelopes or font defaults change.
 
-This continuation requires its own PR/main checks and Pages promotion before publication. Regression coverage includes inert template names, rename/cancel focus behavior, rejected edits, final-item deletion focus, distinct Templates content and five-profile rename/reload/reuse across File and New document. Existing backup regressions retain legacy template records.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Regression coverage includes inert template names, rename/cancel focus behavior, rejected edits, final-item deletion focus, distinct Templates content and five-profile rename/reload/reuse across File and New document. Existing backup regressions retain legacy template records.

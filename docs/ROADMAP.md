@@ -1,5 +1,13 @@
 # Slate Forge development roadmap
 
+## Published template library — December 5, 2026
+
+PR #47 is merged and live from runtime `681a9b4a3cb2351e88ea0218f7165994e89b273c`. Accepted PR source `7c8f7c8a5a0f438e0974cdfcf8d2f3fe244e3726` passed CI 47452732275; main CI 47453910177 passed 794 Node regressions, 20 tooling checks, all 295 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47455085112 promoted exact artifact 15903608597 (50,273,927 bytes), archive SHA-256 `d24a0308883b1cd48c3a390c1d310580f23767fce3ac637d5fb790746526e008`. GitHub verified all 56 live shell/worker URLs and cache `5ba9a42b9b579933`.
+
+File → Templates now lists saved templates directly rather than repeating Home. It shares create, rename and delete controls with New document and has a direct Save current document as template action. Rename preserves content/layout, supports Escape cancellation and restores keyboard focus. Template callbacks check their workspace and record identity; reuse clones the template. Existing autosave, recovery and backup representations remain unchanged.
+
+This follow-up is complete. The icon redesign remains separate; existing native-format limits remain explicit. Preserve originals, storage/database/session/backup identifiers, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_05_TEMPLATE_LIBRARY.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#template-library-continuation).
+
 ## Published workspace interface cleanup — December 4, 2026
 
 PR #46 is merged and live from runtime `1a936ca8d139d8005ba4a7af5b43cfeb4e56d005`. Accepted PR source `8925a40d837b146c9d9ae6163bef8e6891d63519` passed CI 47422484438; main CI 47425178446 passed 789 Node regressions, 20 tooling checks, all 295 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47427137070 promoted exact artifact 15891105081 (50,272,772 bytes), archive SHA-256 `dc49437e35c141a1773101b287551708cb2dc666919867d979616f7561a715b7`. GitHub verified all 56 live shell/worker URLs and cache `4df4243bcb1c46c9`.

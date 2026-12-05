@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 5: [saved template library](docs/UI_WORKSPACE_CLEANUP.md#template-library-continuation) in File, with inline rename and direct template saving. [Release evidence](docs/RELEASE_2026_12_05_TEMPLATE_LIBRARY.md) records PR/main checks and verified Pages publication.
+
 Published December 4: [workspace interface cleanup](docs/UI_WORKSPACE_CLEANUP.md), including ribbon icons, native spelling menus and saved template management. [Release evidence](docs/RELEASE_2026_12_04_WORKSPACE_UI.md) records PR/main checks and verified Pages publication.
 
 Published December 4: [Roman and Word-compatible repeated-letter page-number styles](docs/PAGE_NUMBER_STYLES.md) for documents and sections. [Release evidence](docs/RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md) records accepted PR/main checks and exact-artifact Pages publication.
