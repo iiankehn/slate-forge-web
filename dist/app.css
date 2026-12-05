@@ -449,3 +449,6 @@ button.app-wordmark{padding:8px;min-height:48px;flex-shrink:0}.app-wordmark .bra
 /* File reports the same live saving state as the editor, including failures. */
 .home-save-notice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;margin-bottom:28px;border-block:1px solid var(--line)}.home-save-notice strong{font-size:13px}.home-save-notice p{font-size:12px;line-height:1.6;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}.home-save-notice button{flex-shrink:0}.home-save-notice[data-state=error]{border-color:#b15757}.home-save-notice[data-state=error] strong{color:var(--ink)}
 @media(max-width:520px){.home-save-notice{align-items:flex-start;flex-direction:column;gap:8px}}
+
+/* View switches expose the same selected state visually and to assistive tools. */
+.ribbon-commands button[aria-pressed=true]{background:var(--selected);border-color:var(--line);color:var(--ink)}
