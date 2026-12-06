@@ -4,7 +4,7 @@ export function selectedFontSize(editor){
  const {state,view}=editor,{selection}=state,sizes=new Set();
  const read=node=>{const el=node?.nodeType===3?node.parentElement:node;if(el){const size=points(el.ownerDocument.defaultView.getComputedStyle(el).fontSize);if(size)sizes.add(size)}};
  if(selection.empty){const marks=state.storedMarks??selection.$from.marks(),explicit=points(marks.find(mark=>mark.type.name==='textStyle')?.attrs.fontSize);if(explicit)return explicit;for(let depth=selection.$from.depth;depth>0;depth--)if(selection.$from.node(depth).isTextblock){read(view.nodeDOM(selection.$from.before(depth)));break}}
- else state.doc.nodesBetween(selection.from,selection.to,(node,pos)=>{if(node.isText||node.isTextblock&&!node.content.size)read(view.nodeDOM(pos));return sizes.size<2});
+ else state.doc.nodesBetween(selection.from,selection.to,(node,pos)=>{if(node.isText){const explicit=points(node.marks.find(mark=>mark.type.name==='textStyle')?.attrs.fontSize);if(explicit)sizes.add(explicit);else read(view.nodeDOM(pos))}else if(node.isTextblock&&!node.content.size)read(view.nodeDOM(pos));return sizes.size<2});
  return sizes.size===1?[...sizes][0]:null;
 }
 export function displayFontSize(select,size){
