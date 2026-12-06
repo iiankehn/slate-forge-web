@@ -91,3 +91,9 @@ Published through PR #55 on December 6, 2026. See [release evidence](RELEASE_202
 The paragraph-alignment menu becomes four labelled icon buttons: left, center, right and justified. Their pressed states follow the selection; mouse use preserves the writing range and code blocks retain their existing restriction. The size field reports inherited rendered sizes, explicit fractional sizes and pending typing marks, with Mixed for different selected sizes. Choosing Document size still removes an explicit size. Font defaults and serialized content are unchanged.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. New checks cover alignment actions/state, code-block gating, inherited body/heading sizes, fractional/mixed values and typing marks. See [project status and estimates](PROJECT_STATUS.md) for the UI closeout and remaining compatibility families.
+
+## Effective font family continuation
+
+The text-font field reports the active inherited or explicit family instead of showing Document font for every unmarked selection. Headings follow their own theme family, and different selected families show Mixed. Pending typing marks are reflected immediately. Document font remains the explicit reset action and removes family overrides without changing document or heading defaults. Safe custom/international names continue through the existing font-name handling.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. Unit checks cover mixed/reset transitions, custom/international names, pending marks and computed inheritance. The browser case checks distinct body/heading families, mixed text, explicit application, reset and subsequent typing. Fonts, storage, backup and native-format representations are unchanged. The existing app icon stays; redesign remains cancelled.
