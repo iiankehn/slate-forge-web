@@ -115,3 +115,9 @@ Published through PR #58 on December 6, 2026. See [release evidence](RELEASE_202
 Word count uses a plain dialog title. Its goal field supports native Enter submission and inline integer/range validation without losing the draft. Escape cancels the draft; 0 still turns the goal off. Submission checks the opening editor, workspace, document record and dialog lifetime before updating the existing goal metadata. Goal persistence and counting exclusions are unchanged. The Keyboard shortcuts dialog retains its single Command search entry; the searchable command catalog excludes that action to prevent recursive search.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. Browser checks cover invalid values, Enter/click submission, automatic reload persistence, Escape cancellation, stale-document rejection, turning off the goal, unchanged writing and the retained shortcut help entry. Existing native-form unit coverage remains required. The app icon stays unchanged.
+
+## Design panel dismissal continuation
+
+Escape closes an open design/outline panel and returns focus to the document while preserving the writing selection. The Close design panel button uses the same focus return. Closing does not apply pending page or paragraph fields. Open dialogs retain Escape priority; composing input, repeated/modified keys and already-handled events are excluded, and hidden panels leave Escape available to other controls.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. Unit checks cover event ownership and exclusions. Browser checks cover page/paragraph draft cancellation, button/keyboard focus return, retained actual editor/native selection, outline dismissal and a Command search dialog closing before the panel. Saved document/style representations, fonts and the existing app icon are unchanged.
