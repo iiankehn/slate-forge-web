@@ -83,3 +83,9 @@ Published through PR #54 on December 6, 2026. See [release evidence](RELEASE_202
 Font settings uses native Enter submission, with inline size validation that preserves typed input. Sizes from 8 to 72 points, including fractional values, retain existing support. Escape discards the draft. Applying checks the opening editor, immutable document, workspace/document identity and dialog lifetime before reading fields, and uses the captured text range. A changed document requires reopening the dialog. Color changes remain explicit and paragraph direction remains limited to its existing supported paragraphs/headings.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. The browser scenario checks invalid input without mutation, Enter submission, Escape cancellation, rejected stale changes, fractional size and explicit paragraph direction through the mouse Apply action. Storage, native-format representations and font defaults are unchanged.
+
+## Alignment and effective size continuation
+
+The paragraph-alignment menu becomes four labelled icon buttons: left, center, right and justified. Their pressed states follow the selection; mouse use preserves the writing range and code blocks retain their existing restriction. The size field reports inherited rendered sizes, explicit fractional sizes and pending typing marks, with Mixed for different selected sizes. Choosing Document size still removes an explicit size. Font defaults and serialized content are unchanged.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. New checks cover alignment actions/state, code-block gating, inherited body/heading sizes, fractional/mixed values and typing marks. See [project status and estimates](PROJECT_STATUS.md) for the UI closeout and remaining compatibility families.

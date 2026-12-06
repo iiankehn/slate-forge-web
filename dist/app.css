@@ -454,3 +454,5 @@ button.app-wordmark{padding:8px;min-height:48px;flex-shrink:0}.app-wordmark .bra
 .ribbon-commands button[aria-pressed=true]{background:var(--selected);border-color:var(--line);color:var(--ink)}
 
 .dialog-field-status{font-size:12px;line-height:1.5}.dialog-field-status:empty{margin:0}
+
+.alignment-buttons{display:inline-flex;align-items:center;gap:2px}.alignment-buttons button{display:inline-flex;align-items:center;justify-content:center;min-width:28px}.alignment-buttons svg{flex-shrink:0}.toolbar #fontSize{width:88px}

@@ -1,5 +1,7 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+Current scope and effort estimates: [project status](PROJECT_STATUS.md). The toolbar batch is in development; older published batches below remain historical evidence.
+
 ## Published Font settings submission — December 6, 2026
 
 PR #54 is merged and live from runtime `197ef787830efdb0051fcce2e584e92299f1b8c9`. Accepted PR source `ed410fce36c3e3832fc4b23154dbe802d754e539` passed CI 47617875681; main CI 47618665504 passed 813 Node regressions, 20 tooling checks, all 330 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47619345532 promoted exact artifact 15974074528 (50,276,771 bytes), archive SHA-256 `5596e7fa4accb5fb1a90dc844811bb598bd0e4d674a0e8549ae991fc19ba6489`. GitHub verified all 56 live shell/worker URLs and cache `b1e94110c32c0471`.
