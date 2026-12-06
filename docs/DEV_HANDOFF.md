@@ -1,5 +1,9 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Scope decision — December 6, 2026
+
+The user cancelled the app icon redesign. Keep the existing icon; no redesign or replacement assets are planned. Remaining UI work is the final usability/command audit and defects it reveals, estimated at 2–4 working days of solo effort. Compatibility estimates are unchanged. This supersedes earlier references to a separate/pending icon redesign and the 3–7 day combined audit/icon estimate. See [current project status](PROJECT_STATUS.md).
+
 ## Published alignment buttons and effective font size — December 6, 2026
 
 PR #55 is merged and live from runtime `c2c01479a24e8c03decdc3fcbe5c6a4ab588426a`. Accepted PR source `1cacd5fd280c062d9e5b5bee3a4ad798dd318300` passed CI 47622626776; main CI 47623367955 passed 817 Node regressions, 20 tooling checks, all 340 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47624191342 promoted exact artifact 15976064778 (50,277,587 bytes), archive SHA-256 `e48603d65a4afd47b6656b1c7f2836f708afb408a6109de29c12fa66b8072b4a`. GitHub verified all 56 live shell/worker URLs and cache `dbe954e86bd8f00a`.
