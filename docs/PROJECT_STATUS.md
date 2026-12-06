@@ -1,0 +1,27 @@
+# Project status and remaining work — December 6, 2026
+
+This is an engineering estimate, not a promised delivery date. Work is solo. Required PR/main checks, actual LibreOffice exchanges and verified Pages publication are included. CI queues, reproducible failures and external-editor representation losses can extend the ranges. Older completion sections describe individual published batches, not universal compatibility.
+
+| Area | Current status | Remaining work / estimate |
+| --- | --- | --- |
+| Requested alignment and actual font-size controls | In development | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation. Roughly 2–4 hours including verification/publication if checks pass. |
+| Requested language, ribbon icons, backstage, native spelling menus, automatic saving and saved templates | Published | Final usability and command audit; resolve defects found rather than assume every platform clipboard, dictionary or printer works. Roughly 2–4 working days. |
+| App icon redesign | Separate, not yet implemented | Agree a visual direction, create accessible/icon assets and verify installed/manifest presentation. Roughly 1–3 working days, depending on design review. |
+| UI scope closeout | Most implementation published | Approximately 3–7 working days including audit, icon and the toolbar batch. This is effort, not an unattended background schedule. |
+| Bounded Word/ODT compatibility milestone | Many capabilities published; significant cases remain | Approximately 6–12 weeks of solo engineering for a prioritized, explicitly accepted subset. Low-confidence range until target documents/cases are chosen. Some lossy external-editor cases may require a documented limitation instead of an implementation. |
+| Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
+
+The earlier section-numbering work is published: section furniture/visibility, mixed supported paper geometry, top-level page-number restarts and Roman/repeated-letter labels. Automatic saving, template management, backup compatibility and native spelling menus are also delivered; they are not new pending features. Windows recovery is excluded from the task list. There is no new database migration, cloud service or account system planned.
+
+The [compatibility inventory](COMPATIBILITY_INVENTORY.md) is authoritative for individual supported/refused cases. The remaining work spans eight practical groups:
+
+1. Group opacity/compositing, gradients, shadows and other effects.
+2. Mirrored/skewed ODF text and mixed rich-text canvas boxes.
+3. Nonrigid transforms of text/shapes/strokes/groups, including foreign style inheritance.
+4. Sheared/scaled bordered contours, custom curves/arrowheads and minimum-frame edge cases.
+5. Additional image formats/effects, animation/color adjustment and subminimum frames.
+6. Native nested/object/list-item/cell/row review history, unanchored changes and constrained paragraph joins. Retained Slate Forge review already preserves broader history; that is distinct from native exchange with other editors.
+7. Broader section flow, nested Word overrides, sequential DOCX export, custom/asymmetric page geometry and complex/first/even-page furniture.
+8. Additional numbering dialects and nested/continuous restart/style cases beyond the delivered bounded numbering support.
+
+These are families, not eight small tickets. Each accepted extension needs representation design, independent input controls, import/export regression coverage and actual external-editor render/history evidence. A failed representation must remain documented; strict comparisons should not be relaxed to obtain a pass. A sensible project finish line is a stable local-first editor plus an explicitly supported compatibility matrix, followed by maintenance. The latest published runtime and evidence remain in [DEV_HANDOFF.md](DEV_HANDOFF.md).
