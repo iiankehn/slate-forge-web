@@ -457,4 +457,4 @@ button.app-wordmark{padding:8px;min-height:48px;flex-shrink:0}.app-wordmark .bra
 
 .alignment-buttons{display:inline-flex;align-items:center;gap:2px}.alignment-buttons button{display:inline-flex;align-items:center;justify-content:center;min-width:28px}.alignment-buttons svg{flex-shrink:0}.toolbar #fontSize{width:88px}
 
-body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c)}.toolbar .color.mixed-color{border-bottom-color:transparent;background-image:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px);background-size:100% 3px;background-position:bottom;background-repeat:no-repeat}#automaticTextColor{display:inline-flex;align-items:center;justify-content:center}
+body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c)}body[data-ui-theme] .toolbar .color.mixed-color{border-bottom-color:transparent;background-image:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px);background-size:100% 3px;background-position:bottom;background-repeat:no-repeat}#automaticTextColor{display:inline-flex;align-items:center;justify-content:center}
