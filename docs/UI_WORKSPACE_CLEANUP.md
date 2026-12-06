@@ -75,3 +75,9 @@ Published through PR #53 on December 5, 2026. See [release evidence](RELEASE_202
 Find supports Enter for the next match and Shift+Enter for the previous match, wrapping at either end while keeping the query field focused. Escape closes the bar from any of its controls, clears the search and returns to writing. Replacement remains an explicit button action. Visible keyboard guidance and the named search region expose these controls. Composition, repeated keys, modified browser shortcuts and already-handled events are excluded.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. New checks cover direction, focus, wraparound, no-match handling, Escape from either field, clearing on reopen and unchanged document text. Search matching, scoped ranges, revision-aware replacements, storage and native-format representations are unchanged.
+
+## Font dialog continuation
+
+Font settings uses native Enter submission, with inline size validation that preserves typed input. Sizes from 8 to 72 points, including fractional values, retain existing support. Escape discards the draft. Applying checks the opening editor, immutable document, workspace/document identity and dialog lifetime before reading fields, and uses the captured text range. A changed document requires reopening the dialog. Color changes remain explicit and paragraph direction remains limited to its existing supported paragraphs/headings.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. The browser scenario checks invalid input without mutation, Enter submission, Escape cancellation, rejected stale changes, fractional size and explicit paragraph direction through the mouse Apply action. Storage, native-format representations and font defaults are unchanged.
