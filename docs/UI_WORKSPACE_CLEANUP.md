@@ -110,6 +110,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Word count and goal continuation
 
-Word count uses a plain dialog title. Its goal field supports native Enter submission and inline integer/range validation without losing the draft. Escape cancels the draft; 0 still turns the goal off. Submission checks the opening editor, workspace, document record and dialog lifetime before updating the existing goal metadata. Goal persistence and counting exclusions are unchanged. Keyboard shortcuts retains its single Command search entry; the searchable command catalog excludes that action to prevent recursive search.
+Published through PR #58 on December 6, 2026. See [release evidence](RELEASE_2026_12_06_WORD_GOAL.md).
 
-This continuation requires separate PR/main verification and exact-artifact Pages publication. Browser checks cover invalid values, Enter/click submission, automatic reload persistence, Escape cancellation, stale-document rejection, turning off the goal, unchanged writing and the retained shortcut help entry. Existing native-form unit coverage remains required. The app icon stays unchanged.
+Word count uses a plain dialog title. Its goal field supports native Enter submission and inline integer/range validation without losing the draft. Escape cancels the draft; 0 still turns the goal off. Submission checks the opening editor, workspace, document record and dialog lifetime before updating the existing goal metadata. Goal persistence and counting exclusions are unchanged. The Keyboard shortcuts dialog retains its single Command search entry; the searchable command catalog excludes that action to prevent recursive search.
+
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Browser checks cover invalid values, Enter/click submission, automatic reload persistence, Escape cancellation, stale-document rejection, turning off the goal, unchanged writing and the retained shortcut help entry. Existing native-form unit coverage remains required. The app icon stays unchanged.

@@ -1,5 +1,13 @@
 # Slate Forge handoff — current published state
 
+## Published Word count goal controls — December 6, 2026
+
+PR #58 is merged and live from runtime `261a06884c40bc0b75d9a103f76bfc6d59fe4ed4`. Accepted PR source `edbcce89aeac71e2da7f92297798f473ec48b8e6` passed CI 47701416278; main CI 47702491414 passed 824 Node regressions, 20 tooling checks, all 355 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47703503887 promoted exact artifact 16010155757 (50,278,831 bytes), archive SHA-256 `c41951767777cbdb11d6eaf52ddb8fb43bb8ff29a58644186ebd2b15b123fbb1`. GitHub verified all 56 live shell/worker URLs and cache `26d5120e104d8a4c`.
+
+Word count uses a plain title, native Enter goal submission and inline integer/range validation. Escape cancels drafts, and 0 still turns the goal off. Submission checks the opening editor, workspace, document record and dialog lifetime. Goal metadata, autosave, counting exclusions, storage/backup formats and native-format support are unchanged. The shortcut list retains its existing single Command search entry. This audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign remains cancelled. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_06_WORD_GOAL.md), [interface guide](UI_WORKSPACE_CLEANUP.md#word-count-and-goal-continuation) and [remaining scope](PROJECT_STATUS.md).
+
 ## Published text-color state and automatic reset — December 6, 2026
 
 PR #57 is merged and live from runtime `2c9fe9e0b9e8db32334c0a131f6b9b0c4e632e0b`. Accepted PR source `6d85a1140beb3f21cbd298def9d289c125d84f3a` passed CI 47632845581; main CI 47633768969 passed 824 Node regressions, 20 tooling checks, all 350 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47634643404 promoted exact artifact 15979914846 (50,278,543 bytes), archive SHA-256 `17fc1d0c74eb18bf40a81cec4d49bb7bfc3d2e1e23ac3cc2e75d9755f1b7a7ea`. GitHub verified all 56 live shell/worker URLs and cache `9dbd77f60766864b`.
