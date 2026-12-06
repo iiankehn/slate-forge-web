@@ -107,3 +107,9 @@ Published through PR #57 on December 6, 2026. See [release evidence](RELEASE_202
 The ribbon text-color field and underline follow inherited body/heading colors, explicit selections and pending typing colors. Mixed or translucent selections use a striped indicator and an accessible description instead of presenting the previous color as current. Automatic text color removes only explicit color marks, keeping other formatting and inheriting the existing body/heading style. It is disabled without a color override or in code blocks. Font assets, defaults and storage/native-format representations are unchanged.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. Added checks cover color normalization, transparency/mixed state, pending marks, computed inheritance, application and reset without clearing bold text. The existing app icon stays; redesign remains cancelled.
+
+## Word count and goal continuation
+
+Word count uses a plain dialog title. Its goal field supports native Enter submission and inline integer/range validation without losing the draft. Escape cancels the draft; 0 still turns the goal off. Submission checks the opening editor, workspace, document record and dialog lifetime before updating the existing goal metadata. Goal persistence and counting exclusions are unchanged. Keyboard shortcuts lists Command search once, from the command catalog.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. Browser checks cover invalid values, Enter/click submission, automatic reload persistence, Escape cancellation, stale-document rejection, turning off the goal, unchanged writing and the duplicate shortcut repair. Existing native-form unit coverage remains required. The app icon stays unchanged.
