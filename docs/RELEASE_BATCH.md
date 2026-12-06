@@ -1,5 +1,13 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published Font settings submission — December 6, 2026
+
+PR #54 is merged and live from runtime `197ef787830efdb0051fcce2e584e92299f1b8c9`. Accepted PR source `ed410fce36c3e3832fc4b23154dbe802d754e539` passed CI 47617875681; main CI 47618665504 passed 813 Node regressions, 20 tooling checks, all 330 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47619345532 promoted exact artifact 15974074528 (50,276,771 bytes), archive SHA-256 `5596e7fa4accb5fb1a90dc844811bb598bd0e4d674a0e8549ae991fc19ba6489`. GitHub verified all 56 live shell/worker URLs and cache `b1e94110c32c0471`.
+
+Font settings supports native Enter submission and inline size validation while retaining fractional sizes. Escape discards drafts. Applying checks the opening editor, immutable document, workspace/document identity and dialog lifetime, then uses the captured selection. A changed document requires reopening the dialog. Explicit color and paragraph-direction behavior, font defaults, native-format representations and storage/backup formats are unchanged.
+
+This font-dialog follow-up is complete. The icon redesign and existing native-format/platform limits remain separate. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_06_FONT_DIALOG.md) and [interface guide](UI_WORKSPACE_CLEANUP.md#font-dialog-continuation).
+
 ## Published Find keyboard controls — December 5, 2026
 
 PR #53 is merged and live from runtime `8ebff1437af474359fcea84f6d2ad91ba83fc6c0`. Accepted PR source `6cdef2234a43f15e0952f8a6a24c41b906208d58` passed CI 47581717915; main CI 47582955480 passed 813 Node regressions, 20 tooling checks, all 325 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47583700488 promoted exact artifact 15959461318 (50,276,544 bytes), archive SHA-256 `25727eb581f8ab288405e3fe2e6ccbcefa23ac998c8c54e2ac07c48a0f5407f4`. GitHub verified all 56 live shell/worker URLs and cache `b0c5419b087508dc`.

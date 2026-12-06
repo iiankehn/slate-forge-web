@@ -78,6 +78,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Font dialog continuation
 
+Published through PR #54 on December 6, 2026. See [release evidence](RELEASE_2026_12_06_FONT_DIALOG.md).
+
 Font settings uses native Enter submission, with inline size validation that preserves typed input. Sizes from 8 to 72 points, including fractional values, retain existing support. Escape discards the draft. Applying checks the opening editor, immutable document, workspace/document identity and dialog lifetime before reading fields, and uses the captured text range. A changed document requires reopening the dialog. Color changes remain explicit and paragraph direction remains limited to its existing supported paragraphs/headings.
 
-This continuation requires separate PR/main verification and exact-artifact Pages publication. The browser scenario checks invalid input without mutation, Enter submission, Escape cancellation, rejected stale changes, fractional size and explicit paragraph direction through the mouse Apply action. Storage, native-format representations and font defaults are unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. The browser scenario checks invalid input without mutation, Enter submission, Escape cancellation, rejected stale changes, fractional size and explicit paragraph direction through the mouse Apply action. Storage, native-format representations and font defaults are unchanged.

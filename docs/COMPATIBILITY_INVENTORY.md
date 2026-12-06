@@ -1,3 +1,5 @@
+> Published December 6: PR #54 improves Font settings submission and draft validation without changing font defaults, native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_FONT_DIALOG.md).
+
 > Published December 5: PR #53 adds Find keyboard navigation and cancellation without changing native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_05_FIND_KEYBOARD.md).
 
 > Published December 5: PR #52 adds dialog keyboard submission and inline validation without changing native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_05_DIALOG_KEYBOARD.md).
