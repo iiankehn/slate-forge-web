@@ -4,10 +4,10 @@ This is an engineering estimate, not a promised delivery date. Work is solo. Req
 
 | Area | Current status | Remaining work / estimate |
 | --- | --- | --- |
-| Requested alignment and actual font-size controls | In development | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation. Roughly 2–4 hours including verification/publication if checks pass. |
+| Requested alignment and actual font-size controls | Published through PR #55 | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation are live. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md). No implementation remains for this toolbar batch. |
 | Requested language, ribbon icons, backstage, native spelling menus, automatic saving and saved templates | Published | Final usability and command audit; resolve defects found rather than assume every platform clipboard, dictionary or printer works. Roughly 2–4 working days. |
 | App icon redesign | Separate, not yet implemented | Agree a visual direction, create accessible/icon assets and verify installed/manifest presentation. Roughly 1–3 working days, depending on design review. |
-| UI scope closeout | Most implementation published | Approximately 3–7 working days including audit, icon and the toolbar batch. This is effort, not an unattended background schedule. |
+| UI scope closeout | Most implementation published | Approximately 3–7 working days for the remaining audit and icon work; the toolbar batch is complete. This is effort, not an unattended background schedule. |
 | Bounded Word/ODT compatibility milestone | Many capabilities published; significant cases remain | Approximately 6–12 weeks of solo engineering for a prioritized, explicitly accepted subset. Low-confidence range until target documents/cases are chosen. Some lossy external-editor cases may require a documented limitation instead of an implementation. |
 | Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
 

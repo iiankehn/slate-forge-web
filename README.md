@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 6: [alignment buttons and effective font-size display](docs/UI_WORKSPACE_CLEANUP.md#alignment-and-effective-size-continuation). [Release evidence](docs/RELEASE_2026_12_06_ALIGNMENT_SIZE.md) records PR/main checks and verified publication. [Project status](docs/PROJECT_STATUS.md) separates remaining UI and compatibility work.
+
 Published December 6: [Font settings keyboard submission, inline validation and stale-document protection](docs/UI_WORKSPACE_CLEANUP.md#font-dialog-continuation). [Release evidence](docs/RELEASE_2026_12_06_FONT_DIALOG.md) records separate PR/main checks and verified publication.
 
 Published December 5: [keyboard navigation and cancellation in Find](docs/UI_WORKSPACE_CLEANUP.md#find-keyboard-continuation). [Release evidence](docs/RELEASE_2026_12_05_FIND_KEYBOARD.md) records separate PR/main checks and verified publication.

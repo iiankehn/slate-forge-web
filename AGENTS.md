@@ -1,6 +1,14 @@
 # Slate Forge web development
 
-Current scope and effort estimates: [project status](docs/PROJECT_STATUS.md). The toolbar batch is in development; older published batches below remain historical evidence.
+## Published alignment buttons and effective font size — December 6, 2026
+
+PR #55 is merged and live from runtime `c2c01479a24e8c03decdc3fcbe5c6a4ab588426a`. Accepted PR source `1cacd5fd280c062d9e5b5bee3a4ad798dd318300` passed CI 47622626776; main CI 47623367955 passed 817 Node regressions, 20 tooling checks, all 340 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47624191342 promoted exact artifact 15976064778 (50,277,587 bytes), archive SHA-256 `e48603d65a4afd47b6656b1c7f2836f708afb408a6109de29c12fa66b8072b4a`. GitHub verified all 56 live shell/worker URLs and cache `dbe954e86bd8f00a`.
+
+Paragraph alignment has four labelled icon buttons with current pressed states and preserved writing selection. Font size reports rendered inherited body/heading sizes, explicit fractional sizes and pending typing marks; mixed selections show Mixed. Document size removes an explicit size. Font defaults, serialized text, storage/backup representations and native-format support are unchanged. The original code-block browser check selected both code and the generated trailing paragraph; the corrected scenario verifies a caret inside code before the unchanged disabled assertion. Firefox also exposed explicit 12.5pt text being displayed as 12.49pt after computed-pixel quantization; exact explicit sizes are now retained, with inherited sizes still measured. Failed evidence and unchanged exact-size assertions are retained.
+
+The requested toolbar batch is complete. UI closeout and compatibility work are separated in [project status](docs/PROJECT_STATUS.md): approximately 3–7 working days for UI audit/icon closeout, and a low-confidence 6–12 weeks for a prioritized bounded compatibility milestone. These are effort estimates, not universal-fidelity promises or background schedules. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](docs/RELEASE_2026_12_06_ALIGNMENT_SIZE.md) and [interface guide](docs/UI_WORKSPACE_CLEANUP.md#alignment-and-effective-size-continuation).
+
+Current scope and effort estimates: [project status](docs/PROJECT_STATUS.md). The toolbar batch is published; older published batches below remain historical evidence.
 
 ## Published Font settings submission — December 6, 2026
 

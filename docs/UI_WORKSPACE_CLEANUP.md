@@ -86,6 +86,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Alignment and effective size continuation
 
+Published through PR #55 on December 6, 2026. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md).
+
 The paragraph-alignment menu becomes four labelled icon buttons: left, center, right and justified. Their pressed states follow the selection; mouse use preserves the writing range and code blocks retain their existing restriction. The size field reports inherited rendered sizes, explicit fractional sizes and pending typing marks, with Mixed for different selected sizes. Choosing Document size still removes an explicit size. Font defaults and serialized content are unchanged.
 
-This continuation requires separate PR/main verification and exact-artifact Pages publication. New checks cover alignment actions/state, code-block gating, inherited body/heading sizes, fractional/mixed values and typing marks. See [project status and estimates](PROJECT_STATUS.md) for the UI closeout and remaining compatibility families.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. New checks cover alignment actions/state, code-block gating, inherited body/heading sizes, fractional/mixed values and typing marks. See [project status and estimates](PROJECT_STATUS.md) for the UI closeout and remaining compatibility families.
