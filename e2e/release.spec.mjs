@@ -422,7 +422,7 @@ test('Font settings validates inline, submits by Enter and rejects stale or canc
 test('alignment buttons preserve selection, expose paragraph state and remain disabled in code blocks',async({page})=>{
  await start(page);const root=page.locator('#document-content'),label='Alignment controls.';await root.fill(label);await menu(page,'Home','selectAll');await expectDocumentSelection(page,label);await expect(page.locator('[data-align=left]')).toHaveAttribute('aria-pressed','true');
  for(const align of ['center','right','justify','left']){await page.locator('[data-align='+align+']').click();await expectDocumentSelection(page,label);expect(await root.evaluate(el=>el.editor.getAttributes('paragraph').textAlign||'left')).toBe(align);await expect(page.locator('[data-align='+align+']')).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-align][aria-pressed=true]')).toHaveCount(1)}
- await page.locator('#block').selectOption('code');for(const align of ['left','center','right','justify'])await expect(page.locator('[data-align='+align+']')).toBeDisabled();await expect(root).toHaveText(label);
+ await page.locator('#block').selectOption('code');await root.locator('pre').click({position:{x:30,y:15}});await expect.poll(()=>root.evaluate(el=>el.editor.isActive('codeBlock'))).toBe(true);for(const align of ['left','center','right','justify'])await expect(page.locator('[data-align='+align+']')).toBeDisabled();await expect(root).toHaveText(label);
 });
 
 test('font size shows rendered body, heading, fractional, typing and mixed sizes',async({page})=>{
