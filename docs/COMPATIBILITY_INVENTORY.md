@@ -1,3 +1,5 @@
+> Published December 6: PR #56 reports inherited/mixed text font families without changing font assets, document defaults, native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_FONT_FAMILY.md).
+
 > Published December 6: PR #55 replaces alignment controls and reports effective text sizes without changing native-format support, font defaults, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md) and [remaining scope/estimates](PROJECT_STATUS.md).
 
 > Published December 6: PR #54 improves Font settings submission and draft validation without changing font defaults, native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_FONT_DIALOG.md).

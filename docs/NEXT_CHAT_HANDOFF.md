@@ -1,5 +1,13 @@
 # Next-session handoff — Slate Forge Web
 
+## Published effective font-family display — December 6, 2026
+
+PR #56 is merged and live from runtime `8ba761bc2085c0b7593f69e22be1b17b8a80a8b1`. Accepted PR source `edacff8684a067e59663b8b9d25e00d223f5d71c` passed CI 47625724673; main CI 47626430899 passed 820 Node regressions, 20 tooling checks, all 345 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47627396037 promoted exact artifact 15978375196 (50,277,861 bytes), archive SHA-256 `0e1ee05415f807cf476c9e5a616eba885ae7ec7b39d3b329fe15bc0e682fc628`. GitHub verified all 56 live shell/worker URLs and cache `16a432fab54bc457`.
+
+The text-font field follows inherited body and heading families, explicit text formatting and pending typing marks. Different selected families show Mixed. Document font remains an explicit reset action. Safe custom/international names retain their existing representation; document/heading defaults, font assets, storage/backup formats and native-format support are unchanged. This audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign is cancelled by the user. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_06_FONT_FAMILY.md), [interface guide](UI_WORKSPACE_CLEANUP.md#effective-font-family-continuation) and [remaining scope](PROJECT_STATUS.md).
+
 ## Scope decision — December 6, 2026
 
 The user cancelled the app icon redesign. Keep the existing icon; no redesign or replacement assets are planned. Remaining UI work is the final usability/command audit and defects it reveals, estimated at 2–4 working days of solo effort. Compatibility estimates are unchanged. This supersedes earlier references to a separate/pending icon redesign and the 3–7 day combined audit/icon estimate. See [current project status](PROJECT_STATUS.md).

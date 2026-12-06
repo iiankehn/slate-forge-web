@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 6: [effective font-family display](docs/UI_WORKSPACE_CLEANUP.md#effective-font-family-continuation), including inherited headings, mixed selections and typing marks. [Release evidence](docs/RELEASE_2026_12_06_FONT_FAMILY.md) records verified publication.
+
 Scope update, December 6: the existing app icon stays. Icon redesign is cancelled; remaining UI work is the final usability/command audit and resulting fixes. See [project status](docs/PROJECT_STATUS.md).
 
 Published December 6: [alignment buttons and effective font-size display](docs/UI_WORKSPACE_CLEANUP.md#alignment-and-effective-size-continuation). [Release evidence](docs/RELEASE_2026_12_06_ALIGNMENT_SIZE.md) records PR/main checks and verified publication. [Project status](docs/PROJECT_STATUS.md) separates remaining UI and compatibility work.
