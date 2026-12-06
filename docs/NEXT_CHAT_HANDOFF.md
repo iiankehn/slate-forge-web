@@ -1,5 +1,13 @@
 # Next-session handoff — Slate Forge Web
 
+## Published text-color state and automatic reset — December 6, 2026
+
+PR #57 is merged and live from runtime `2c9fe9e0b9e8db32334c0a131f6b9b0c4e632e0b`. Accepted PR source `6d85a1140beb3f21cbd298def9d289c125d84f3a` passed CI 47632845581; main CI 47633768969 passed 824 Node regressions, 20 tooling checks, all 350 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47634643404 promoted exact artifact 15979914846 (50,278,543 bytes), archive SHA-256 `17fc1d0c74eb18bf40a81cec4d49bb7bfc3d2e1e23ac3cc2e75d9755f1b7a7ea`. GitHub verified all 56 live shell/worker URLs and cache `9dbd77f60766864b`.
+
+The ribbon color field and underline follow inherited body/heading colors, explicit text and pending typing colors. Mixed/translucent selections have a striped indicator and accessible description. Automatic text color removes only explicit color marks, preserving other formatting and existing style defaults. It is disabled without an override or in code blocks. Font assets, defaults, storage/backup formats and native-format support are unchanged. This color-state audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign remains cancelled. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_06_TEXT_COLOR.md), [interface guide](UI_WORKSPACE_CLEANUP.md#text-color-state-continuation) and [remaining scope](PROJECT_STATUS.md).
+
 ## Published effective font-family display — December 6, 2026
 
 PR #56 is merged and live from runtime `8ba761bc2085c0b7593f69e22be1b17b8a80a8b1`. Accepted PR source `edacff8684a067e59663b8b9d25e00d223f5d71c` passed CI 47625724673; main CI 47626430899 passed 820 Node regressions, 20 tooling checks, all 345 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47627396037 promoted exact artifact 15978375196 (50,277,861 bytes), archive SHA-256 `0e1ee05415f807cf476c9e5a616eba885ae7ec7b39d3b329fe15bc0e682fc628`. GitHub verified all 56 live shell/worker URLs and cache `16a432fab54bc457`.
