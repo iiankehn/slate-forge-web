@@ -99,3 +99,9 @@ Published through PR #56 on December 6, 2026. See [release evidence](RELEASE_202
 The text-font field reports the active inherited or explicit family instead of showing Document font for every unmarked selection. Headings follow their own theme family, and different selected families show Mixed. Pending typing marks are reflected immediately. Document font remains the explicit reset action and removes family overrides without changing document or heading defaults. Safe custom/international names continue through the existing font-name handling.
 
 This continuation passed separate PR/main verification and exact-artifact Pages publication. Unit checks cover mixed/reset transitions, custom/international names, pending marks and computed inheritance. The browser case checks distinct body/heading families, mixed text, explicit application, reset and subsequent typing. Fonts, storage, backup and native-format representations are unchanged. The existing app icon stays; redesign remains cancelled.
+
+## Text color state continuation
+
+The ribbon text-color field and underline follow inherited body/heading colors, explicit selections and pending typing colors. Mixed or translucent selections use a striped indicator and an accessible description instead of presenting the previous color as current. Automatic text color removes only explicit color marks, keeping other formatting and inheriting the existing body/heading style. It is disabled without a color override or in code blocks. Font assets, defaults and storage/native-format representations are unchanged.
+
+This continuation requires separate PR/main verification and exact-artifact Pages publication. Added checks cover color normalization, transparency/mixed state, pending marks, computed inheritance, application and reset without clearing bold text. The existing app icon stays; redesign remains cancelled.
