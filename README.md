@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 7, 2026: [design-panel keyboard dismissal and writing focus return](docs/UI_WORKSPACE_CLEANUP.md#design-panel-dismissal-continuation). [Release evidence](docs/RELEASE_2026_12_07_PANEL_DISMISSAL.md) records verified publication.
+
 Published December 6: [Word count goal controls](docs/UI_WORKSPACE_CLEANUP.md#word-count-and-goal-continuation), including Enter submission, inline validation and stale-document protection. [Release evidence](docs/RELEASE_2026_12_06_WORD_GOAL.md) records verified publication.
 
 Published December 6: [text-color state and automatic reset](docs/UI_WORKSPACE_CLEANUP.md#text-color-state-continuation), including inherited/mixed colors and reset without clearing other formatting. [Release evidence](docs/RELEASE_2026_12_06_TEXT_COLOR.md) records verified publication.

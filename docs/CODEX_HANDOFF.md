@@ -1,5 +1,13 @@
 # Slate Forge handoff — current published state
 
+## Published design-panel dismissal — December 7, 2026
+
+PR #59 is merged and live from runtime `ad8af48dffc800c910a10d233540c6c2ccaac438`. Accepted PR source `d66be90615508c004b2db4e1fb4d1a29798c6736` passed CI 47718113165; main CI 47719176319 passed 827 Node regressions, 20 tooling checks, all 360 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47720191549 promoted exact artifact 16016787077 (50,279,074 bytes), archive SHA-256 `03cbeb42daf0cb3f767166c128674904f1ee356aeeaf4ff06f2a3ff2d894c3f4`. GitHub verified all 56 live shell/worker URLs and cache `5eb8edb1aaad2f76`.
+
+Escape and Close design panel now dismiss the inspector and return focus to writing while retaining the current editor selection. Closing does not apply page/paragraph drafts. Open dialogs, already-handled keys, IME composition and modified/repeated keys retain their own handling. Hidden panels leave Escape available to other controls. Saved content/styles, fonts, storage/backup representations and native-format support are unchanged. This audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign remains cancelled. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_07_PANEL_DISMISSAL.md), [interface guide](UI_WORKSPACE_CLEANUP.md#design-panel-dismissal-continuation) and [remaining scope](PROJECT_STATUS.md).
+
 ## Published Word count goal controls — December 6, 2026
 
 PR #58 is merged and live from runtime `261a06884c40bc0b75d9a103f76bfc6d59fe4ed4`. Accepted PR source `edbcce89aeac71e2da7f92297798f473ec48b8e6` passed CI 47701416278; main CI 47702491414 passed 824 Node regressions, 20 tooling checks, all 355 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47703503887 promoted exact artifact 16010155757 (50,278,831 bytes), archive SHA-256 `c41951767777cbdb11d6eaf52ddb8fb43bb8ff29a58644186ebd2b15b123fbb1`. GitHub verified all 56 live shell/worker URLs and cache `26d5120e104d8a4c`.

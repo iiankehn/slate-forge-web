@@ -1,3 +1,5 @@
+> Published December 7, 2026: PR #59 repairs design-panel dismissal/focus without changing native-format support, content/styles, font assets, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_07_PANEL_DISMISSAL.md).
+
 > Published December 6: PR #58 improves Word count goal submission and shortcut help without changing native-format support, goal metadata, counting rules, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_WORD_GOAL.md).
 
 > Published December 6: PR #57 reports selected text-color state and supports automatic-color reset without changing font assets, defaults, native-format support, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_TEXT_COLOR.md).

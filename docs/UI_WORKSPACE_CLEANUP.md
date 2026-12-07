@@ -118,6 +118,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Design panel dismissal continuation
 
+Published through PR #59 on December 7, 2026. See [release evidence](RELEASE_2026_12_07_PANEL_DISMISSAL.md).
+
 Escape closes an open design/outline panel and returns focus to the document while preserving the writing selection. The Close design panel button uses the same focus return. Closing does not apply pending page or paragraph fields. Open dialogs retain Escape priority; composing input, repeated/modified keys and already-handled events are excluded, and hidden panels leave Escape available to other controls.
 
-This continuation requires separate PR/main verification and exact-artifact Pages publication. Unit checks cover event ownership and exclusions. Browser checks cover page/paragraph draft cancellation, button/keyboard focus return, retained actual editor/native selection, outline dismissal and a Command search dialog closing before the panel. Saved document/style representations, fonts and the existing app icon are unchanged.
+This continuation passed separate PR/main verification and exact-artifact Pages publication. Unit checks cover event ownership and exclusions. Browser checks cover page/paragraph draft cancellation, button/keyboard focus return, retained actual editor/native selection, outline dismissal and a Command search dialog closing before the panel. Saved document/style representations, fonts and the existing app icon are unchanged.
