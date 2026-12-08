@@ -1,3 +1,5 @@
+> Published December 8, 2026: PR #60 guards page/paragraph Apply actions without changing native-format support, document/layout representations, font assets, storage identifiers or backup formats. See [release evidence](RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md).
+
 > Published December 7, 2026: PR #59 repairs design-panel dismissal/focus without changing native-format support, content/styles, font assets, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_07_PANEL_DISMISSAL.md).
 
 > Published December 6: PR #58 improves Word count goal submission and shortcut help without changing native-format support, goal metadata, counting rules, storage identifiers or backup representations. See [release evidence](RELEASE_2026_12_06_WORD_GOAL.md).

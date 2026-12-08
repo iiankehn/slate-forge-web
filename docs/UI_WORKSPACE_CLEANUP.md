@@ -126,6 +126,8 @@ This continuation passed separate PR/main verification and exact-artifact Pages 
 
 ## Design panel Apply protection continuation
 
+Published through PR #60 on December 8, 2026. See [release evidence](RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md).
+
 Paragraph Apply and Clear text formatting use the selection captured when the panel opened. Moving the caret does not retarget a draft. Editing the document requires reopening Paragraph; inline feedback preserves the draft while refusing stale changes. Successful panel actions refresh their snapshot so further adjustments remain available.
 
-Page design checks the opening workspace/document/editor and the page fields it owns. A history restore or another change to those fields requires reopening Page design. Content edits, resize normalization and changes to unrelated settings such as heading color do not invalidate a page draft; unrelated settings remain intact. Closed or replaced panel callbacks are inert. This continuation requires separate PR/main verification and exact-artifact Pages publication. Existing document/layout representations, fonts, storage formats and the app icon remain unchanged.
+Page design checks the opening workspace/document/editor and the page fields it owns. A history restore or another change to those fields requires reopening Page design. Content edits, resize normalization and changes to unrelated settings such as heading color do not invalidate a page draft; unrelated settings remain intact. Closed or replaced panel callbacks are inert. This continuation passed separate PR/main verification and exact-artifact Pages publication. Existing document/layout representations, fonts, storage formats and the app icon remain unchanged.

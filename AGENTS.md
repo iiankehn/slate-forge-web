@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## Published page/paragraph Apply protection — December 8, 2026
+
+PR #60 is merged and live from runtime `afcfa0319d4e8d97ffa4d620eebad3bd44ac7946`. Accepted PR source `984c0f16d1f6dec1ceb1103a1bc76416a6ad9ec7` passed CI 48155794097; main CI 48157771294 passed 827 Node regressions, 20 tooling checks, all 370 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 48159684469 promoted exact artifact 16213776766 (50,279,527 bytes), archive SHA-256 `2152e251542d8fffa255f8871cddedf1f24dd8676c9013036e4c8ffb0109c3ff`. GitHub verified all 56 live shell/worker URLs and cache `a615526eb94bf5a3`.
+
+Paragraph Apply/Clear use their opening selection. Editing the document requires reopening the panel; stale drafts are refused inline. Successful actions refresh their snapshot for further adjustments. Page design guards its document context and owned fields, while allowing content edits, resize normalization and unrelated heading-color changes. Closed/replaced callbacks are inert and open dialogs keep background actions blocked. Saved content/layout representations, fonts, storage/backup formats and native-format support are unchanged. This audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign remains cancelled. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](docs/RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md), [interface guide](docs/UI_WORKSPACE_CLEANUP.md#design-panel-apply-protection-continuation) and [remaining scope](docs/PROJECT_STATUS.md).
+
 ## Published design-panel dismissal — December 7, 2026
 
 PR #59 is merged and live from runtime `ad8af48dffc800c910a10d233540c6c2ccaac438`. Accepted PR source `d66be90615508c004b2db4e1fb4d1a29798c6736` passed CI 47718113165; main CI 47719176319 passed 827 Node regressions, 20 tooling checks, all 360 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 47720191549 promoted exact artifact 16016787077 (50,279,074 bytes), archive SHA-256 `03cbeb42daf0cb3f767166c128674904f1ee356aeeaf4ff06f2a3ff2d894c3f4`. GitHub verified all 56 live shell/worker URLs and cache `5eb8edb1aaad2f76`.
