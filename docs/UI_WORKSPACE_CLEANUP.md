@@ -139,3 +139,9 @@ Published through PR #61 on December 9, 2026. See [release evidence](RELEASE_202
 Opening Outline focuses its heading search. Up/Down move through matching rows, Home/End move to the first/last row, and Enter jumps from a row or to the first query match. Empty results do not change the writing selection. Escape retains the existing panel dismissal. IME composition, modified keys and handled events keep their own behavior. Heading activation validates the current document and heading; detached rows cannot navigate after edits or document replacement. Writing focus returns synchronously, including when mobile closes the panel. No content or storage representation changes.
 
 Unit coverage and a five-profile browser scenario cover navigation, native caret placement, empty matches, unchanged content and detached rows after edits. Separate PR/main verification and exact-artifact Pages publication passed.
+
+## Go to page validation continuation
+
+Go to page uses native Enter submission with inline whole-number/range errors instead of browser validation popups. The number field is labelled, linked to its error, focused on opening and marked invalid only after a rejected entry; editing clears that state. Submission checks the opening editor, workspace/document record and dialog lifetime. Closed or replaced forms are inert, and a changed document requires reopening. The available range is read from current physical editing pages at submission, so same-document reflow remains supported. Escape cancels without a navigation action. Printed restart labels, document content, layout and storage formats are unchanged.
+
+A browser scenario covers invalid/empty entries, valid Enter, cancellation, detached form submission and switching documents behind the dialog across all five profiles. Existing page-number parsing and page-navigation unit coverage remains required. GitHub verification and publication are pending.
