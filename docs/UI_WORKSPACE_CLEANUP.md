@@ -1,5 +1,7 @@
 # Workspace interface cleanup
 
+The requested UI scope and its bounded audit are closed as of December 9, 2026. The [acceptance review](UI_ACCEPTANCE_REVIEW.md) maps original requests to current implementation and evidence; it establishes no additional blocking defect. Further UI work requires a concrete reachable failure, rather than hypothetical hardening or missing coverage alone. Earlier continuation sections below are historical release records.
+
 Published through PR #46 on December 4, 2026. [Release evidence](RELEASE_2026_12_04_WORKSPACE_UI.md) records passing PR/main verification and exact-artifact Pages publication. The existing icon is retained. The user cancelled the icon redesign on December 6, 2026; it is no longer pending work.
 
 The interface uses the symbol without the wordmark in the header and File sidebar. Start screens, onboarding, template descriptions and editor placeholder use direct descriptions instead of slogans. Ribbon commands have consistent SVG icons alongside their text labels, including accessible names. File keeps document export, printing, PDF redaction and workspace backups separate; duplicate export/backup shortcuts and the prominent manual Save buttons are removed.

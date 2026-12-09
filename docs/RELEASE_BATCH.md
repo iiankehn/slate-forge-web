@@ -1,5 +1,11 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Evidence-based scope review — December 9, 2026
+
+The user requires actual gaps, not invented work. Review of the original UI requests against current source and published evidence established no additional blocking UI defect. The scoped audit is closed; the rolling 2–4 day UI estimate is withdrawn. Recent keyboard/form/stale-callback improvements remain published refinements, not an automatic template for more feature batches. New fixes need a reachable trigger and observed/source-proven failure; missing test coverage alone is not a product defect.
+
+See [UI acceptance review](UI_ACCEPTANCE_REVIEW.md) for the requirement/source/evidence mapping and its limits. All 48 unique ribbon routes have existing dispatch/target references; this does not certify every platform action. The documented native-format refusals and retained external-editor losses remain real compatibility limits. Continue only from a concrete unsupported case and bounded evidence. Preserve solo/GitHub-owned verification, originals, storage/backup formats, fonts, origins and mobile fixes. Icon redesign remains cancelled; Windows recovery remains excluded. Runtime/publication evidence is unchanged by this documentation review.
+
 ## Published Go to page validation — December 9, 2026
 
 PR #62 is merged and live. Accepted PR source `b2a15252249b3c8ca388aa4eb3a504e2dc548d8f` passed CI 48263982882; merged runtime `00305e0f8f79dce238fcbe4dfac8141812ba2c7c` passed main CI 48265705164. Both passed 830 Node regressions, 20 tooling checks, all 380 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 48267320350 promoted exact artifact 16264794561 (50,280,230 bytes), archive SHA-256 `ecb1ae12cab78017dd21e0dad8c9ad570477773ec71d474417e4a1402d7d882d`. GitHub verified all 56 live shell/worker URLs and cache `e08c914ac4db52f8`.
