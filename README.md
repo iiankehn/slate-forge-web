@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 9, 2026: [Outline keyboard navigation](docs/UI_WORKSPACE_CLEANUP.md#outline-keyboard-continuation), with heading search focus, navigation keys and safe current-heading activation. [Release evidence](docs/RELEASE_2026_12_09_OUTLINE_KEYBOARD.md) records verified publication.
+
 Published December 8, 2026: [page/paragraph Apply protection](docs/UI_WORKSPACE_CLEANUP.md#design-panel-apply-protection-continuation), with stable selection targets and inline stale-context feedback. [Release evidence](docs/RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md) records verified publication.
 
 Published December 7, 2026: [design-panel keyboard dismissal and writing focus return](docs/UI_WORKSPACE_CLEANUP.md#design-panel-dismissal-continuation). [Release evidence](docs/RELEASE_2026_12_07_PANEL_DISMISSAL.md) records verified publication.

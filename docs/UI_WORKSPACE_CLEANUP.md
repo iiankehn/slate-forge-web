@@ -134,6 +134,8 @@ Page design checks the opening workspace/document/editor and the page fields it 
 
 ## Outline keyboard continuation
 
+Published through PR #61 on December 9, 2026. See [release evidence](RELEASE_2026_12_09_OUTLINE_KEYBOARD.md).
+
 Opening Outline focuses its heading search. Up/Down move through matching rows, Home/End move to the first/last row, and Enter jumps from a row or to the first query match. Empty results do not change the writing selection. Escape retains the existing panel dismissal. IME composition, modified keys and handled events keep their own behavior. Heading activation validates the current document and heading; detached rows cannot navigate after edits or document replacement. Writing focus returns synchronously, including when mobile closes the panel. No content or storage representation changes.
 
-Unit coverage and a five-profile browser scenario cover navigation, native caret placement, empty matches, unchanged content and detached rows after edits. GitHub verification and publication are pending.
+Unit coverage and a five-profile browser scenario cover navigation, native caret placement, empty matches, unchanged content and detached rows after edits. Separate PR/main verification and exact-artifact Pages publication passed.

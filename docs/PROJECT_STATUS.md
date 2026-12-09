@@ -1,4 +1,4 @@
-# Project status and remaining work — December 8, 2026
+# Project status and remaining work — December 9, 2026
 
 This is an engineering estimate, not a promised delivery date. Work is solo. Required PR/main checks, actual LibreOffice exchanges and verified Pages publication are included. CI queues, reproducible failures and external-editor representation losses can extend the ranges. Older completion sections describe individual published batches, not universal compatibility.
 
@@ -11,6 +11,7 @@ This is an engineering estimate, not a promised delivery date. Work is solo. Req
 | Word count/goal audit | Published through PR #58 | Enter, inline validation, cancellation, automatic persistence and stale-document protection are covered; the existing Command search help entry is retained. See [release evidence](RELEASE_2026_12_06_WORD_GOAL.md). |
 | Design/outline panel audit | Published through PR #59 | Escape/button dismissal returns writing focus, preserves selection and discards unapplied fields; dialogs retain Escape priority. See [release evidence](RELEASE_2026_12_07_PANEL_DISMISSAL.md). |
 | Page/paragraph Apply audit | Published through PR #60 | Opening paragraph targets, stale-context rejection, successive Apply/Clear, page conflict detection and inert replaced callbacks are covered. See [release evidence](RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md). |
+| Outline keyboard audit | Published through PR #61 | Search focus, arrows/Home/End/Enter, native writing caret, empty results and inert detached rows are covered. See [release evidence](RELEASE_2026_12_09_OUTLINE_KEYBOARD.md). |
 | App icon redesign | Cancelled by the user on December 6 | Keep the existing icon. No redesign or replacement asset work remains in scope. |
 | UI scope closeout | Most implementation published | Approximately 2–4 working days for the final usability/command audit and resulting fixes; the toolbar batch is complete and icon redesign is cancelled. This is effort, not an unattended background schedule. |
 | Bounded Word/ODT compatibility milestone | Many capabilities published; significant cases remain | Approximately 6–12 weeks of solo engineering for a prioritized, explicitly accepted subset. Low-confidence range until target documents/cases are chosen. Some lossy external-editor cases may require a documented limitation instead of an implementation. |
