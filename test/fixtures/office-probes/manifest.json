@@ -866,5 +866,165 @@
       22
     ],
     "normalized_format": "docx"
+  },
+  "odt-custom-margin-min": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "custom-margin-min",
+    "sizes": [
+      "Letter",
+      "A4"
+    ],
+    "margins": [
+      20.5,
+      5
+    ],
+    "headers": [
+      "Margin header",
+      "Margin header"
+    ],
+    "footers": [
+      "Margin footer",
+      "Margin footer"
+    ]
+  },
+  "word-custom-margin-min": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "custom-margin-min",
+    "sizes": [
+      "A4",
+      "Letter",
+      "A4"
+    ],
+    "margins": [
+      5,
+      20.497,
+      5
+    ],
+    "normalized_format": "docx",
+    "headers": [
+      "Margin header",
+      "Margin header",
+      "Margin header"
+    ],
+    "footers": [
+      "Margin footer",
+      "Margin footer",
+      "Margin footer"
+    ]
+  },
+  "odt-custom-margin-max": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "custom-margin-max",
+    "sizes": [
+      "Letter",
+      "A4"
+    ],
+    "margins": [
+      31.75,
+      50
+    ],
+    "headers": [
+      "Margin header",
+      "Margin header"
+    ],
+    "footers": [
+      "Margin footer",
+      "Margin footer"
+    ]
+  },
+  "word-custom-margin-max": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "custom-margin-max",
+    "sizes": [
+      "A4",
+      "Letter",
+      "A4"
+    ],
+    "margins": [
+      50,
+      31.75,
+      50
+    ],
+    "normalized_format": "docx",
+    "headers": [
+      "Margin header",
+      "Margin header",
+      "Margin header"
+    ],
+    "footers": [
+      "Margin footer",
+      "Margin footer",
+      "Margin footer"
+    ]
   }
 }
