@@ -135,9 +135,18 @@ function showDocumentChecks(){
  $('checksFilter').onchange=()=>{for(const row of $('checksResults').children)row.hidden=$('checksFilter').value!=='all'&&row.dataset.category!==$('checksFilter').value};action('refreshChecks',showDocumentChecks);
 }
 function showGoToPage(){
- if(!pageNavigation?.sheets().length){toast('Go to page is available in Paged editing.');return}pageNavigation.update();const total=pageNavigation.total;
- modal('Go to page','<form id="goToPageForm"><label for="pageNumber">Page number · 1–'+total+'</label><input id="pageNumber" type="number" min="1" max="'+total+'" step="1" required inputmode="numeric" value="'+pageNavigation.current+'"><p id="pageNumberError" role="status"></p><button class="primary" type="submit">Go to page</button></form>');
- $('goToPageForm').onsubmit=event=>{event.preventDefault();const number=validPageNumber($('pageNumber').value,pageNavigation.sheets().length);if(number===null){$('pageNumberError').textContent='Enter a page number from 1 to '+pageNavigation.sheets().length+'.';return}close();if(pageNavigation.goTo(number))toast('Page '+number+' of '+pageNavigation.total)};$('pageNumber').focus();$('pageNumber').select();
+ if(!pageNavigation?.sheets().length){toast('Go to page is available in Paged editing.');return}pageNavigation.update();const navigation=pageNavigation,total=navigation.total,owner=editor,workspace=state,record=current();
+ modal('Go to page','<form id="goToPageForm" novalidate><label id="pageNumberLabel" for="pageNumber">Page number · 1–'+total+'</label><input id="pageNumber" type="number" min="1" max="'+total+'" step="1" required inputmode="numeric" aria-describedby="pageNumberError" value="'+navigation.current+'"><p id="pageNumberError" class="dialog-field-status" role="status"></p><button class="primary" type="submit">Go to page</button></form>');
+ const token=dialogVersion,form=$('goToPageForm'),field=$('pageNumber'),error=$('pageNumberError');
+ field.oninput=()=>{error.textContent='';field.removeAttribute('aria-invalid')};
+ bindDialogForm(form,()=>{
+  if(dialogVersion!==token||!$('dialog').open||!form.isConnected)return;
+  if(editor!==owner||owner.isDestroyed||state!==workspace||current()!==record||pageNavigation!==navigation){error.textContent='The document changed. Reopen Go to page to continue.';return}
+  const count=navigation.sheets().length;if(!count){error.textContent='Go to page is available in Paged editing. Reopen it after changing views.';return}
+  field.max=String(count);$('pageNumberLabel').textContent='Page number · 1–'+count;
+  const number=field.validity.badInput?null:validPageNumber(field.value,count);if(number===null){error.textContent='Enter a whole page number from 1 to '+count+'.';field.setAttribute('aria-invalid','true');field.focus();return}
+  close();if(navigation.goTo(number))toast('Page '+number+' of '+navigation.total);
+ });field.focus();field.select();
 }
 function editableSharingExtensions(onCanvas,getLayout){return [StarterKit.configure({link:false,undoRedo:false}),Image.configure({allowBase64:true}),PageImagePlacement.configure({layout:getLayout}),TextAlign.configure({types:['heading','paragraph']}),TableKit.configure({table:{resizable:false}}),TableDesign,TextStyle,Color,SafeFontFamily,FontSize,ParagraphDesign,PageBreak,ColumnSection,DesignCanvasNode.configure({onEdit:onCanvas}),Superscript,Subscript,TableOfContentsNode,ReferenceIndex,Highlight.configure({multicolor:true})]}
 async function showEditableRedaction(kind='document',value=null){
