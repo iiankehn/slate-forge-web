@@ -131,3 +131,9 @@ Published through PR #60 on December 8, 2026. See [release evidence](RELEASE_202
 Paragraph Apply and Clear text formatting use the selection captured when the panel opened. Moving the caret does not retarget a draft. Editing the document requires reopening Paragraph; inline feedback preserves the draft while refusing stale changes. Successful panel actions refresh their snapshot so further adjustments remain available.
 
 Page design checks the opening workspace/document/editor and the page fields it owns. A history restore or another change to those fields requires reopening Page design. Content edits, resize normalization and changes to unrelated settings such as heading color do not invalidate a page draft; unrelated settings remain intact. Closed or replaced panel callbacks are inert. This continuation passed separate PR/main verification and exact-artifact Pages publication. Existing document/layout representations, fonts, storage formats and the app icon remain unchanged.
+
+## Outline keyboard continuation
+
+Opening Outline focuses its heading search. Up/Down move through matching rows, Home/End move to the first/last row, and Enter jumps from a row or to the first query match. Empty results do not change the writing selection. Escape retains the existing panel dismissal. IME composition, modified keys and handled events keep their own behavior. Heading activation validates the current document and heading; detached rows cannot navigate after edits or document replacement. Writing focus returns synchronously, including when mobile closes the panel. No content or storage representation changes.
+
+Unit coverage and a five-profile browser scenario cover navigation, native caret placement, empty matches, unchanged content and detached rows after edits. GitHub verification and publication are pending.
