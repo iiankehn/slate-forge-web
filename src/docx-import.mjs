@@ -1,3 +1,4 @@
+import {paperFromDimensions} from './paper-sizes.mjs';
 import {prepareListParagraphs,restoreListParagraphs} from './docx-list-paragraphs.mjs';
 import {prepareWordSections,restoreWordSections} from './docx-sections.mjs';
 import {wordPageImages} from './docx-image-placement.mjs';
@@ -48,7 +49,7 @@ export async function importDOCX(bytes,Parser=DOMParser,{prepare=prepareImage}={
  restoreDocxBlockBoundaries(html,{warnings,expectedRows:blockBoundaries.expectedRows});
  if(wordSections?.markers.size)restoreWordSections(html,wordSections.markers.size);
  for(const image of html.querySelectorAll('img'))if(!safeImage(image.getAttribute('src')))throw Error('A DOCX image exceeds the supported embedded-image limit or uses an unsupported type. Resize or convert the image in the source document before importing.');
- const section=[...desc(xml,'sectPr')].at(-1),size=section&&desc(section,'pgSz')[0],margin=section&&desc(section,'pgMar')[0];const width=Number(val(size,'w')),height=Number(val(size,'h')),landscape=val(size,'orient')==='landscape'||width>height;const short=Math.min(width,height),long=Math.max(width,height),letter=Math.abs(short-12240)<100&&Math.abs(long-15840)<100;const marginMM=Number(val(margin,'left'))*25.4/1440;const supported=[15,22,25.4,30].find(n=>Math.abs(n-marginMM)<.6);if(marginMM&&!supported)warnings.push('Custom margins were replaced by supported page margins.');const layout=wordSections?.layout||normalizeLayout({size:letter?'Letter':'A4',orientation:landscape?'landscape':'portrait',margin:supported||22});return {html:importMammothNotes(html.body.innerHTML,Parser),layout,warnings:[...new Set(warnings)]};
+ const section=[...desc(xml,'sectPr')].at(-1),size=section&&desc(section,'pgSz')[0],margin=section&&desc(section,'pgMar')[0];const width=Number(val(size,'w')),height=Number(val(size,'h')),landscape=val(size,'orient')==='landscape'||width>height;const paper=paperFromDimensions(width,height,1440/25.4,100,true);const marginMM=Number(val(margin,'left'))*25.4/1440;const supported=[15,22,25.4,30].find(n=>Math.abs(n-marginMM)<.6);if(marginMM&&!supported)warnings.push('Custom margins were replaced by supported page margins.');const layout=wordSections?.layout||normalizeLayout({size:paper||'A4',orientation:landscape?'landscape':'portrait',margin:supported||22});return {html:importMammothNotes(html.body.innerHTML,Parser),layout,warnings:[...new Set(warnings)]};
 }
 // DOMParser is injectable for source tests; XML documents expose their serializer via the same window.
 function XMLSerializerFallback(Parser,xml){this.serialize=()=>{const serializer=globalThis.XMLSerializer;if(serializer)return new serializer().serializeToString(xml);return xml.documentElement.outerHTML}}

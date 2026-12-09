@@ -804,5 +804,67 @@
       22
     ],
     "normalized_format": "docx"
+  },
+  "odt-legal-paper": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "legal",
+    "sizes": [
+      "Legal",
+      "A4"
+    ],
+    "margins": [
+      25.4,
+      22
+    ]
+  },
+  "word-legal-paper": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "legal",
+    "sizes": [
+      "A4",
+      "Legal",
+      "A4"
+    ],
+    "margins": [
+      22,
+      25.4,
+      22
+    ],
+    "normalized_format": "docx"
   }
 }
