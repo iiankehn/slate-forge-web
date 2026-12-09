@@ -142,6 +142,8 @@ Unit coverage and a five-profile browser scenario cover navigation, native caret
 
 ## Go to page validation continuation
 
+Published through PR #62 on December 9, 2026. See [release evidence](RELEASE_2026_12_09_PAGE_ENTRY.md).
+
 Go to page uses native Enter submission with inline whole-number/range errors instead of browser validation popups. The number field is labelled, linked to its error, focused on opening and marked invalid only after a rejected entry; editing clears that state. Submission checks the opening editor, workspace/document record and dialog lifetime. Closed or replaced forms are inert, and a changed document requires reopening. The available range is read from current physical editing pages at submission, so same-document reflow remains supported. Escape cancels without a navigation action. Printed restart labels, document content, layout and storage formats are unchanged.
 
-A browser scenario covers invalid/empty entries, valid Enter, cancellation, detached form submission and switching documents behind the dialog across all five profiles. Existing page-number parsing and page-navigation unit coverage remains required. GitHub verification and publication are pending.
+A browser scenario covers invalid/empty entries, valid Enter, cancellation, detached form submission and switching documents behind the dialog across all five profiles. Existing page-number parsing and page-navigation unit coverage remains required. Separate PR/main verification and exact-artifact Pages publication passed.

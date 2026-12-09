@@ -1,5 +1,13 @@
 # Slate Forge development roadmap
 
+## Published Go to page validation — December 9, 2026
+
+PR #62 is merged and live. Accepted PR source `b2a15252249b3c8ca388aa4eb3a504e2dc548d8f` passed CI 48263982882; merged runtime `00305e0f8f79dce238fcbe4dfac8141812ba2c7c` passed main CI 48265705164. Both passed 830 Node regressions, 20 tooling checks, all 380 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 48267320350 promoted exact artifact 16264794561 (50,280,230 bytes), archive SHA-256 `ecb1ae12cab78017dd21e0dad8c9ad570477773ec71d474417e4a1402d7d882d`. GitHub verified all 56 live shell/worker URLs and cache `e08c914ac4db52f8`.
+
+Go to page uses native Enter submission and inline whole-number/range validation, with accessible error state cleared when the entry changes. Escape cancels the draft. Submission checks the opening editor, workspace/document record and dialog lifetime. Detached/replaced forms are inert, and changed documents require reopening. Same-document reflow uses the current physical editing page count. Printed page labels, content, layout, fonts, storage/backup formats and native-format support are unchanged. This audit follow-up is complete; the final usability/command audit continues.
+
+Keep the existing app icon: redesign remains cancelled. Preserve originals, storage/database/session/backup identifiers, preference keys, fonts, mobile safe areas and hosting identities. Work solo with GitHub-owned verification, no background watcher and no Windows recovery task. See [release evidence](RELEASE_2026_12_09_PAGE_ENTRY.md), [interface guide](UI_WORKSPACE_CLEANUP.md#go-to-page-validation-continuation) and [remaining scope](PROJECT_STATUS.md).
+
 ## Published Outline keyboard navigation — December 9, 2026
 
 PR #61 is merged and live. Accepted PR source `b2c365474e6a00d00ea8d2f56a200f90baafc4cd` passed CI 48237880973; merged runtime `5e8ccd60232b5de81aea4311633ac2808cab0c44` passed main CI 48239053518. Both passed 830 Node regressions, 20 tooling checks, all 375 browser cases without flaky results and 22 actual LibreOffice exchanges. Pages 48240198474 promoted exact artifact 16253567459 (50,279,970 bytes), archive SHA-256 `3628a5ad6d8479efeab01d70c184b185512d2be23af22b77ee175f796b99cf98`. GitHub verified all 56 live shell/worker URLs and cache `e67bebc9ff58860a`.
