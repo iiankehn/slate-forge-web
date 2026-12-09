@@ -43,7 +43,7 @@ def select_cases(manifest, choice):
             expected = {'restart': ['1', '', '8'], 'roman-style': ['1', 'xlix', '50'], 'roman-upper-style': ['1', 'XLIX', '50'], 'letter-style': ['1', 'bb', '29'], 'letter-upper-style': ['1', 'BB', '29']}.get(spec.get('source_transform'), ['1', '', '3'])
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
-        require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
+        require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
     return cases
@@ -85,8 +85,9 @@ def run_case(key, spec, output):
         shutil.copyfile(source, input_copy)
         if spec.get('source_transform'):
             style_control = spec['source_transform'].endswith('-style')
-            generator = ROOT / ('scripts/prepare-page-style-probe.mjs' if style_control else 'scripts/prepare-' + spec['source_transform'] + '-probe.mjs')
-            command(['node', str(generator), str(input_copy), str(input_copy), *([spec['source_transform']] if style_control else [])])
+            margin_control = spec['source_transform'].startswith('custom-margin-')
+            generator = ROOT / ('scripts/prepare-page-style-probe.mjs' if style_control else 'scripts/prepare-custom-margin-probe.mjs' if margin_control else 'scripts/prepare-' + spec['source_transform'] + '-probe.mjs')
+            command(['node', str(generator), str(input_copy), str(input_copy), *([spec['source_transform']] if style_control or margin_control else [])])
             validate_input(input_copy)
             validated_parts += 2
             shutil.copyfile(input_copy, case_output / 'reference-input.odt')
