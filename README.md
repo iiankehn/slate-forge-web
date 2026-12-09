@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 9, 2026: [one-inch document and section margins](docs/ONE_INCH_MARGINS.md) retain geometry through native ODT/Word exchange and saved editing. [Release evidence](docs/RELEASE_2026_12_09_ONE_INCH_MARGINS.md).
+
 Published December 9, 2026: [Go to page validation](docs/UI_WORKSPACE_CLEANUP.md#go-to-page-validation-continuation), with inline errors, Enter submission and safe current-document navigation. [Release evidence](docs/RELEASE_2026_12_09_PAGE_ENTRY.md) records verified publication.
 
 Published December 9, 2026: [Outline keyboard navigation](docs/UI_WORKSPACE_CLEANUP.md#outline-keyboard-continuation), with heading search focus, navigation keys and safe current-heading activation. [Release evidence](docs/RELEASE_2026_12_09_OUTLINE_KEYBOARD.md) records verified publication.

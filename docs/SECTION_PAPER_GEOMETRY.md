@@ -1,5 +1,7 @@
 # Supported section paper and margins
 
+Continuation December 9, 2026: PR #63 additionally supports uniform 25.4 mm (one-inch) margins using the existing field; [scope and evidence](ONE_INCH_MARGINS.md). The original PR #41 preset list and diagnosis below are historical. Other custom/asymmetric geometry remains limited.
+
 This batch adds optional A4/Letter paper and 15/22/30 mm uniform margin overrides to writing sections. Legacy sections keep inheriting document or parent paper/margins; no default attributes or backup envelopes change. Section tools exposes explicit overrides and a Document default choice. Editing remains continuous; Page preview provides measured per-page geometry.
 
 Preview, native ODT masters and document-level Word sections use the scoped geometry. ODT nested sections inherit/restore their actual parent geometry. Word refuses nested paper/margin overrides instead of flattening them. Inline/page-anchored images and native canvas scaling use active paper/content dimensions; Word respects column width. Compact Word margins use furniture distances that leave room for header/footer text.

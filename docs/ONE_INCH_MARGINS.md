@@ -16,4 +16,6 @@ Four Node regressions cover exact normalization and unchanged defaults/refusals;
 
 Two additional Office cases independently transform the committed orientation seed's middle master to Letter landscape with 25.4 mm margins. They use native XML rather than constructing the source through the importer/exporter under test. The ODT case requires schema validation and pixel-identical raw/normalized/resaved PDFs; the Word case requires exact generated-DOCX/resaved PDF equality and native section sizes/margins. Existing 22 Office cases and negative geometry assertions remain required. No tolerance or render policy is relaxed.
 
-GitHub PR/main verification and exact-artifact Pages publication are pending. No local suite/build/browser/Office probe ran.
+Published through PR #63 on December 9, 2026. Accepted PR source `148195d10cdbd1185b0eec917beb52159a461e14` passed CI 48407317886; merged runtime `1cdf61f1e08255206faecb84e4a1ad71fd8c5294` passed main CI 48409297968. Both passed 834 Node regressions, 20 tooling checks, all 385 browser cases without flaky results and 24 actual LibreOffice exchanges. Pages 48411133848 promoted exact artifact 16337376779 (50,280,277 bytes), archive SHA-256 `5a3860b971e0333071ebaec2614e2ada4a303d79f182ebbc702c266d7ff8e049`. GitHub verified all 56 live shell/worker URLs and cache `ead91f49f0a9ffd8`.
+
+See [release record](RELEASE_2026_12_09_ONE_INCH_MARGINS.md). No local suite/build/browser/Office probe ran.

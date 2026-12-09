@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## Published one-inch margins — December 9, 2026
+
+PR #63 is merged and live. Accepted PR source `148195d10cdbd1185b0eec917beb52159a461e14` passed CI 48407317886; merged runtime `1cdf61f1e08255206faecb84e4a1ad71fd8c5294` passed main CI 48409297968. Both passed 834 Node regressions, 20 tooling checks, all 385 browser cases without flaky results and 24 actual LibreOffice exchanges. Pages 48411133848 promoted exact artifact 16337376779 (50,280,277 bytes), archive SHA-256 `5a3860b971e0333071ebaec2614e2ada4a303d79f182ebbc702c266d7ff8e049`. GitHub verified all 56 live shell/worker URLs and cache `ead91f49f0a9ffd8`.
+
+Uniform one-inch (25.4 mm) margins now survive document/section normalization, native ODT/Word import, editing, measured preview, saving, sharing and export. Previously they fell back to 22 mm or refused native section projection. Page and section controls offer the value; Word emits exactly 1440 twips. The 22 mm default and existing numeric storage/backup representation remain unchanged. Other custom/asymmetric margins, custom paper and nested Word geometry remain explicit limits. See [scope and evidence](docs/ONE_INCH_MARGINS.md), [release record](docs/RELEASE_2026_12_09_ONE_INCH_MARGINS.md) and [remaining work](docs/PROJECT_STATUS.md).
+
+Continue toward completion through concrete documented compatibility gaps. The original UI requests remain implemented; do not invent more UI batches from hypothetical stale callbacks or missing coverage alone. Preserve originals, existing storage/database/session/backup identifiers, fonts, origins, private Site and mobile safe areas. Work solo with GitHub-owned verification and no background watcher. Icon redesign remains cancelled; Windows recovery remains excluded.
+
 ## Evidence-based scope review — December 9, 2026
 
 The user requires actual gaps, not invented work. Review of the original UI requests against current source and published evidence established no additional blocking UI defect. The scoped audit is closed; the rolling 2–4 day UI estimate is withdrawn. Recent keyboard/form/stale-callback improvements remain published refinements, not an automatic template for more feature batches. New fixes need a reachable trigger and observed/source-proven failure; missing test coverage alone is not a product defect.
