@@ -16,4 +16,6 @@ Six new Node cases check shared dimensions and native-unit recognition; unknown 
 
 A five-profile browser workflow checks native download/reopen, saved document/section controls, print CSS and measured Legal landscape pages (1344 × 816 CSS pixels). Two independent Office controls directly change the committed raw seed's middle master to Legal landscape/25.4 mm. ODT raw/normalized/resaved PDFs must remain pixel-identical and schema-valid; generated Word/resaved PDFs must remain pixel-identical, with native Legal size and margins retained. All prior controls and negative cases remain required; no comparison tolerance is relaxed.
 
-GitHub PR/main verification and exact-artifact Pages publication are pending. No local suite/build/browser/Office probe ran.
+Published through PR #64 on December 9, 2026. Accepted PR source `a50d2691b33cc58d2df6d5bab2a7e99db036a0e2` passed CI 48413020272; merged runtime `22934fade1c974f4fc884922aab0cf9f9f7d2351` passed main CI 48415021085. Both passed 840 Node regressions, 20 tooling checks, all 390 browser cases without flaky results and 26 actual LibreOffice exchanges. Pages 48416984327 promoted exact artifact 16338214805 (50,280,332 bytes), archive SHA-256 `3d585c759c651a1fbad491cfaf9e8f84da14f90084318e06fb77f26887ef9373`. GitHub verified all 56 live shell/worker URLs and cache `52d7febe2b5c3f3b`.
+
+See [release record](RELEASE_2026_12_09_LEGAL_PAPER.md). No local suite/build/browser/Office probe ran.

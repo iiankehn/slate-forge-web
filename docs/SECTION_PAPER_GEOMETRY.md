@@ -1,5 +1,7 @@
 # Supported section paper and margins
 
+Continuation December 9, 2026: PR #64 adds US Legal as a named document/section size with shared editing/preview/print/media/native dimensions. See [scope and evidence](LEGAL_PAPER.md). Arbitrary geometry and nested Word overrides retain their limits.
+
 Continuation December 9, 2026: PR #63 additionally supports uniform 25.4 mm (one-inch) margins using the existing field; [scope and evidence](ONE_INCH_MARGINS.md). The original PR #41 preset list and diagnosis below are historical. Other custom/asymmetric geometry remains limited.
 
 This batch adds optional A4/Letter paper and 15/22/30 mm uniform margin overrides to writing sections. Legacy sections keep inheriting document or parent paper/margins; no default attributes or backup envelopes change. Section tools exposes explicit overrides and a Document default choice. Editing remains continuous; Page preview provides measured per-page geometry.

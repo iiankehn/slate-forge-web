@@ -1,5 +1,13 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published US Legal paper — December 9, 2026
+
+PR #64 is merged and live. Accepted PR source `a50d2691b33cc58d2df6d5bab2a7e99db036a0e2` passed CI 48413020272; merged runtime `22934fade1c974f4fc884922aab0cf9f9f7d2351` passed main CI 48415021085. Both passed 840 Node regressions, 20 tooling checks, all 390 browser cases without flaky results and 26 actual LibreOffice exchanges. Pages 48416984327 promoted exact artifact 16338214805 (50,280,332 bytes), archive SHA-256 `3d585c759c651a1fbad491cfaf9e8f84da14f90084318e06fb77f26887ef9373`. GitHub verified all 56 live shell/worker URLs and cache `52d7febe2b5c3f3b`.
+
+US Legal (215.9 × 355.6 mm) is now a supported document/section size. Shared dimensions cover editing, measured preview, printing, media and ODT/Word export; native imports retain Legal instead of falling back to A4 or refusing section projection. Word emits 12240 × 20160 twips before orientation. Existing A4/Letter dimensions, A4 defaults, fonts and storage/backup fields remain unchanged. Arbitrary paper and nested Word geometry retain their limits. See [scope and evidence](LEGAL_PAPER.md), [release record](RELEASE_2026_12_09_LEGAL_PAPER.md) and [remaining work](PROJECT_STATUS.md).
+
+Continue toward completion through concrete documented compatibility gaps. The original UI requests remain implemented; do not invent more UI batches from hypothetical stale callbacks or missing coverage alone. Preserve originals, storage/database/session/backup identifiers, fonts, origins, private Site and mobile safe areas. Work solo with GitHub-owned verification and no background watcher. Icon redesign remains cancelled; Windows recovery remains excluded.
+
 ## Published one-inch margins — December 9, 2026
 
 PR #63 is merged and live. Accepted PR source `148195d10cdbd1185b0eec917beb52159a461e14` passed CI 48407317886; merged runtime `1cdf61f1e08255206faecb84e4a1ad71fd8c5294` passed main CI 48409297968. Both passed 834 Node regressions, 20 tooling checks, all 385 browser cases without flaky results and 24 actual LibreOffice exchanges. Pages 48411133848 promoted exact artifact 16337376779 (50,280,277 bytes), archive SHA-256 `5a3860b971e0333071ebaec2614e2ada4a303d79f182ebbc702c266d7ff8e049`. GitHub verified all 56 live shell/worker URLs and cache `ead91f49f0a9ffd8`.
