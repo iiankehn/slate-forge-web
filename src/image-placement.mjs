@@ -1,10 +1,11 @@
+import {paperDimensions} from './paper-sizes.mjs';
 import {wrapTablesAroundImages,WRAP_FLOW_CSS} from './image-wrap-flow.mjs';
 import {Extension,getRenderedAttributes,mergeAttributes} from '@tiptap/core';
 import {Plugin} from '@tiptap/pm/state';
 const MM=96/25.4;
 const value=(input,fallback,min,max)=>{const number=input===null||input===undefined||input===''?fallback:Number(input);return Number.isFinite(number)?Math.round(Math.max(min,Math.min(max,number))*100)/100:fallback};
 export function imagePlacement(attrs={}){return {imagePlacement:attrs.imagePlacement==='page'?'page':'flow',imagePageFlow:['both','left','right','block'].includes(attrs.imagePageFlow)?attrs.imagePageFlow:'overlay',imageX:value(attrs.imageX,22,0,420),imageY:value(attrs.imageY,22,0,420),imagePageWidth:value(attrs.imagePageWidth,60,10,300)}}
-export function imagePageSize(layout={}){const paper=layout.size==='Letter'?[215.9,279.4]:[210,297];return layout.orientation==='landscape'?{width:paper[1],height:paper[0]}:{width:paper[0],height:paper[1]}}
+export function imagePageSize(layout={}){const paper=paperDimensions(layout.size);return layout.orientation==='landscape'?{width:paper[1],height:paper[0]}:{width:paper[0],height:paper[1]}}
 export function fitPageImage(attrs,paper,ratio=1){const a=imagePlacement(attrs),x=Math.min(a.imageX,paper.width-1),y=Math.min(a.imageY,paper.height-1),aspect=Number.isFinite(ratio)&&ratio>0?ratio:1,width=Math.max(.1,Math.min(a.imagePageWidth,paper.width-x,(paper.height-y)*aspect));return {x,y,width,height:width/aspect}}
 const attributes=[['imagePlacement','data-image-placement'],['imagePageFlow','data-image-page-flow'],['imageX','data-image-x'],['imageY','data-image-y'],['imagePageWidth','data-image-page-width']];
 export const imagePlacementAttributes=()=>Object.fromEntries(attributes.map(([key,attribute])=>[key,{default:imagePlacement()[key],parseHTML:element=>imagePlacement({[key]:element.getAttribute(attribute)})[key],renderHTML:attrs=>({[attribute]:imagePlacement(attrs)[key],...(key==='imagePageWidth'&&attrs.imagePlacement==='page'?{style:'width:'+imagePlacement(attrs).imagePageWidth+'mm'}:{})})}]));

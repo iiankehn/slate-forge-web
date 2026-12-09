@@ -1,3 +1,4 @@
+import {paperDimensions} from './paper-sizes.mjs';
 import {formatPageNumber} from './page-numbering.mjs';
 import {trimSectionCursorTail} from './section-output.mjs';
 import {flowExcludedParagraph} from './image-exclusions.mjs';
@@ -13,7 +14,7 @@ import {typographyCSS} from './document-styles.mjs';
 import {sectionAttrs,sectionFurniture,sectionGeometry,sectionNumbering} from './sections.mjs';
 import {rowSpanGroups} from './table-pagination.mjs';
 export const MM=96/25.4;
-export function pageGeometry(settings={}){const l=normalizeLayout(settings),paper=l.size==='Letter'?[215.9,279.4]:[210,297],[width,height]=l.orientation==='landscape'?[paper[1],paper[0]]:paper;return {width:width*MM,height:height*MM,margin:l.margin*MM,contentWidth:(width-2*l.margin)*MM,contentHeight:(height-2*l.margin)*MM}}
+export function pageGeometry(settings={}){const l=normalizeLayout(settings),paper=paperDimensions(l.size),[width,height]=l.orientation==='landscape'?[paper[1],paper[0]]:paper;return {width:width*MM,height:height*MM,margin:l.margin*MM,contentWidth:(width-2*l.margin)*MM,contentHeight:(height-2*l.margin)*MM}}
 // Split a DOM block at a text offset while retaining inline marks and attributes.
 export function splitTextBlock(element,offset){
  offset=graphemeBoundary(element.textContent,offset);const doc=element.ownerDocument,walker=doc.createTreeWalker(element,4);let node,remaining=offset,target=null;
