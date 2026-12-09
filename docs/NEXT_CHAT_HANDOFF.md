@@ -1,5 +1,13 @@
 # Next-session handoff — Slate Forge Web
 
+## Published custom uniform margins — December 9, 2026
+
+PR #65 is merged and live. Accepted PR source `0650ee2d71f5daa71c8dac7fd54154ee2cab9a51` passed CI 48424287866; merged runtime `b862cdc0c6bbdc5514b05a33e14d152d814fb096` passed main CI 48426182824. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48428060391 promoted exact artifact 16343144114 (50,280,723 bytes), archive SHA-256 `8ab6f51a5ddb98bedaa1d91f4663c595cb58409735c366eb4816d2f5a20f7227`. GitHub verified all 56 live shell/worker URLs and cache `ca83b1f4ad534988`.
+
+Uniform document/section margins now support 5–50 mm at 0.001 mm model precision instead of four presets. Native ODT/Word imports retain ordinary custom values, with Word integral-twip precision and stable repeated exchanges. Numeric page/section controls reject invalid drafts inline; blank section margins inherit. The 22 mm default, legacy presets, fonts and numeric storage/backup representation stay unchanged. Asymmetric/out-of-range margins and other documented geometry limits remain explicit. See [scope and precision](CUSTOM_UNIFORM_MARGINS.md), [release record](RELEASE_2026_12_09_CUSTOM_MARGINS.md) and [remaining work](PROJECT_STATUS.md).
+
+Continue toward completion through concrete documented compatibility gaps. Original UI requests remain implemented; do not invent more UI batches from hypothetical stale callbacks or missing coverage alone. Preserve originals, storage/database/session/backup identifiers, fonts, origins, private Site and mobile safe areas. Work solo with GitHub-owned verification and no background watcher. Icon redesign remains cancelled; Windows recovery remains excluded.
+
 ## Published US Legal paper — December 9, 2026
 
 PR #64 is merged and live. Accepted PR source `a50d2691b33cc58d2df6d5bab2a7e99db036a0e2` passed CI 48413020272; merged runtime `22934fade1c974f4fc884922aab0cf9f9f7d2351` passed main CI 48415021085. Both passed 840 Node regressions, 20 tooling checks, all 390 browser cases without flaky results and 26 actual LibreOffice exchanges. Pages 48416984327 promoted exact artifact 16338214805 (50,280,332 bytes), archive SHA-256 `3d585c759c651a1fbad491cfaf9e8f84da14f90084318e06fb77f26887ef9373`. GitHub verified all 56 live shell/worker URLs and cache `52d7febe2b5c3f3b`.

@@ -20,7 +20,9 @@ A five-profile browser workflow checks ODT/Word downloads and measured page geom
 
 Four independent Office controls author 5/20.5/5 and 50/31.75/50 mm master runs with plain headers/footers directly in the committed raw ODT seed, then require native sizes/margins, schema validation and existing strict PDF comparisons. Word expectations explicitly use its quantized imported value where needed; existing probes keep exact margin checks. No render comparison or geometry tolerance is relaxed.
 
-GitHub PR/main verification and exact-artifact Pages publication are pending. No local suite/build/browser/Office probe ran.
+Published through PR #65 on December 9, 2026. Accepted PR source `0650ee2d71f5daa71c8dac7fd54154ee2cab9a51` passed CI 48424287866; merged runtime `b862cdc0c6bbdc5514b05a33e14d152d814fb096` passed main CI 48426182824. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48428060391 promoted exact artifact 16343144114 (50,280,723 bytes), archive SHA-256 `8ab6f51a5ddb98bedaa1d91f4663c595cb58409735c366eb4816d2f5a20f7227`. GitHub verified all 56 live shell/worker URLs and cache `ca83b1f4ad534988`.
+
+See [release record](RELEASE_2026_12_09_CUSTOM_MARGINS.md). No local suite/build/browser/Office probe ran.
 
 ## Initial verification diagnosis
 

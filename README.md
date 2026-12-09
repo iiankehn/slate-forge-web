@@ -1,5 +1,7 @@
 # Slate Forge
 
+Published December 9, 2026: [bounded custom uniform margins](docs/CUSTOM_UNIFORM_MARGINS.md) preserve ordinary nonpreset margins across editing, saving and native exchange. [Release evidence](docs/RELEASE_2026_12_09_CUSTOM_MARGINS.md).
+
 Published December 9, 2026: [US Legal document and section paper](docs/LEGAL_PAPER.md) retains native dimensions across editing, preview, print and ODT/Word exchange. [Release evidence](docs/RELEASE_2026_12_09_LEGAL_PAPER.md).
 
 Published December 9, 2026: [one-inch document and section margins](docs/ONE_INCH_MARGINS.md) retain geometry through native ODT/Word exchange and saved editing. [Release evidence](docs/RELEASE_2026_12_09_ONE_INCH_MARGINS.md).

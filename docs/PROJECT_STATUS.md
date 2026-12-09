@@ -17,7 +17,7 @@ This is an engineering estimate, not a promised delivery date. Work is solo. Req
 | UI scope closeout | Scoped audit closed | The original UI requests are implemented. The rolling 2–4 day estimate is withdrawn because no concrete remaining UI task was established. This is not a claim that no bugs exist; see the [review and limits](UI_ACCEPTANCE_REVIEW.md). |
 | One-inch uniform margins | Published through PR #63 | 25.4 mm is retained through native import/model/UI/export, saving and measured preview. Independent ODT/Word controls pass strict render/schema/geometry checks. See [release evidence](RELEASE_2026_12_09_ONE_INCH_MARGINS.md). |
 | US Legal paper | Published through PR #64 | Legal dimensions survive shared geometry, native exchange, print, media and saved controls, with independent strict Office evidence. See [release evidence](RELEASE_2026_12_09_LEGAL_PAPER.md). |
-| Bounded custom uniform margins | In development; not yet verified or published | Replace the preset whitelist with 5–50 mm values, native-unit precision and validated saved controls. Asymmetric/out-of-range margins remain limited. See [scope](CUSTOM_UNIFORM_MARGINS.md). |
+| Bounded custom uniform margins | Published through PR #65 | 5–50 mm values retain native-unit precision, saving, inheritance and validated controls. Asymmetric/out-of-range margins remain limited. See [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md). |
 | Bounded Word/ODT compatibility milestone | Many capabilities published; significant cases remain | Approximately 6–12 weeks of solo engineering for a prioritized, explicitly accepted subset. Low-confidence range until target documents/cases are chosen. Some lossy external-editor cases may require a documented limitation instead of an implementation. |
 | Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
 
@@ -31,7 +31,7 @@ The [compatibility inventory](COMPATIBILITY_INVENTORY.md) is authoritative for i
 4. Sheared/scaled bordered contours, custom curves/arrowheads and minimum-frame edge cases.
 5. Additional image formats/effects, animation/color adjustment and subminimum frames.
 6. Native nested/object/list-item/cell/row review history, unanchored changes and constrained paragraph joins. Retained Slate Forge review already preserves broader history; that is distinct from native exchange with other editors.
-7. Broader section flow, nested Word overrides, sequential DOCX export, custom/asymmetric page geometry and complex/first/even-page furniture.
+7. Broader section flow, nested Word overrides, sequential DOCX export, custom paper/asymmetric or out-of-range margins and complex/first/even-page furniture.
 8. Additional numbering dialects and nested/continuous restart/style cases beyond the delivered bounded numbering support.
 
 These are families, not eight small tickets. Each accepted extension needs representation design, independent input controls, import/export regression coverage and actual external-editor render/history evidence. A failed representation must remain documented; strict comparisons should not be relaxed to obtain a pass. A sensible project finish line is a stable local-first editor plus an explicitly supported compatibility matrix, followed by maintenance. The latest published runtime and evidence remain in [DEV_HANDOFF.md](DEV_HANDOFF.md).

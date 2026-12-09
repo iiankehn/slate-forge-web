@@ -1,5 +1,7 @@
 # Supported section paper and margins
 
+Continuation December 9, 2026: PR #65 replaces the uniform-margin preset restriction with bounded 5–50 mm numeric margins. See [scope and native precision](CUSTOM_UNIFORM_MARGINS.md). Older preset-only limits below are historical; asymmetric/out-of-range margins remain limited.
+
 Continuation December 9, 2026: PR #64 adds US Legal as a named document/section size with shared editing/preview/print/media/native dimensions. See [scope and evidence](LEGAL_PAPER.md). Arbitrary geometry and nested Word overrides retain their limits.
 
 Continuation December 9, 2026: PR #63 additionally supports uniform 25.4 mm (one-inch) margins using the existing field; [scope and evidence](ONE_INCH_MARGINS.md). The original PR #41 preset list and diagnosis below are historical. Other custom/asymmetric geometry remains limited.
