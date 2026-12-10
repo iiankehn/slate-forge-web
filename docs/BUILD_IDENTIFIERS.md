@@ -1,5 +1,7 @@
 # Web build identifiers
 
+Current published build: **[20261210-0427.275](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0427.275)**, from accepted main run 48472136346. Accepted source `9b6b8b09b99c2cd6340dc79110b49ca6113c46dc` passed PR CI 48470751900; runtime `e4456a9e1645ebfa89355010dac5189e682f5935` passed main CI 48472136346. Both passed 846 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48473480506 promoted exact artifact 16364819326 (50,282,485 bytes), SHA-256 `effc4919a206aad2c05bcf91e59d80db94449e47b67236ba670fddbf8ef71884`; all 56 live shell/worker URLs and cache `0caf6d205c711df2` match.
+
 The user selected **`YYYYMMDD-HHMM.<build number>`** on December 10, 2026. Use UTC. This supersedes semantic release numbering and the earlier proposed descriptive-only naming. Product releases/tags use this identifier without a `v` prefix; a short descriptive subtitle may follow it.
 
 ## Derivation and immutability
@@ -16,7 +18,7 @@ Reruns retain the run identity, but a published identifier must never be reassig
 
 GitHub's run metadata can be read with `gh api repos/iiankehn/slate-forge-web/actions/runs/RUN_ID`. Check `event: push`, `head_branch: main`, successful required gates and the artifact provenance before deriving a release identity. Continue following [GitHub verification](GITHUB_VERIFICATION.md) and [exact-artifact promotion](RELEASE_PIPELINE.md).
 
-## Current published build
+## Initial adopted build (history)
 
 **[20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** identifies runtime `651519a19c90fbb0c32854d83428c224a4c03e44`, from Release checks run `48454546106`, run number `271`, attempt `1`, created at `2026-12-10T02:12:02Z`.
 

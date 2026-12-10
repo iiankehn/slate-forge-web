@@ -1,5 +1,11 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published PDF capacity fix — build 20261210-0427.275
+
+PR #68 makes the supported 40 MB PDF workspace limit transactional for individual saves and batch restores. Concurrent imports cannot both pass a stale preflight check and overfill storage; replacements exclude their prior bytes, and rejected writes preserve existing records. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0427.275). Accepted source `9b6b8b09b99c2cd6340dc79110b49ca6113c46dc` passed PR CI 48470751900; runtime `e4456a9e1645ebfa89355010dac5189e682f5935` passed main CI 48472136346. Both passed 846 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48473480506 promoted exact artifact 16364819326 (50,282,485 bytes), SHA-256 `effc4919a206aad2c05bcf91e59d80db94449e47b67236ba670fddbf8ef71884`; all 56 live shell/worker URLs and cache `0caf6d205c711df2` match.
+
+This is maintenance within the agreed support matrix. No limit, format, schema, npm version, dependency, font, hosting identity, icon or mobile behavior changed. Use the user-selected UTC build naming. Continue solo; preserve originals and existing storage/backup identifiers. No background watcher, icon redesign or Windows recovery task. See [repair](PDF_CAPACITY_ATOMICITY.md) and [release evidence](RELEASE_2026_12_10_PDF_CAPACITY_FIX.md).
+
 ## User-selected web build naming — December 10, 2026
 
 Use **`YYYYMMDD-HHMM.<build number>` in UTC**, without a `v` prefix, for public web releases/tags. The timestamp is the accepted main push Release checks run’s `created_at`; the build number is that run’s `run_number`. Follow [build identifier policy](BUILD_IDENTIFIERS.md). This supersedes semantic release numbering and descriptive-only naming. Do not bump npm package/lockfile versions merely for web releases; those remain internal compatible tooling metadata.
