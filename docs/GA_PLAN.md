@@ -1,5 +1,7 @@
 # GA delivery plan — December 10, 2026
 
+**Completed early:** GA 1.0.0 was accepted and published on December 10, 2026, before the January 1, 2027 hard deadline. See [final acceptance](GA_ACCEPTANCE.md) and [readiness closure](GA_READINESS.md). The original targets below are retained as planning history.
+
 **Hard deadline: January 1, 2027. Target: December 28, 2026, or earlier if the acceptance evidence is complete.** The user set the deadline on December 10 and requested faster completion. The earlier target and checkpoints below are working planning targets, not additional user requirements or a promise of unattended background work.
 
 The deadline changes the development cadence: close release blockers and finish a supported product, rather than continue small compatibility extensions indefinitely. Group related changes into coherent PRs and reuse existing evidence. Keep required PR/main checks, actual Office probes and exact-artifact live verification; do not save time by weakening assertions, accepting flaky results or bypassing gates.
@@ -17,9 +19,9 @@ Before declaring GA, record a finite blocker list and acceptance report covering
 - User-facing help, known limits, release identity and support claims consistent with the accepted implementation. No unverified functionality labelled complete.
 - Successful required PR/main verification and publication of the exact accepted artifact, with live-byte/worker reconciliation. Use current evidence where inputs are unchanged.
 
-Readiness is **not yet declared**. The [candidate](GA_ACCEPTANCE.md) has passed PR/main and exact-artifact live verification. Claims alignment is closed and candidate messaging is prepared. Final GA depends on clarification of whether the [documented matrix](GA_SUPPORT_MATRIX.md) is the required scope or specific remaining cases are mandatory. See the [finite register](GA_READINESS.md); reuse unchanged technical evidence after that decision.
+Readiness is **accepted and published**. The user confirmed the [matrix-only scope](GA_SUPPORT_MATRIX.md) on December 10. All three tasks in the [readiness register](GA_READINESS.md) are closed, with the final source/artifact evidence in [GA_ACCEPTANCE.md](GA_ACCEPTANCE.md). Work beyond the matrix is excluded unless explicitly requested.
 
-## Critical path and dates
+## Original critical path and dates
 
 | Target | Outcome |
 | --- | --- |

@@ -1,10 +1,12 @@
-# GA 1.0.0 candidate acceptance — December 10, 2026
+# GA 1.0.0 acceptance — December 10, 2026
 
-**Status: candidate technically verified and published; final GA scope clarification pending.** Version 1.0.0 already exists in the committed package/lockfile; this candidate aligns public release messaging and actual support claims without changing document/storage formats or removing features.
+**Status: GA 1.0.0 accepted and published on December 10, 2026.** Version 1.0.0 already exists in the committed package/lockfile; this candidate aligns public release messaging and actual support claims without changing document/storage formats or removing features.
 
 ## Scope and triage
 
-The [supported-workflow matrix](GA_SUPPORT_MATRIX.md) is the bounded release baseline. The [finite readiness register](GA_READINESS.md) identifies GA-01 claims alignment and GA-02 candidate identity, combined in this candidate. GA-03 technical gates passed. The final declaration remains pending clarification of whether any remaining documented unsupported case is mandatory for GA.
+On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
+
+The [supported-workflow matrix](GA_SUPPORT_MATRIX.md) is the bounded release baseline. The [finite readiness register](GA_READINESS.md) identifies GA-01 claims alignment and GA-02 candidate identity, combined in this candidate. GA-03 is closed: the user confirmed the matrix-only scope, all technical gates passed, and the verified runtime is published and tagged v1.0.0.
 
 Initial triage found obsolete ODT canvas/review help and beta release wording. Those are corrected in the candidate. It established no unresolved critical functional defect in the supported baseline. Known native-format refusals and demonstrated external-editor losses remain explicit in the [compatibility inventory](COMPATIBILITY_INVENTORY.md); they are not labelled implemented or silently removed. No universal Word/ODT, arbitrary PDF/XFA or physical-device certification is claimed.
 
@@ -24,12 +26,20 @@ All existing assertions, negative cases, five profiles and retry-only rejection 
 
 ## Release and maintenance boundary
 
-Declare GA only after the table and exact source/artifact evidence are completed. Record actual failures and repairs, if any. No unresolved data-loss, silent-corruption or supported everyday-workflow blocker may be hidden by the release label. New reproducible defects after acceptance become tracked maintenance work; do not claim all possible bugs have been eliminated.
+The table and exact source/artifact evidence are complete. GA is accepted for the stated matrix. No unresolved data-loss, silent-corruption or supported everyday-workflow blocker may be hidden by the release label. New reproducible defects after acceptance become tracked maintenance work; do not claim all possible bugs have been eliminated.
 
 Preserve originals, storage/database/session/backup identifiers, fonts, origins, private Site and mobile fixes. No icon redesign, Windows recovery task, account/cloud service or background watcher is introduced. January 1, 2027 remains the hard deadline; the target is earlier when evidence is complete, not an obligation to wait until December 28.
 
-## Verified candidate evidence
+## Verified runtime evidence
 
 Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
 
-The guidance-only run 48439819223 was superseded before acceptance to combine final messaging into this candidate; its artifacts were not promoted. Accepted PR/main runs passed without flaky results or weakened assertions. No v1.0.0 final release tag/declaration was made while the scope clarification is pending. The existing package/lockfile version 1.0.0 alone is not a GA declaration.
+The guidance-only run 48439819223 was superseded before acceptance to combine final messaging into this candidate; its artifacts were not promoted. Accepted PR/main runs passed without flaky results or weakened assertions. The candidate initially awaited scope clarification. That question is now resolved by the user’s matrix-only instruction, and v1.0.0 is published at the accepted runtime.
+
+## Final candidate and publication evidence
+
+Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; GA runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
+
+The [v1.0.0 GitHub release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0) resolves to the accepted runtime above. The guidance-only run 48439819223 was superseded before acceptance to combine final messaging into this candidate; none of its artifacts was promoted. The accepted PR and main gates passed without retry-only cases or weakened assertions. Previous historical failures remain recorded in their own releases.
+
+The final change corrects guidance/release text; existing functional coverage remains required and passed. No new test merely mirrors these copy edits, no format or feature was removed, and no new certification is claimed. Runtime artifact evidence is reused for the documentation-only closure; no rebuild or Pages republish is needed.

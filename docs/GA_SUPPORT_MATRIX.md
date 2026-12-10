@@ -1,6 +1,6 @@
 # GA supported-workflow baseline — December 10, 2026
 
-This is the bounded GA baseline, derived from the implemented product and existing acceptance evidence. It is not a GA declaration or a promise of universal file fidelity. Previously delivered features remain available; this matrix does not remove them. The [compatibility inventory](COMPATIBILITY_INVENTORY.md) remains authoritative for individual native dialects and refusal cases. The [readiness register](GA_READINESS.md) tracks the finite release tasks.
+This is the user-confirmed GA scope, derived from the implemented product and accepted evidence. GA 1.0.0 is accepted and published for this matrix; it is not a promise of universal file fidelity. Previously delivered features remain available; this matrix does not remove them. The [compatibility inventory](COMPATIBILITY_INVENTORY.md) remains authoritative for individual native dialects and refusal cases. The [readiness register](GA_READINESS.md) records closure of all finite release tasks.
 
 | Area | Supported GA baseline | Evidence already present | Boundary / treatment |
 | --- | --- | --- | --- |
@@ -19,14 +19,10 @@ This is the bounded GA baseline, derived from the implemented product and existi
 | Offline, updates and installation | Cached shell, prepared optional components, save-aware automatic updates, capability-based installation instructions | App-update/worker/static regressions; A→B multi-tab update/offline and prepared OCR browser journeys | Browser eviction/permissions still apply. Desktop Firefox tab use is supported without promising native PWA installation. OS file handling/printing/dictionaries depend on the platform. |
 | Accessibility and mobile | Current keyboard/label/focus behavior, existing responsive layouts and safe-area protection | Automated axe journey, five browser profiles, simulated safe-area/rotation and keyboard scenarios | These checks do not certify all physical devices, screen readers or printers. No new manual-device gate is invented. Actual reported failures remain actionable. |
 
-## Evidence and release boundary
+## Agreed scope and accepted evidence
 
-The current published runtime `b862cdc0c6bbdc5514b05a33e14d152d814fb096` passed main CI [48426182824](https://github.com/iiankehn/slate-forge-web/actions/runs/48426182824): 845 Node regressions, 20 tooling checks, 395 browser cases across desktop Chromium/Firefox/WebKit and phone Chromium/WebKit, no flaky cases, and 30 actual LibreOffice exchanges. Pages [48428060391](https://github.com/iiankehn/slate-forge-web/actions/runs/48428060391) promoted exact artifact 16343144114 and verified all 56 live shell/worker URLs and cache `ca83b1f4ad534988`.
+On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
 
-This is reusable baseline evidence, not a claim that every table cell has physical-device or Microsoft Word certification. The claims-alignment change must pass its own required PR/main gates and exact-artifact publication. The final GA candidate must have its own acceptance report identifying any new failures and their disposition. No tests or tolerances are waived.
+Runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` is tagged [v1.0.0](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0). Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed PR CI 48440030108; main CI 48441646864 passed for the tagged runtime. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice 24.2.7.2 exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. All 56 checked live shell/worker URLs and cache `abc5347afc59b694` match.
 
-## Verified candidate
-
-Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
-
-The candidate guidance and messaging are published. This matrix is reviewable as the proposed GA baseline; final scope clarification is still pending. The [candidate report](GA_ACCEPTANCE.md) records the completed technical gates and remaining decision.
+All required candidate and publication gates are complete. See [GA_ACCEPTANCE.md](GA_ACCEPTANCE.md) and [release evidence](RELEASE_2026_12_10_GA.md). The table retains its explicit support boundaries; GA does not promise universal file fidelity or every external editor/device capability. Documentation-only closure reuses this runtime without rebuilding or republishing.

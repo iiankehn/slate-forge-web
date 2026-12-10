@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## GA 1.0.0 published — December 10, 2026
+
+Slate Forge Web 1.0.0 is generally available at https://slate-web.iiankehn.com/ . The finite GA readiness register is closed against the explicit supported-workflow matrix; this is not universal Office/PDF parity. The January 1, 2027 hard deadline is met early. Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; GA runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
+
+PR #66 aligns stale ODT canvas/review guidance, retained source-data disclosures, the visible support matrix and release messaging. Package/lockfile version remains 1.0.0. No document/storage/backup format, font, origin, private Site identity, icon or mobile behavior changed. [GA acceptance](docs/GA_ACCEPTANCE.md), [supported scope](docs/GA_SUPPORT_MATRIX.md), [readiness closure](docs/GA_READINESS.md), [release evidence](docs/RELEASE_2026_12_10_GA.md) and [GitHub release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0).
+
+The user explicitly confirmed the support matrix and only that as current scope. GA delivery is complete. Continue with reproducible maintenance defects within that matrix. Do not expand compatibility or add out-of-matrix features unless the user explicitly changes scope. Preserve originals and existing identifiers/fonts/hosting/mobile fixes. Known native-format limits remain documented, not labelled implemented. Work solo with GitHub-owned verification and no background watcher. Icon redesign and Windows recovery remain excluded.
+
 ## Verified GA candidate — December 10, 2026
 
 PR #66 is merged and its candidate is published at https://slate-web.iiankehn.com/ . Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.

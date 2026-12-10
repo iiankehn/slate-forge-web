@@ -1,10 +1,12 @@
 # Project status and remaining work — December 10, 2026
 
-The user set **January 1, 2027 as the hard GA deadline**, with early completion preferred. The working target is December 28 or earlier; see the [GA delivery plan](GA_PLAN.md). Work is solo. Required PR/main checks, actual LibreOffice exchanges and verified Pages publication remain mandatory. GA readiness is not yet declared: the candidate has passed PR/main and exact-artifact live verification; final scope clarification remains in the [readiness register](GA_READINESS.md). Older completion sections describe individual published batches, not universal compatibility.
+On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
+
+**GA 1.0.0 is accepted and published on December 10, 2026**, ahead of the January 1, 2027 hard deadline. All three finite readiness tasks are closed; see [acceptance](GA_ACCEPTANCE.md), [supported workflows](GA_SUPPORT_MATRIX.md) and [readiness register](GA_READINESS.md). The known compatibility families below remain explicit limitations or future extensions, not unfinished GA requirements. No universal parity or physical-device certification is claimed.
 
 | Area | Current status | Remaining work / estimate |
 | --- | --- | --- |
-| GA release | Hard deadline January 1, 2027; target December 28 or earlier | Candidate claims/messaging and technical publication are verified. Clarify mandatory GA scope before final release declaration; reuse unchanged candidate evidence. See [critical path and acceptance](GA_PLAN.md). |
+| GA release | Complete; published December 10, 2026 | All finite readiness tasks are closed. v1.0.0 identifies the already verified and published runtime. See [final acceptance](GA_ACCEPTANCE.md). |
 | GA support claims and matrix (GA-01) | Closed through PR #66 | Accurate canvas/review guidance, source-data disclosure and visible supported-workflow matrix are published. See [readiness register](GA_READINESS.md). |
 | Requested alignment and actual font-size controls | Published through PR #55 | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation are live. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md). No implementation remains for this toolbar batch. |
 | Requested language, ribbon icons, backstage, native spelling menus, automatic saving and saved templates | Published; scoped audit closed | No additional blocking gap established in the [source/evidence review](UI_ACCEPTANCE_REVIEW.md). New reproducible defects are maintenance work; platform clipboard/dictionary/printer behavior is not universally certified. |
@@ -20,12 +22,12 @@ The user set **January 1, 2027 as the hard GA deadline**, with early completion 
 | One-inch uniform margins | Published through PR #63 | 25.4 mm is retained through native import/model/UI/export, saving and measured preview. Independent ODT/Word controls pass strict render/schema/geometry checks. See [release evidence](RELEASE_2026_12_09_ONE_INCH_MARGINS.md). |
 | US Legal paper | Published through PR #64 | Legal dimensions survive shared geometry, native exchange, print, media and saved controls, with independent strict Office evidence. See [release evidence](RELEASE_2026_12_09_LEGAL_PAPER.md). |
 | Bounded custom uniform margins | Published through PR #65 | 5–50 mm values retain native-unit precision, saving, inheritance and validated controls. Asymmetric/out-of-range margins remain limited. See [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md). |
-| Bounded Word/ODT compatibility milestone | Many capabilities published; significant cases remain | Historical broad estimate: 6–12 weeks for a prioritized subset; this is not compatible with the GA calendar and is not the GA schedule. Triage concrete cases against the finite GA support matrix. Required workflows must be completed; limitations/deferrals and any deadline conflict must be explicit. |
+| Broader Word/ODT extensions | Outside the agreed current scope | The user selected the support matrix only. Remaining unsupported inventory families are explicit limits, with no implementation scheduled unless the user changes scope. |
 | Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
 
 The earlier section-numbering work is published: section furniture/visibility, mixed supported paper geometry, top-level page-number restarts and Roman/repeated-letter labels. Automatic saving, template management, backup compatibility and native spelling menus are also delivered; they are not new pending features. Windows recovery is excluded from the task list. There is no new database migration, cloud service or account system planned.
 
-The [compatibility inventory](COMPATIBILITY_INVENTORY.md) is authoritative for individual supported/refused cases. The remaining work spans eight practical groups:
+The [compatibility inventory](COMPATIBILITY_INVENTORY.md) is authoritative for individual supported/refused cases. The out-of-matrix compatibility inventory contains eight practical groups; these are not scheduled GA or maintenance requirements:
 
 1. Group opacity/compositing, gradients, shadows and other effects.
 2. Mirrored/skewed ODF text and mixed rich-text canvas boxes.
@@ -36,4 +38,4 @@ The [compatibility inventory](COMPATIBILITY_INVENTORY.md) is authoritative for i
 7. Broader section flow, nested Word overrides, sequential DOCX export, custom paper/asymmetric or out-of-range margins and complex/first/even-page furniture.
 8. Additional numbering dialects and nested/continuous restart/style cases beyond the delivered bounded numbering support.
 
-These are families, not eight small tickets. Each accepted extension needs representation design, independent input controls, import/export regression coverage and actual external-editor render/history evidence. A failed representation must remain documented; strict comparisons should not be relaxed to obtain a pass. A sensible project finish line is a stable local-first editor plus an explicitly supported compatibility matrix, followed by maintenance. The latest published runtime and evidence remain in [DEV_HANDOFF.md](DEV_HANDOFF.md).
+These are families, not eight small tickets. Any future explicitly requested extension would need representation design, independent input controls, import/export regression coverage and actual external-editor render/history evidence. A failed representation must remain documented; strict comparisons should not be relaxed to obtain a pass. The GA finish line has been met: a stable local-first editor with an explicitly accepted support matrix, followed by maintenance within that matrix. The latest published runtime and evidence remain in [DEV_HANDOFF.md](DEV_HANDOFF.md).

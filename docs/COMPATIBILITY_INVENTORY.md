@@ -1,3 +1,5 @@
+> GA 1.0.0 published December 10, 2026: the [supported-workflow matrix](GA_SUPPORT_MATRIX.md) is accepted with [verified publication](GA_ACCEPTANCE.md). Remaining rows retain explicit limits; GA does not claim universal Office/PDF parity.
+
 > Published December 9, 2026: PR #65 supports numeric uniform margins from 5 to 50 mm, including native Word quantization and validated saved controls. Asymmetric/out-of-range margins remain limited. See [scope](CUSTOM_UNIFORM_MARGINS.md) and [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md).
 
 > Published December 9, 2026: PR #64 adds US Legal paper to document/section geometry, native exchange, measured preview, print and media placement. Arbitrary paper remains limited. See [scope](LEGAL_PAPER.md) and [release evidence](RELEASE_2026_12_09_LEGAL_PAPER.md).

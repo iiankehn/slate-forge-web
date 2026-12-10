@@ -1,6 +1,8 @@
 # Slate Forge
 
-Verified GA 1.0.0 candidate — December 10, 2026: [support matrix](docs/GA_SUPPORT_MATRIX.md), [candidate acceptance](docs/GA_ACCEPTANCE.md) and [exact-artifact publication](docs/RELEASE_2026_12_10_GA_CANDIDATE.md). Final GA scope clarification remains pending.
+**GA 1.0.0 — December 10, 2026.** [Open Slate Forge](https://slate-web.iiankehn.com/) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0) · [Supported workflows](docs/GA_SUPPORT_MATRIX.md) · [Acceptance and verified publication](docs/GA_ACCEPTANCE.md). The January 1 deadline is met early; known format limits remain explicit.
+
+Historical candidate verification — December 10, 2026: [support matrix](docs/GA_SUPPORT_MATRIX.md), [candidate acceptance](docs/GA_ACCEPTANCE.md) and [exact-artifact publication](docs/RELEASE_2026_12_10_GA_CANDIDATE.md). The scope was subsequently confirmed as matrix-only and GA 1.0.0 was released.
 
 Published December 9, 2026: [bounded custom uniform margins](docs/CUSTOM_UNIFORM_MARGINS.md) preserve ordinary nonpreset margins across editing, saving and native exchange. [Release evidence](docs/RELEASE_2026_12_09_CUSTOM_MARGINS.md).
 
