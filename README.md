@@ -1,5 +1,7 @@
 # Slate Forge
 
+Verified GA 1.0.0 candidate — December 10, 2026: [support matrix](docs/GA_SUPPORT_MATRIX.md), [candidate acceptance](docs/GA_ACCEPTANCE.md) and [exact-artifact publication](docs/RELEASE_2026_12_10_GA_CANDIDATE.md). Final GA scope clarification remains pending.
+
 Published December 9, 2026: [bounded custom uniform margins](docs/CUSTOM_UNIFORM_MARGINS.md) preserve ordinary nonpreset margins across editing, saving and native exchange. [Release evidence](docs/RELEASE_2026_12_09_CUSTOM_MARGINS.md).
 
 Published December 9, 2026: [US Legal document and section paper](docs/LEGAL_PAPER.md) retains native dimensions across editing, preview, print and ODT/Word exchange. [Release evidence](docs/RELEASE_2026_12_09_LEGAL_PAPER.md).

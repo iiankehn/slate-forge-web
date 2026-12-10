@@ -1,5 +1,13 @@
 # Slate Forge handoff — current published state
 
+## Verified GA candidate — December 10, 2026
+
+PR #66 is merged and its candidate is published at https://slate-web.iiankehn.com/ . Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
+
+Claims alignment (GA-01) is complete, and final candidate messaging (GA-02) is prepared. Final GA declaration remains pending a scope clarification: whether the documented supported-workflow matrix is the GA baseline or particular remaining unsupported cases are mandatory. The question is about requirements, not routine deployment permission. No answer has been recorded; do not infer one from elapsed time or a preselected suggestion. Technical verification/publication is complete and can be reused if source inputs stay unchanged.
+
+See [candidate acceptance](GA_ACCEPTANCE.md), [matrix](GA_SUPPORT_MATRIX.md), [finite readiness register](GA_READINESS.md) and [release evidence](RELEASE_2026_12_10_GA_CANDIDATE.md). Preserve the January 1 hard deadline and December 28-or-earlier target. No critical supported-baseline defect was established by the accepted gates; known limitations remain explicit. Continue solo with GitHub-owned verification, originals/storage/fonts/origins/mobile fixes intact, no watcher, no icon redesign or Windows recovery task.
+
 ## GA deadline and delivery priority — December 10, 2026
 
 The user set **January 1, 2027 as the hard GA deadline**, with early completion preferred. Working target: December 28 or earlier. Follow the [GA delivery plan](GA_PLAN.md): establish a finite blocker list/support matrix, prioritize data safety and everyday supported workflows, group related fixes into coherent batches and reserve stabilization/publication time. This supersedes the open-ended sequence of small compatibility extensions. Do not silently drop required work, invent blockers, waive checks or promise universal Office parity. The broader 6–12 week compatibility estimate is not a GA schedule. Report concrete scope/deadline conflicts promptly. GA readiness is not yet declared; current runtime evidence remains unchanged by this planning update.

@@ -1,0 +1,13 @@
+# Verified GA 1.0.0 candidate — December 10, 2026
+
+PR [#66](https://github.com/iiankehn/slate-forge-web/pull/66) aligns stale ODT native/retained/preview guidance, retained source-data disclosures, supported-workflow help and release messaging. No feature, file format, storage identifier, font, origin, private Site, icon or mobile behavior changes. The package/lockfile already identify version 1.0.0; the package number alone does not declare GA.
+
+Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
+
+The [support matrix](GA_SUPPORT_MATRIX.md) and [finite register](GA_READINESS.md) replace an open-ended sequence of optional compatibility additions with a reviewable candidate. No unresolved critical supported-baseline defect was established by the accepted gates. Known native-format refusals and external-editor losses remain explicit and are not labelled implemented. Final GA scope clarification remains pending; no final v1.0.0 release tag/declaration has been made.
+
+The guidance-only run 48439819223 was superseded before acceptance to group final candidate messaging into the same change. Its artifacts were not promoted. Accepted PR/main checks passed without flaky results or weakened assertions. Existing functional coverage verifies the modes described; no new test merely mirrors copy changes. Prior historical failure evidence remains retained in its own release records.
+
+Pages promoted the successful main artifact without rebuilding or repeating browsers. All 56 live URLs and the worker cache match that exact archive. Technical evidence can be reused if the scope is accepted and source inputs remain unchanged. A newly required implementation or reproduced failure still needs appropriate verification. Routine checks/builds/browser/Office/live-byte execution ran in GitHub Actions; local work was source/evidence review, edits and syntax/whitespace checks. No physical-device, screen-reader, printer or universal Microsoft Word certification is claimed. No background watcher remains.
+
+[PR checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48440030108) · [Main checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48441646864) · [Pages/live verification](https://github.com/iiankehn/slate-forge-web/actions/runs/48443338631)

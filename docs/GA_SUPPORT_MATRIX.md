@@ -24,3 +24,9 @@ This is the bounded GA baseline, derived from the implemented product and existi
 The current published runtime `b862cdc0c6bbdc5514b05a33e14d152d814fb096` passed main CI [48426182824](https://github.com/iiankehn/slate-forge-web/actions/runs/48426182824): 845 Node regressions, 20 tooling checks, 395 browser cases across desktop Chromium/Firefox/WebKit and phone Chromium/WebKit, no flaky cases, and 30 actual LibreOffice exchanges. Pages [48428060391](https://github.com/iiankehn/slate-forge-web/actions/runs/48428060391) promoted exact artifact 16343144114 and verified all 56 live shell/worker URLs and cache `ca83b1f4ad534988`.
 
 This is reusable baseline evidence, not a claim that every table cell has physical-device or Microsoft Word certification. The claims-alignment change must pass its own required PR/main gates and exact-artifact publication. The final GA candidate must have its own acceptance report identifying any new failures and their disposition. No tests or tolerances are waived.
+
+## Verified candidate
+
+Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; candidate runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.
+
+The candidate guidance and messaging are published. This matrix is reviewable as the proposed GA baseline; final scope clarification is still pending. The [candidate report](GA_ACCEPTANCE.md) records the completed technical gates and remaining decision.
