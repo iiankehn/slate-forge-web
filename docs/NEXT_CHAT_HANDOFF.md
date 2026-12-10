@@ -1,5 +1,11 @@
 # Next-session handoff — Slate Forge Web
 
+## User-selected web build naming — December 10, 2026
+
+Use **`YYYYMMDD-HHMM.<build number>` in UTC**, without a `v` prefix, for public web releases/tags. The timestamp is the accepted main push Release checks run’s `created_at`; the build number is that run’s `run_number`. Follow [build identifier policy](BUILD_IDENTIFIERS.md). This supersedes semantic release numbering and descriptive-only naming. Do not bump npm package/lockfile versions merely for web releases; those remain internal compatible tooling metadata.
+
+Current live build **20261210-0212.271** identifies the same accepted source/artifact previously labelled v1.0.1. [Date-based release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271). Preserve earlier releases/tags as history. This naming update does not rebuild, republish or change runtime bytes. Preserve artifact provenance, storage/backup/cache/hosting identities and the matrix-only scope.
+
 ## Maintenance 1.0.1 published — December 10, 2026
 
 PR #67 fixes a real legacy JSON restore defect: rejected imports could append snippets before malformed templates failed validation, then persist those snippets on the next edit. All imported collections are now prepared before any live workspace mutation. Valid merges, limits, formats and originals are preserved. [Release v1.0.1](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1). Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`.

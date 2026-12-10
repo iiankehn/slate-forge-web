@@ -1,5 +1,7 @@
 # GitHub-owned verification
 
+Public web release identifiers use the user-selected UTC `YYYYMMDD-HHMM.<build number>` derived from the accepted main verification run. See [build identity/provenance rules](BUILD_IDENTIFIERS.md). Existing semantic tags remain history; no release-driven npm version increments are required.
+
 The November 15 user instruction moves repeatable testing and build execution out of Codex. Codex develops code, writes tests/probes, reviews source and diagnoses failures. GitHub Actions runs the checks and retains their evidence. This supersedes older local-validation instructions in the repository and skill defaults. Local test/build/editor execution requires a specific user request for diagnosis.
 
 ## Release checks

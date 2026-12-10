@@ -1,5 +1,7 @@
 # Verify once per source, promote the verified artifact
 
+Public web release identifiers use the user-selected UTC `YYYYMMDD-HHMM.<build number>` derived from the accepted main verification run. See [build identity/provenance rules](BUILD_IDENTIFIERS.md). Existing semantic tags remain history; no release-driven npm version increments are required.
+
 ## GitHub-owned execution — November 15, 2026
 
 The user moved routine testing/building and release-byte verification to GitHub. The current pipeline revision is documented in [GITHUB_VERIFICATION.md](GITHUB_VERIFICATION.md). One build feeds Node tests and five separate browser runners; Office and tooling jobs run alongside them. The stable `verify` aggregator must pass every required stage. The build artifact exists before tests finish and is **not promotable** unless the complete main workflow and `verify` job succeed. Documentation-only runs intentionally produce no runtime artifact.
