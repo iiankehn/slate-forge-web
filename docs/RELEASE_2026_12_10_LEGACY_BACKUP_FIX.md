@@ -1,0 +1,13 @@
+# Legacy backup restore fix — 1.0.1 — December 10, 2026
+
+[Release v1.0.1](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1) fixes a reachable restore-integrity defect within the agreed GA support matrix. A legacy version-1 JSON backup with valid snippets and a malformed template assigned snippets before template validation threw. The app reported failure, but continuing to write saved the rejected snippets. The repair stages all imported records before mutating live collections. See [source diagnosis and repair](LEGACY_BACKUP_ATOMICITY.md).
+
+Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`.
+
+One added browser scenario runs across all five profiles: valid baseline restore, malformed-template rejection, ordinary writing/autosave/reload, then another valid restore. It checks rejected snippets/templates/documents stay absent, original documents remain intact and successful merges still persist. Existing 845 Node and 30 actual Office cases remain required. There are no backup/schema/storage migrations or dependency changes; only package/root-lock version metadata moves to 1.0.1. Fonts, origins, private Site, icon and mobile behavior remain unchanged.
+
+The first PR run 48452339467 was superseded early to include patch version metadata before acceptance. Its artifacts were not promoted. Accepted PR/main gates passed without flaky results or weakened assertions. Pages promoted the exact successful main artifact without rebuilding or repeating browsers. All 56 live shell/worker URLs and the cache digest reconcile. Tag v1.0.1 identifies the accepted patch runtime; v1.0.0 remains unchanged.
+
+[PR checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48452386755) · [Main checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48454546106) · [Pages/live verification](https://github.com/iiankehn/slate-forge-web/actions/runs/48456043545)
+
+The user-confirmed matrix remains the only scope. Routine suites, builds, browser/Office exchanges and live-byte checks ran in GitHub Actions. Local work was source review, edits and syntax/whitespace checks. No background watcher remains. Documentation-only closure reuses patch runtime evidence; it requires no Pages rebuild/republish.

@@ -10,4 +10,6 @@ Prepare documents, trash, snippets and templates in local arrays before changing
 
 A five-profile browser regression restores a valid baseline, attempts the malformed legacy backup, continues writing, waits for autosave and reloads. It checks that rejected snippets/templates/documents never appear, existing originals remain intact and the active writing remains available. A subsequent valid restore must merge its documents/snippets/templates and survive reload. Existing backup/recovery/native-format coverage remains required.
 
-GitHub verification and publication are pending. No local suite/build/browser/Office probe ran. The GA support matrix remains the only scope; this is maintenance of supported restoration.
+Published through PR #67 as 1.0.1 on December 10, 2026. Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`.
+
+See [release record](RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md). No local suite/build/browser/Office probe ran. The GA support matrix remains the only scope; this is maintenance of supported restoration.

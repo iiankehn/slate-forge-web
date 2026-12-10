@@ -1,5 +1,11 @@
 # Next-session handoff — Slate Forge Web
 
+## Maintenance 1.0.1 published — December 10, 2026
+
+PR #67 fixes a real legacy JSON restore defect: rejected imports could append snippets before malformed templates failed validation, then persist those snippets on the next edit. All imported collections are now prepared before any live workspace mutation. Valid merges, limits, formats and originals are preserved. [Release v1.0.1](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1). Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`.
+
+This is maintenance within the user-confirmed [support matrix](GA_SUPPORT_MATRIX.md), not scope expansion. GA remains complete; v1.0.0 history is unchanged. See [defect/repair](LEGACY_BACKUP_ATOMICITY.md) and [release evidence](RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md). Continue solo, preserve storage/database/session/backup identifiers, fonts, origins, private Site, icons and mobile fixes. No background watcher; icon redesign and Windows recovery remain excluded.
+
 ## GA 1.0.0 published — December 10, 2026
 
 Slate Forge Web 1.0.0 is generally available at https://slate-web.iiankehn.com/ . The finite GA readiness register is closed against the explicit supported-workflow matrix; this is not universal Office/PDF parity. The January 1, 2027 hard deadline is met early. Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030108; GA runtime `2726fd5abc4e084a0d7d99f4ad40fb9818a82071` passed main CI 48441646864. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48443338631 promoted exact artifact 16351367822 (50,282,334 bytes), archive SHA-256 `1ce5714a43a76723900e43e380e039fd5992d2536e059f1e2f0116cdb2385fdf`. GitHub verified all 56 live shell/worker URLs and cache `abc5347afc59b694`.

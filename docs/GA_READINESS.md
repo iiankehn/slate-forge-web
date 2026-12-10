@@ -7,7 +7,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 | ID | Completed task | Evidence and disposition | State |
 | --- | --- | --- | --- |
 | GA-01 | Align help and support claims | PR #66 corrected obsolete ODT preview-only/structural-review guidance, retained source-data disclosure and the visible supported-workflow matrix. Candidate PR/main and exact live publication passed. | Closed. |
-| GA-02 | Final release identity and messaging | Public beta wording is replaced by plain release messaging. Package/lockfile already identify 1.0.0. The final v1.0.0 release/tag resolves to the accepted runtime. Icons, hosting and compatibility identifiers are unchanged. | Closed. |
+| GA-02 | Final release identity and messaging | Public beta wording is replaced by plain release messaging. At GA acceptance, package/lockfile identified 1.0.0; subsequent maintenance versions are recorded below. The final v1.0.0 release/tag resolves to the accepted runtime. Icons, hosting and compatibility identifiers are unchanged. | Closed. |
 | GA-03 | Final scope, acceptance and exact-artifact publication | The user confirmed matrix-only scope. Required PR/main checks, actual Office exchanges, exact Pages artifact/live reconciliation and final acceptance report are complete. No unresolved critical supported-workflow defect was established by these gates. | Closed. |
 
 ## Acceptance evidence
@@ -21,3 +21,7 @@ No failed or superseded artifact was promoted. The guidance-only run 48439819223
 The requested UI scope and finite GA readiness work are complete. New reproducible failures within the supported matrix are maintenance work. Unsupported native paint/transforms/history/layout and other inventory limits remain explicit; they are not silently claimed implemented or automatically scheduled as unfinished GA work. Missing coverage or hypothetical callbacks alone do not create a product defect.
 
 Automated browsers and actual LibreOffice checks do not certify every physical device, screen reader, printer or Microsoft Word version. Preserve originals, existing storage/database/session/backup identifiers, fonts, origins, private Site and mobile fixes. Continue solo with GitHub-owned verification and no background watcher. Icon redesign and Windows recovery remain excluded. Documentation-only closure reuses the accepted runtime/artifact; it requires no app rebuild or Pages republish.
+
+## In-scope maintenance — 1.0.1
+
+PR #67 repairs rejected legacy JSON imports that could leak snippets into later saves. This is a supported restore-integrity fix; the GA scope and v1.0.0 acceptance history are unchanged. Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`. See [release record](RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md) and [patch release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1).

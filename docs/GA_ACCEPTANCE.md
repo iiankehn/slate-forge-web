@@ -1,6 +1,6 @@
 # GA 1.0.0 acceptance — December 10, 2026
 
-**Status: GA 1.0.0 accepted and published on December 10, 2026.** Version 1.0.0 already exists in the committed package/lockfile; this candidate aligns public release messaging and actual support claims without changing document/storage formats or removing features.
+**Status: GA 1.0.0 accepted and published on December 10, 2026.** The accepted GA source identifies version 1.0.0 in its package/lockfile; this candidate aligns public release messaging and actual support claims without changing document/storage formats or removing features.
 
 ## Scope and triage
 
@@ -43,3 +43,7 @@ Accepted PR source `150315474d358af552c8c7adcc38b69598b6cc33` passed CI 48440030
 The [v1.0.0 GitHub release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0) resolves to the accepted runtime above. The guidance-only run 48439819223 was superseded before acceptance to combine final messaging into this candidate; none of its artifacts was promoted. The accepted PR and main gates passed without retry-only cases or weakened assertions. Previous historical failures remain recorded in their own releases.
 
 The final change corrects guidance/release text; existing functional coverage remains required and passed. No new test merely mirrors these copy edits, no format or feature was removed, and no new certification is claimed. Runtime artifact evidence is reused for the documentation-only closure; no rebuild or Pages republish is needed.
+
+## In-scope maintenance — 1.0.1
+
+PR #67 repairs rejected legacy JSON imports that could leak snippets into later saves. This is a supported restore-integrity fix; the GA scope and v1.0.0 acceptance history are unchanged. Accepted PR source `6df1bcc8c8023b291af22b68f58f2308994d3b13` passed CI 48452386755; patch runtime `651519a19c90fbb0c32854d83428c224a4c03e44` passed main CI 48454546106. Both passed 845 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48456043545 promoted exact artifact 16357593036 (50,282,337 bytes), archive SHA-256 `04c89854e04be04d9d1fc2dbf2abadfed479d9fc83bb18a06266e2a8170dedcc`. GitHub verified all 56 live shell/worker URLs and cache `94fa7e2271cf85e3`. See [release record](RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md) and [patch release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1).
