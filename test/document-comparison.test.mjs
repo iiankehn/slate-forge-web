@@ -112,3 +112,15 @@ test('moves out of removed containers and between two new wrapper types preserve
 test('similarly scored rewritten candidates remain explicitly ambiguous instead of invented moves',()=>{
  const before=doc(quote(p('Left'),p(budget)),quote(p('Right'))),after=doc(quote(p('Left')),quote(p('Right'),p(budget+' tomorrow'),p(budget+' yesterday'))),result=compareDocuments(before,after);assert.equal(result.details.some(item=>item.match==='text-similarity'),false);assert.ok(result.limited);const bounded=compareDocuments(before,after,{}, {},{maxWork:1});assert.ok(bounded.limited);assert.equal(bounded.details.some(item=>item.match==='text-similarity'),false);
 });
+
+
+test('comparison reports document page-number styles while equivalent defaults and unchanged styles remain equal',()=>{
+ const content=doc(p('Identical writing.'));
+ for(const style of ['lowerRoman','upperRoman','lowerLetter','upperLetter']){
+  const decimal={pageNumbers:true,pageNumberStyle:'decimal'},styled={pageNumbers:true,pageNumberStyle:style};
+  for(const [before,after]of [[decimal,styled],[styled,decimal]]){const result=compareDocuments(content,content,before,after);assert.equal(result.hasDifferences,true);assert.deepEqual(result.counts,{structure:0,formatting:0,objects:0,page:1});assert.deepEqual(result.details,[{kind:'page',path:'Page design',description:'Page-number style changed'}])}
+  assert.equal(compareDocuments(content,content,styled,styled).hasDifferences,false);
+ }
+ assert.equal(compareDocuments(content,content,{pageNumbers:true},{pageNumbers:true,pageNumberStyle:'decimal'}).hasDifferences,false);
+ assert.equal(compareDocuments(content,content,{pageNumbers:true,pageNumberStyle:'unsupported'},{pageNumbers:true}).hasDifferences,false);
+});

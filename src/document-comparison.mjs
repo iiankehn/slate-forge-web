@@ -6,7 +6,7 @@ const stable=value=>{if(Array.isArray(value))return value.map(stable);if(value&&
 const signature=value=>JSON.stringify(stable(value));
 const paragraphTypes=new Set(['paragraph','heading','codeBlock']);
 const objectNames={image:'Image',designCanvas:'Design canvas',footnote:'Note',tableOfContents:'Contents'};
-const designKeys=['notePlacement','size','orientation','margin','font','line','theme','headingColor','header','footer','pageNumbers','language'];
+const designKeys=['notePlacement','size','orientation','margin','font','line','theme','headingColor','header','footer','pageNumbers','pageNumberStyle','language'];
 
 // A longest ordered subset distinguishes a move from offsets caused by insertion.
 function orderedMatches(pairs){
@@ -106,6 +106,6 @@ export function compareDocuments(before,after,beforeLayout={},afterLayout={}, {m
  }
  for(const node of removed)if(!movedA.has(node))emit('structure',node.path,'Removed '+node.type);
  for(const node of added)if(!movedB.has(node))emit('structure',node.path,'Added '+node.type);
- const oldLayout=normalizeLayout(beforeLayout),newLayout=normalizeLayout(afterLayout);for(const key of designKeys)if(signature(oldLayout[key])!==signature(newLayout[key]))emit('page','Page design',key+' changed');
+ const oldLayout=normalizeLayout(beforeLayout),newLayout=normalizeLayout(afterLayout);for(const key of designKeys)if(signature(oldLayout[key])!==signature(newLayout[key]))emit('page','Page design',key==='pageNumberStyle'?'Page-number style changed':key+' changed');
  return {counts,details,limited,manualMatches:[...matchKinds.values()].filter(kind=>kind==='manual').length,semanticMatches:[...matchKinds.values()].filter(kind=>kind==='semantic').length,semanticCandidates:{before:oldNodes.filter(node=>paragraphTypes.has(node.type)&&node.text.trim().length>=20&&!manualA.has(node)&&!newIdentities.has(node.key)).map(node=>({path:node.path,text:node.text})),after:newNodes.filter(node=>paragraphTypes.has(node.type)&&node.text.trim().length>=20&&!manualB.has(node)&&!oldIdentities.has(node.key)).map(node=>({path:node.path,text:node.text}))},matchChoices:{before:[...byOldPath.values()].slice(0,1000).map(node=>({path:node.path,type:node.type,text:(node.text||node.attrs?.alt||node.attrs?.title||objectNames[node.type]||'').slice(0,140)})),after:[...byNewPath.values()].slice(0,1000).map(node=>({path:node.path,type:node.type,text:(node.text||node.attrs?.alt||node.attrs?.title||objectNames[node.type]||'').slice(0,140)}))},hasDifferences:Object.values(counts).some(Boolean),formattingScope:'Exact-content blocks match within and across containers, including unmatched wrappers. Edited paragraphs can match by bounded word overlap when each is the other’s clear best candidate; this is text similarity, not inferred meaning. Formatting is compared on aligned shared text; added or removed text has no counterpart. Optional on-device semantic matches use English sentence embeddings. Manual correspondences take priority over automatic matching. Repeated, weakly related or similarly scored candidates without a manual correspondence remain ambiguous.'};
 }
