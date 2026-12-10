@@ -1,5 +1,9 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## GA deadline and delivery priority — December 10, 2026
+
+The user set **January 1, 2027 as the hard GA deadline**, with early completion preferred. Working target: December 28 or earlier. Follow the [GA delivery plan](GA_PLAN.md): establish a finite blocker list/support matrix, prioritize data safety and everyday supported workflows, group related fixes into coherent batches and reserve stabilization/publication time. This supersedes the open-ended sequence of small compatibility extensions. Do not silently drop required work, invent blockers, waive checks or promise universal Office parity. The broader 6–12 week compatibility estimate is not a GA schedule. Report concrete scope/deadline conflicts promptly. GA readiness is not yet declared; current runtime evidence remains unchanged by this planning update.
+
 ## Published custom uniform margins — December 9, 2026
 
 PR #65 is merged and live. Accepted PR source `0650ee2d71f5daa71c8dac7fd54154ee2cab9a51` passed CI 48424287866; merged runtime `b862cdc0c6bbdc5514b05a33e14d152d814fb096` passed main CI 48426182824. Both passed 845 Node regressions, 20 tooling checks, all 395 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48428060391 promoted exact artifact 16343144114 (50,280,723 bytes), archive SHA-256 `8ab6f51a5ddb98bedaa1d91f4663c595cb58409735c366eb4816d2f5a20f7227`. GitHub verified all 56 live shell/worker URLs and cache `ca83b1f4ad534988`.
