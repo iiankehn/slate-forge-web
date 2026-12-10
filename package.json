@@ -1,6 +1,6 @@
 {
   "name": "slate-forge-web",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A local-first browser word processor with device saving, backups and offline tools.",
   "main": "index.js",
   "scripts": {
