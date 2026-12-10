@@ -1,5 +1,11 @@
 # Slate Forge web development
 
+## Published PDF backup repair — 20261210-1129.282
+
+PR #70 prevents ZIP/encrypted export from producing a backup that restore rejects when saved PDFs and recovered drafts together exceed the existing PDF limit. Export now explains the issue; no original or draft is dropped. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1129.282) · [Evidence](docs/RELEASE_2026_12_10_PDF_BACKUP.md).
+
+The exact 40 MB boundary round trips both copies and edits. Existing limits/formats/identifiers/fonts/origins/icon/mobile behavior are unchanged; capacity expansion stays deferred. Continue solo within the agreed support matrix with GitHub-owned verification and no background watcher.
+
 ## Capacity review deferred — December 10, 2026
 
 The user deferred reconsidering workspace capacity limits. Keep the current 200 active/200 deleted document limits unchanged; do not automatically reopen that work because the GA checklist is already closed. Await an explicit request to revisit capacity. Continue only with concrete maintenance defects within the agreed support matrix; no additional defect was established in this follow-up review. This is not a claim that the product has no bugs.

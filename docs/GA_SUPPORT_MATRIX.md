@@ -38,3 +38,7 @@ PR #68 enforces existing PDF capacity atomically across saves/restores, preservi
 ## In-scope maintenance — 20261210-1038.278
 
 PR #69 preserves the supported workspace/saving baseline when Recently deleted is full. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_DELETION_CAPACITY.md).
+
+## In-scope maintenance — 20261210-1129.282
+
+PR #70 prevents complete PDF exports exceeding their existing restore limit, preserving saved originals and recovered drafts. No matrix/capacity expansion. [Release and accepted evidence](RELEASE_2026_12_10_PDF_BACKUP.md).

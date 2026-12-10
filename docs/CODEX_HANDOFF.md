@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published PDF backup repair — 20261210-1129.282
+
+PR #70 prevents ZIP/encrypted export from producing a backup that restore rejects when saved PDFs and recovered drafts together exceed the existing PDF limit. Export now explains the issue; no original or draft is dropped. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1129.282) · [Evidence](RELEASE_2026_12_10_PDF_BACKUP.md).
+
+The exact 40 MB boundary round trips both copies and edits. Existing limits/formats/identifiers/fonts/origins/icon/mobile behavior are unchanged; capacity expansion stays deferred. Continue solo within the agreed support matrix with GitHub-owned verification and no background watcher.
+
 ## Published deletion capacity fix — 20261210-1038.278
 
 PR #69 prevents a 201st deleted document from invalidating device saves and complete backups. Delete checks the existing limit before mutation; all documents and history remain intact when Recently deleted is full. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1038.278) · [Evidence](RELEASE_2026_12_10_DELETION_CAPACITY.md).
