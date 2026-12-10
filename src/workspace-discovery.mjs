@@ -1,14 +1,14 @@
 // Search and navigation stay local. Never index deleted revisions or generated contents.
 export const searchText=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
-const hidden=node=>(node.type?.name||node.type)==='blockRevision'&&node.attrs?.kind==='delete'||node.marks?.some(mark=>(mark.type.name||mark.type)==='reviewChange'&&mark.attrs?.kind==='delete');
+export const isDeletedRevision=node=>(node.type?.name||node.type)==='blockRevision'&&node.attrs?.kind==='delete'||node.attrs?.rowChange?.kind==='delete'||node.marks?.some(mark=>(mark.type.name||mark.type)==='reviewChange'&&mark.attrs?.kind==='delete');
 export function bodyText(node){
- if(!node||hidden(node))return '';
+ if(!node||isDeletedRevision(node))return '';
  const type=node.type?.name||node.type;
  if(['tableOfContents','designCanvas','footnote','image'].includes(type))return '';
  if(type==='text')return node.text||'';
  if(type==='hardBreak')return '\n';
  const children=Array.isArray(node.content)?node.content:node.content?.content||[];
- return children.filter(child=>!hidden(child)).map(bodyText).join(node.isTextblock||['paragraph','heading','codeBlock'].includes(type)?'':'\n');
+ return children.filter(child=>!isDeletedRevision(child)).map(bodyText).join(node.isTextblock||['paragraph','heading','codeBlock'].includes(type)?'':'\n');
 }
 export function commandCatalog(menus){
  const seen=new Set(),result=[];
