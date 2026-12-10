@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261210-1129.282](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1129.282)** — complete PDF backup integrity. [Verified publication](docs/RELEASE_2026_12_10_PDF_BACKUP.md).
+**Current web build: [20261210-2038.285](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2038.285)** — page-number style comparison. [Verified publication](docs/RELEASE_2026_12_10_NUMBERING_COMPARISON.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

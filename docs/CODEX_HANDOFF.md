@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published numbering comparison fix — 20261210-2038.285
+
+PR #71 makes Compare report the existing document-level page-number style. Previously, otherwise identical decimal/Roman/repeated-letter documents could report zero page-design differences. Equivalent defaults remain equal. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2038.285) · [Evidence](RELEASE_2026_12_10_NUMBERING_COMPARISON.md).
+
+This changes the comparison report only, within the agreed support matrix. Documents, numbering/export behavior, formats, identifiers, limits, fonts, origins, icon and mobile layout are unchanged. Capacity expansion remains deferred. Continue solo with GitHub-owned verification and no background watcher.
+
 ## Published PDF backup repair — 20261210-1129.282
 
 PR #70 prevents ZIP/encrypted export from producing a backup that restore rejects when saved PDFs and recovered drafts together exceed the existing PDF limit. Export now explains the issue; no original or draft is dropped. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1129.282) · [Evidence](RELEASE_2026_12_10_PDF_BACKUP.md).

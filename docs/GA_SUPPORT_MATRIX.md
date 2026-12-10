@@ -42,3 +42,7 @@ PR #69 preserves the supported workspace/saving baseline when Recently deleted i
 ## In-scope maintenance — 20261210-1129.282
 
 PR #70 prevents complete PDF exports exceeding their existing restore limit, preserving saved originals and recovered drafts. No matrix/capacity expansion. [Release and accepted evidence](RELEASE_2026_12_10_PDF_BACKUP.md).
+
+## In-scope maintenance — 20261210-2038.285
+
+PR #71 fixes omission of supported document-level numbering styles from Compare. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_NUMBERING_COMPARISON.md).
