@@ -17,7 +17,7 @@ Before declaring GA, record a finite blocker list and acceptance report covering
 - User-facing help, known limits, release identity and support claims consistent with the accepted implementation. No unverified functionality labelled complete.
 - Successful required PR/main verification and publication of the exact accepted artifact, with live-byte/worker reconciliation. Use current evidence where inputs are unchanged.
 
-Readiness is **not yet declared**. Initial finite triage is complete in [GA_READINESS.md](GA_READINESS.md), with the baseline in [GA_SUPPORT_MATRIX.md](GA_SUPPORT_MATRIX.md). Three release-readiness tasks remain: claims alignment, final candidate identity and final acceptance/publication. The final report is still pending; source/test review established no unresolved critical functional defect at this checkpoint.
+Readiness is **not yet declared**. Initial finite triage is complete in [GA_READINESS.md](GA_READINESS.md), with the baseline in [GA_SUPPORT_MATRIX.md](GA_SUPPORT_MATRIX.md). Three release-readiness tasks remain: claims alignment and candidate identity in one coherent candidate, followed by final acceptance/publication. The final report is still pending; source/test review established no unresolved critical functional defect at this checkpoint.
 
 ## Critical path and dates
 
