@@ -1,5 +1,11 @@
 # Slate Forge development roadmap
 
+## Published deletion capacity fix — 20261210-1038.278
+
+PR #69 prevents a 201st deleted document from invalidating device saves and complete backups. Delete checks the existing limit before mutation; all documents and history remain intact when Recently deleted is full. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1038.278) · [Evidence](RELEASE_2026_12_10_DELETION_CAPACITY.md).
+
+This is maintenance within the agreed support matrix only. Formats, limits, identifiers, fonts, origins, icon and mobile behavior are unchanged. Continue solo with GitHub-owned verification and date-based build naming; no background watcher.
+
 ## Published PDF capacity fix — build 20261210-0427.275
 
 PR #68 makes the supported 40 MB PDF workspace limit transactional for individual saves and batch restores. Concurrent imports cannot both pass a stale preflight check and overfill storage; replacements exclude their prior bytes, and rejected writes preserve existing records. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0427.275). Accepted source `9b6b8b09b99c2cd6340dc79110b49ca6113c46dc` passed PR CI 48470751900; runtime `e4456a9e1645ebfa89355010dac5189e682f5935` passed main CI 48472136346. Both passed 846 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48473480506 promoted exact artifact 16364819326 (50,282,485 bytes), SHA-256 `effc4919a206aad2c05bcf91e59d80db94449e47b67236ba670fddbf8ef71884`; all 56 live shell/worker URLs and cache `0caf6d205c711df2` match.

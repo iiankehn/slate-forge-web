@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261210-0427.275](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0427.275)** — atomic PDF workspace capacity enforcement. [Verified publication](docs/RELEASE_2026_12_10_PDF_CAPACITY_FIX.md).
+**Current web build: [20261210-1038.278](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1038.278)** — safe deletion at workspace capacity. [Verified publication](docs/RELEASE_2026_12_10_DELETION_CAPACITY.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

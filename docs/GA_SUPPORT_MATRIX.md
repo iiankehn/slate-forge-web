@@ -34,3 +34,7 @@ PR #67 repairs rejected legacy JSON imports that could leak snippets into later 
 ## In-scope maintenance — 20261210-0427.275
 
 PR #68 enforces existing PDF capacity atomically across saves/restores, preserving prior records after rejection. Matrix scope and original GA acceptance history are unchanged. Accepted source `9b6b8b09b99c2cd6340dc79110b49ca6113c46dc` passed PR CI 48470751900; runtime `e4456a9e1645ebfa89355010dac5189e682f5935` passed main CI 48472136346. Both passed 846 Node regressions, 20 tooling checks, all 400 browser cases without flaky results and 30 actual LibreOffice exchanges. Pages 48473480506 promoted exact artifact 16364819326 (50,282,485 bytes), SHA-256 `effc4919a206aad2c05bcf91e59d80db94449e47b67236ba670fddbf8ef71884`; all 56 live shell/worker URLs and cache `0caf6d205c711df2` match. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0427.275).
+
+## In-scope maintenance — 20261210-1038.278
+
+PR #69 preserves the supported workspace/saving baseline when Recently deleted is full. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_DELETION_CAPACITY.md).
