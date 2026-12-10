@@ -1,5 +1,13 @@
 # Slate Forge web development
 
+## Pending Pages publication — numbering comparison repair
+
+PR #71 is merged and verified, **not published**. The existing live build remains 20261210-1129.282. The repair makes Compare report document-level page-number style changes without false differences for equivalent defaults. Accepted PR source `bb8dd15105f9c399abc4439b12c0a0c2159ec81b` passed CI 48639552299; merged runtime `db68cac02e2fcb2a4aca0600b3cf9612864b1e63` passed main CI 48642245525. Both passed 848 Node tests, 20 tooling checks, all 410 browser cases with zero flaky results and 30 actual LibreOffice exchanges.
+
+Candidate build **20261210-2038.285** derives from main run creation `2026-12-10T20:38:19Z`, run number 285. Exact artifact 16452644237 is 50,282,605 bytes, archive SHA-256 `62610dfe5c3a593e2ac0c284346308244dcf82cab0955c6956fe81e82df32bef`. CLI authorization began returning HTTP 401 during final checks; no fallback login exists. The connected GitHub tools read verification evidence but cannot dispatch Pages or create the release. Refresh environment GitHub CLI authorization, then dispatch `pages.yml` with `verification_run_id=48642245525`, read live proof, create the date-based release against the runtime above, and replace this pending entry with verified publication evidence. Do not rebuild/retest unchanged accepted source unless the artifact is unavailable or new evidence requires it.
+
+Work solo within the agreed support matrix; capacity changes stay deferred. Preserve formats, identifiers, fonts, origins, icons and mobile fixes. No watcher remains. [Scope and accepted evidence](docs/COMPARISON_PAGE_NUMBERS.md).
+
 ## Published PDF backup repair — 20261210-1129.282
 
 PR #70 prevents ZIP/encrypted export from producing a backup that restore rejects when saved PDFs and recovered drafts together exceed the existing PDF limit. Export now explains the issue; no original or draft is dropped. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-1129.282) · [Evidence](docs/RELEASE_2026_12_10_PDF_BACKUP.md).
