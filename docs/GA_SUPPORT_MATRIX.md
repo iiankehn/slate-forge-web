@@ -46,3 +46,7 @@ PR #70 prevents complete PDF exports exceeding their existing restore limit, pre
 ## In-scope maintenance — 20261210-2038.285
 
 PR #71 fixes omission of supported document-level numbering styles from Compare. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_NUMBERING_COMPARISON.md).
+
+## In-scope maintenance — 20261210-2248.289
+
+PR #72 aligns Find/library text/metrics/outline with existing deleted-row reading behavior, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_DELETED_ROW_READING.md).

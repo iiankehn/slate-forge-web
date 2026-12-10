@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published deleted-row reading fix — 20261210-2248.289
+
+PR #72 keeps pending deleted review rows out of Find, library body search, statistics and outline. Original rows remain available for Reject and undo; ordinary and inserted rows stay included. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2248.289) · [Evidence](RELEASE_2026_12_10_DELETED_ROW_READING.md).
+
+This repairs supported reading/review behavior within the agreed matrix; it does not expand native row-history interoperability. Documents, formats, identifiers, limits, fonts, origins, icon and mobile layout are unchanged. Capacity expansion remains deferred. Continue solo with GitHub-owned verification and no background watcher.
+
 ## Published numbering comparison fix — 20261210-2038.285
 
 PR #71 makes Compare report the existing document-level page-number style. Previously, otherwise identical decimal/Roman/repeated-letter documents could report zero page-design differences. Equivalent defaults remain equal. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2038.285) · [Evidence](RELEASE_2026_12_10_NUMBERING_COMPARISON.md).

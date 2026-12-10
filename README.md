@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261210-2038.285](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2038.285)** — page-number style comparison. [Verified publication](docs/RELEASE_2026_12_10_NUMBERING_COMPARISON.md).
+**Current web build: [20261210-2248.289](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2248.289)** — deleted-row search and reading metrics. [Verified publication](docs/RELEASE_2026_12_10_DELETED_ROW_READING.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 
