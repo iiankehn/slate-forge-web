@@ -92,3 +92,7 @@ PR #79 adds direct nested new-page DOCX restart events and preview after the acc
 ## Compatibility extension — 20261211-1928.318
 
 PR #80 adds direct nested new-page ODT restarts after the accepted GA baseline. Native import consumes events once and preserves continuation; coincident leading boundaries canonicalize onto the outer section. Continuous/interior assignments remain limited. [Scope](NESTED_ODT_RESTARTS.md) · [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).
+
+## Compatibility extension — 20261211-2012.321
+
+PR #81 adds direct plain unmerged tables with automatic cell widths inside matching-design continuous nested DOCX columns. Parent restoration, current native table shape and measured one-page flow are verified. Other object/table/pagination limits remain explicit. [Scope](CONTINUOUS_NESTED_WORD_TABLES.md) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_TABLES.md).

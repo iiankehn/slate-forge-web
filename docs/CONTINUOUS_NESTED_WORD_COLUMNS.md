@@ -13,3 +13,5 @@ Published as [20261211-0533.303](https://github.com/iiankehn/slate-forge-web/rel
 The later [nested furniture extension](NESTED_WORD_FURNITURE.md) supports clearing header/footer text and overriding field visibility at nested new-page boundaries. Nested restart/style and changed continuous-furniture limits remain.
 
 The later [nested Word style extension](NESTED_WORD_NUMBER_STYLES.md) supports style overrides at nested new-page boundaries with parent restoration. Changed continuous styles and nested restarts retain their limits.
+
+The later [continuous nested table extension](CONTINUOUS_NESTED_WORD_TABLES.md) supports direct plain unmerged tables with automatic cell widths. Other object/pagination and changed-design limits remain.

@@ -1,8 +1,10 @@
 # Next-session handoff — Slate Forge Web
 
-## Continuous nested Word tables in progress — December 11, 2026
+## Published continuous nested Word tables — 20261211-2012.321
 
-Current compatibility batch: direct plain unmerged tables in compatible continuous nested Word columns, with automatic cell widths and continuous parent restoration. Matching page design and a single-column parent remain required; pictures/notes, embedded or merged/custom-width tables, inner scopes and explicit pagination remain refused. [Scope](CONTINUOUS_NESTED_WORD_TABLES.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+PR #81 supports direct plain unmerged tables with automatic cell widths inside compatible continuous nested Word columns. Matching page design and a single-column parent remain required; parent restoration stays continuous. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](CONTINUOUS_NESTED_WORD_TABLES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2012.321) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_TABLES.md).
+
+Merged/custom-width or embedded tables, pictures/notes, inner scopes, native review history and explicit pagination retain refusal. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
 
 ## Published nested ODT restarts — 20261211-1928.318
 

@@ -1,6 +1,6 @@
 # Project status and remaining work — December 11, 2026
 
-Current compatibility batch: [continuous nested Word tables](CONTINUOUS_NESTED_WORD_TABLES.md), pending verification/publication. Earlier delivered batches and remaining compatibility limits are listed below.
+Current delivery: [continuous nested Word tables](CONTINUOUS_NESTED_WORD_TABLES.md), published as 20261211-2012.321. Earlier delivered batches and remaining compatibility limits are listed below.
 
 The user resumed substantive compatibility development on December 11. The GA matrix remains an accepted baseline; broader documented development is active again. Capacity expansion remains deferred.
 
@@ -28,6 +28,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 | Nested Word number styles | Published as 20261211-1150.311 | Decimal/Roman/repeated-letter scopes, parent restoration and continuous physical counting. [Evidence](RELEASE_2026_12_11_NESTED_WORD_NUMBER_STYLES.md). |
 | Nested Word restarts | Published as 20261211-1236.314 | Direct new-page events, continued parent counter and physical preview numbering. Nested ODT support is delivered separately through PR #80. [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md). |
 | Nested ODT restarts | Published as 20261211-1928.318 | Direct new-page boundaries, one-time import and parent continuation; shared leading events canonicalize once. [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md). |
+| Continuous nested Word tables | Published as 20261211-2012.321 | Direct unmerged automatic-width tables, continuous parent restoration and unchanged originals. [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_TABLES.md). |
 | Requested alignment and actual font-size controls | Published through PR #55 | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation are live. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md). No implementation remains for this toolbar batch. |
 | Requested language, ribbon icons, backstage, native spelling menus, automatic saving and saved templates | Published; scoped audit closed | No additional blocking gap established in the [source/evidence review](UI_ACCEPTANCE_REVIEW.md). New reproducible defects are maintenance work; platform clipboard/dictionary/printer behavior is not universally certified. |
 | Font-family state audit | Published through PR #56 | Inherited body/headings, mixed selections, explicit reset and pending typing families are covered. See [release evidence](RELEASE_2026_12_06_FONT_FAMILY.md). |
