@@ -1,5 +1,7 @@
 # GA supported-workflow baseline — December 10, 2026
 
+> December 11 scope update: the user resumed substantive compatibility development beyond this accepted GA baseline. See [current roadmap](ROADMAP.md) and [compatibility inventory](COMPATIBILITY_INVENTORY.md). Historical matrix-only reconciliation below no longer freezes the broader backlog; capacity expansion remains deferred.
+
 This is the user-confirmed GA scope, derived from the implemented product and accepted evidence. GA 1.0.0 is accepted and published for this matrix; it is not a promise of universal file fidelity. Previously delivered features remain available; this matrix does not remove them. The [compatibility inventory](COMPATIBILITY_INVENTORY.md) remains authoritative for individual native dialects and refusal cases. The [readiness register](GA_READINESS.md) records closure of all finite release tasks.
 
 | Area | Delivery status | Supported GA baseline | Evidence already present | Boundary / treatment |

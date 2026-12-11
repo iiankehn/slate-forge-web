@@ -44,6 +44,8 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
+        require(spec.get('model_transform') in {None, 'nested-page-geometry'} and
+                (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
     return cases
@@ -96,7 +98,7 @@ def run_case(key, spec, output):
         conversions = []
         if spec.get('normalize'):
             app_input = case_output / (key + '.' + exchange_format)
-            command(['node', str(ROOT / 'scripts/prepare-office-probe.mjs'), str(input_copy), str(app_input)])
+            command(['node', str(ROOT / 'scripts/prepare-office-probe.mjs'), str(input_copy), str(app_input), *([spec['model_transform']] if spec.get('model_transform') else [])])
             if exchange_format == 'odt':
                 validate_input(app_input)
                 validated_parts += 2
@@ -139,7 +141,7 @@ def run_case(key, spec, output):
                     require(identical, 'Office 144-DPI render changed; retained PDFs need review.')
                 checks.append(identical)
             pages.append({'width_points': a.rect.width, 'height_points': a.rect.height, 'pixel_identical': all(checks)})
-        return {'input': spec['input'], 'exchange_format': exchange_format, 'render_reference': 'generated-docx' if exchange_format == 'docx' else 'transformed-odt' if spec.get('source_transform') else 'original-odt', 'odf13_parts_verified': validated_parts, 'native_import': native, 'pages': pages}
+        return {'input': spec['input'], 'model_transform': spec.get('model_transform'), 'exchange_format': exchange_format, 'render_reference': 'generated-docx' if exchange_format == 'docx' else 'transformed-odt' if spec.get('source_transform') else 'original-odt', 'odf13_parts_verified': validated_parts, 'native_import': native, 'pages': pages}
 
 
 def main():

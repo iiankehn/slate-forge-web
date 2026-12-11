@@ -1,5 +1,11 @@
 # Next-session handoff — Slate Forge Web
 
+## Compatibility development resumed — December 11, 2026
+
+The user explicitly instructed resuming the documented development backlog: “You should be working on it” and finishing the product. This supersedes the matrix-only freeze below for substantive compatibility development. The accepted GA baseline remains historical acceptance, not completion of the entire backlog. Do not resume opportunistic UI audits. Work solo; keep responses brief.
+
+Current batch: nested page-boundary DOCX section geometry. Expand supported direct nested sections into flat native Word page runs, restoring parent paper, uniform margins, orientation, balanced columns and simple furniture after each child. Preserve the original editor tree and backups; native Word reopens flat runs. Sequential flow, continuous nested sections, nested numbering/clearing overrides, embedded table/list/quotation scopes and reviewed nesting retain explicit refusals. Verification/publication is pending. [Scope](NESTED_WORD_PAGE_SECTIONS.md). Capacity expansion remains deferred; icons, fonts, storage/backup identifiers, origins and mobile fixes stay intact. GitHub runs all routine suites/build/browser/Office/live checks; no watcher.
+
 ## Matrix-only completion boundary — December 11, 2026
 
 The user stopped open-ended audits and reaffirmed the support matrix as the sole checklist. Reconciliation marks all 14 baseline areas accepted; GA-01 through GA-03 are closed, with no open matrix implementation task, issue or PR recorded. Current live build remains 20261211-0219.295. See [matrix status](GA_SUPPORT_MATRIX.md#december-11-reconciliation).
