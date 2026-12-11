@@ -1,6 +1,6 @@
 # Project status and remaining work — December 11, 2026
 
-Current delivery: [continuous nested Word tables](CONTINUOUS_NESTED_WORD_TABLES.md), published as 20261211-2012.321. Earlier delivered batches and remaining compatibility limits are listed below.
+Current compatibility batch: [continuous nested Word pictures](CONTINUOUS_NESTED_WORD_PICTURES.md), pending verification/publication. Earlier delivered batches and remaining compatibility limits are listed below.
 
 The user resumed substantive compatibility development on December 11. The GA matrix remains an accepted baseline; broader documented development is active again. Capacity expansion remains deferred.
 

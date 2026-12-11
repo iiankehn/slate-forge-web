@@ -20,3 +20,5 @@ if(spec.styles&&JSON.stringify(sections.map(a=>a.pageNumberStyle||result.layout.
 if(spec.page_breaks&&JSON.stringify(sections.map(a=>a.pageBreak))!==JSON.stringify(spec.page_breaks))throw Error('Native section page-break policy differs.');
 
 if(spec.table_shapes&&JSON.stringify([...doc.querySelectorAll('table')].map(table=>[...table.rows].map(row=>row.cells.length)))!==JSON.stringify(spec.table_shapes))throw Error('Native table shapes differ.');
+
+if(spec.picture_count!==undefined&&doc.querySelectorAll('img').length!==spec.picture_count)throw Error('Native picture count differs.');

@@ -1603,5 +1603,99 @@
         2
       ]
     ]
+  },
+  "word-nested-continuous-picture-png": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-png",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1
+  },
+  "word-nested-continuous-picture-jpeg": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-jpeg",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1
   }
 }

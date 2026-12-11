@@ -42,6 +42,8 @@ def select_cases(manifest, choice):
         if 'page_breaks' in spec:
             require(isinstance(spec['page_breaks'], list) and len(spec['page_breaks']) == len(spec['sections']) and
                     all(isinstance(value, bool) for value in spec['page_breaks']), 'Invalid native section breaks.')
+        if 'picture_count' in spec:
+            require(type(spec['picture_count']) is int and 1 <= spec['picture_count'] <= 1000, 'Invalid native picture count.')
         if 'table_shapes' in spec:
             require(isinstance(spec['table_shapes'], list) and 0 < len(spec['table_shapes']) <= 10 and
                     all(isinstance(rows, list) and 0 < len(rows) <= 100 and
@@ -52,7 +54,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
