@@ -1,0 +1,15 @@
+# Continuous nested Word pictures — 20261211-2055.324
+
+[Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2055.324) adds direct full-column inline PNG/JPEG pictures to compatible continuous nested DOCX columns. A single-column parent and matching page design remain required. Pictures are rectangular, left aligned and unwrapped; entry and parent restoration stay continuous. Originals retain editor/HTML/backup hierarchy; native Word reopens flat current runs. [Scope and limits](CONTINUOUS_NESTED_WORD_PICTURES.md).
+
+Accepted PR source `78310a33ee7a28e373e43794a2a0b48aa522ddb1` passed CI 48871979165; runtime `4c9c6369a07e7cb4678ca0354214d55330196009` passed main CI 48873925229. Both passed 879 Node tests, 20 tooling checks, all 465 browser cases without flaky results and 42 actual LibreOffice exchanges. Pages 48876112158 promoted exact artifact 16568942313 (50,284,283 bytes), SHA-256 `0f46408a2bccefd15964987d68cb5356363a687022f7bad945ce6dca37083689`. All 56 live shell/worker URLs and cache `52908067c0c7679a` match.
+
+Three new Node cases cover PNG/JPEG plans in two/three columns, three sanitized native exchanges, prepared payload bytes, unchanged current inline extents, continuous boundaries, parent restoration, source preservation and refusal bounds. The five-profile browser journey requires saved nesting, a loaded image on one measured page, fitting width, actual Word download/reopen, saved reload and unchanged stored originals.
+
+Separate PNG/JPEG Office controls author a full-column inline picture in the retained compatible continuous model. Actual Writer resave must preserve one portrait page, balanced 1/2/1 native runs, continuous boundaries, one current native picture, all text and strict generated/resaved Word pixel equality at 144 DPI. Generated Word is the reference; no cross-format pixel equivalence is claimed. The app’s normal preparation may rasterize an image to PNG; universal retention of original encoded bytes is not claimed. All earlier 40 cases remain required, with no weakened render policy.
+
+Build identity derives from main run 48873925229's UTC creation timestamp and run number 324. Pages promoted the exact successful artifact without rebuilding. GitHub owns routine suites/build/browser/Office/live verification. Local work was source editing/review and syntax/whitespace checks. Documentation closure creates no runtime artifact and needs no deployment. No watcher remains.
+
+Custom sizing/alignment/shapes, floating/page-positioned or embedded pictures, other image formats, notes, inner scopes, native review history and explicit pagination retain refusal. Capacity expansion stays deferred; storage/schema/backup identifiers, fonts, origins, icon and mobile behavior are preserved.
+
+[PR checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48871979165) · [Main checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48873925229) · [Pages/live](https://github.com/iiankehn/slate-forge-web/actions/runs/48876112158)

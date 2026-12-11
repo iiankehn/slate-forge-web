@@ -96,3 +96,7 @@ PR #80 adds direct nested new-page ODT restarts after the accepted GA baseline. 
 ## Compatibility extension — 20261211-2012.321
 
 PR #81 adds direct plain unmerged tables with automatic cell widths inside matching-design continuous nested DOCX columns. Parent restoration, current native table shape and measured one-page flow are verified. Other object/table/pagination limits remain explicit. [Scope](CONTINUOUS_NESTED_WORD_TABLES.md) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_TABLES.md).
+
+## Compatibility extension — 20261211-2055.324
+
+PR #82 adds direct full-column inline PNG/JPEG pictures inside matching-design continuous nested DOCX columns. Native picture retention, continuous boundaries and measured one-page flow are verified. Custom sizing/alignment/shapes, floating/page-positioned or embedded pictures retain their limits. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).

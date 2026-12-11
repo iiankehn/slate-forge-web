@@ -15,3 +15,5 @@ The later [nested furniture extension](NESTED_WORD_FURNITURE.md) supports cleari
 The later [nested Word style extension](NESTED_WORD_NUMBER_STYLES.md) supports style overrides at nested new-page boundaries with parent restoration. Changed continuous styles and nested restarts retain their limits.
 
 The later [continuous nested table extension](CONTINUOUS_NESTED_WORD_TABLES.md) supports direct plain unmerged tables with automatic cell widths. Other object/pagination and changed-design limits remain.
+
+The later [continuous nested picture extension](CONTINUOUS_NESTED_WORD_PICTURES.md) supports direct full-column inline PNG/JPEG pictures. Custom sizing/alignment/shapes, floating/page-positioned and embedded pictures retain their limits.

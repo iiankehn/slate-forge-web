@@ -1,8 +1,10 @@
 # Slate Forge web development
 
-## Continuous nested Word pictures in progress — December 11, 2026
+## Published continuous nested Word pictures — 20261211-2055.324
 
-Current compatibility batch: direct full-column inline PNG/JPEG pictures in matching-design continuous nested Word columns. Plain rectangular, left-aligned, unwrapped flow pictures are supported; custom sizing/alignment/shapes, floating/page-positioned or embedded pictures, notes, inner scopes and explicit pagination remain refused. [Scope](docs/CONTINUOUS_NESTED_WORD_PICTURES.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+PR #82 supports direct full-column inline PNG/JPEG pictures in matching-design continuous nested Word columns. Pictures are rectangular, left aligned and unwrapped; parent restoration remains continuous. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](docs/CONTINUOUS_NESTED_WORD_PICTURES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2055.324) · [Evidence](docs/RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).
+
+Custom sizing/alignment/shapes, floating/page-positioned or embedded pictures, notes, inner scopes, native review history and explicit pagination retain refusal. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
 
 ## Published continuous nested Word tables — 20261211-2012.321
 
