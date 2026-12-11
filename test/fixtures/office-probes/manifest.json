@@ -1450,5 +1450,64 @@
       "B",
       "3"
     ]
+  },
+  "word-nested-restarts": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "restart",
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-restarts",
+    "columns": [
+      1,
+      1,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "numbering": [
+      true,
+      false,
+      true
+    ],
+    "starts": [
+      null,
+      7,
+      null
+    ],
+    "page_field_values": [
+      "1",
+      "",
+      "8"
+    ]
   }
 }

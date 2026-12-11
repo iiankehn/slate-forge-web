@@ -1,3 +1,5 @@
+> Current batch: [nested Word restarts](NESTED_WORD_RESTARTS.md), implemented but pending verification/publication. ODT nested restarts remain refused.
+
 > Current batch: [nested Word number styles](NESTED_WORD_NUMBER_STYLES.md), published as 20261211-1150.311, with native/browser/actual Writer acceptance. Other limits remain.
 
 > Published December 11: [nested Word furniture](NESTED_WORD_FURNITURE.md), published as 20261211-1100.306, with verified parent restoration, current native import, measured browser preview and actual Writer rendering. Other limits remain.
