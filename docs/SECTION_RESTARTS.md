@@ -27,3 +27,5 @@ Pages [44016060269](https://github.com/iiankehn/slate-forge-web/actions/runs/440
 PR/main acceptance and the retained WebKit readiness failure/repair are recorded in [the release note](RELEASE_2026_11_17_SECTION_RESTARTS.md). The prior hold was lifted by the user before publication. No local suite or background watcher was used.
 
 The later [nested Word restart extension](NESTED_WORD_RESTARTS.md) supports direct new-page child events and continued parent numbering in Word/preview. ODT retains top-level restarts only; continuous/embedded events remain refused.
+
+The later [nested ODT restart extension](NESTED_ODT_RESTARTS.md) supports direct new-page section boundaries, one-time native import and shared-boundary canonicalization. Continuous/interior assignments retain their limits.

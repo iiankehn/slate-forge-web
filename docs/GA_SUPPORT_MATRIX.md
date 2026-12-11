@@ -88,3 +88,7 @@ PR #78 adds supported nested new-page DOCX number styles after the accepted GA b
 ## Compatibility extension — 20261211-1236.314
 
 PR #79 adds direct nested new-page DOCX restart events and preview after the accepted GA baseline. Parent return continues the child counter, with innermost precedence at shared boundaries. ODT retains top-level restarts; continuous/embedded events remain refused. [Scope](NESTED_WORD_RESTARTS.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).
+
+## Compatibility extension — 20261211-1928.318
+
+PR #80 adds direct nested new-page ODT restarts after the accepted GA baseline. Native import consumes events once and preserves continuation; coincident leading boundaries canonicalize onto the outer section. Continuous/interior assignments remain limited. [Scope](NESTED_ODT_RESTARTS.md) · [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).

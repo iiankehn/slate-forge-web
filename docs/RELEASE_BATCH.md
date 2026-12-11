@@ -1,5 +1,11 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published nested ODT restarts — 20261211-1928.318
+
+PR #80 supports direct nested new-page ODT restart boundaries, one-time native import and continued parent counting. Coincident leading events normalize once onto the outer section; original editor/HTML/backup models remain unchanged. [Scope](NESTED_ODT_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1928.318) · [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).
+
+Continuous/embedded starts, list/table-interior assignments, native review history and other existing layout/flow limits remain. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published nested Word restarts — 20261211-1236.314
 
 PR #79 supports restart events in direct nested new-page Word scopes and measured preview. Parent return continues the child counter; the innermost event wins at a shared leading boundary. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](NESTED_WORD_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1236.314) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).

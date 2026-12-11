@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261211-1236.314](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1236.314)** — nested Word restarts. [Evidence](docs/RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).
+**Current web build: [20261211-1928.318](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1928.318)** — nested ODT restarts. [Evidence](docs/RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

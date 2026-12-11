@@ -1,8 +1,10 @@
 # Slate Forge Web — DEV remote-computer handoff
 
-## Nested ODT restarts in progress — December 11, 2026
+## Published nested ODT restarts — 20261211-1928.318
 
-Current compatibility batch: direct nested new-page ODT restart events, one-time native import and parent continuation. Leading shared boundaries normalize to one event at the outer section; originals stay unchanged. Continuous/embedded starts and interior assignments retain their limits. [Scope](NESTED_ODT_RESTARTS.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+PR #80 supports direct nested new-page ODT restart boundaries, one-time native import and continued parent counting. Coincident leading events normalize once onto the outer section; original editor/HTML/backup models remain unchanged. [Scope](NESTED_ODT_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1928.318) · [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).
+
+Continuous/embedded starts, list/table-interior assignments, native review history and other existing layout/flow limits remain. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
 
 ## Published nested Word restarts — 20261211-1236.314
 
