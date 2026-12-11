@@ -13,7 +13,6 @@ export function nestedWordSectionPlan(doc,settings={}){
  function scope(nodes,raw,parent,depth){
   if(depth>8)throw Error('Word supports up to eight nested page-section levels.');
   const attrs=sectionAttrs({...raw,orientation:raw.orientation||parent.orientation,columns:raw.columns||1});
-  if(depth>1&&attrs.pageStart!==undefined)throw Error('Word cannot preserve nested page-number restarts. Use a top-level section.');
   if(!Array.isArray(nodes)||!nodes.length)throw Error('Nested Word page sections need content.');
   const effective={...parent,...sectionGeometry(attrs,parent),...sectionFurniture(attrs,parent),...sectionNumbering(attrs,parent),orientation:attrs.orientation,columns:attrs.columns};
   if(depth>1&&!attrs.pageBreak){
@@ -26,7 +25,7 @@ export function nestedWordSectionPlan(doc,settings={}){
   const start=runs.length;let buffer=[],nextBreak=attrs.pageBreak;
   function flush(){if(!buffer.length)return;if(runs.length>=100)throw Error('Word supports up to 100 expanded page sections.');runs.push({nodes:buffer,attrs:sectionAttrs({...effective,...importedFurniture(effective,layout),pageBreak:nextBreak,pageNumberStyle:effective.pageNumberStyle||'decimal'})});buffer=[];nextBreak=true}
   for(const node of nodes||[]){if(node.type==='columnSection'){flush();scope(node.content,node.attrs||{},effective,depth+1);nextBreak=node.attrs?.pageBreak!==false}else{if(hasSection(node))throw Error('Nested Word page sections must be direct children of a page section, outside tables, lists and quotations.');buffer.push(node)}}flush();
-  if(attrs.pageStart!==undefined&&runs.length>start)runs[start].attrs.pageStart=attrs.pageStart;
+  if(attrs.pageStart!==undefined&&runs.length>start&&runs[start].attrs.pageStart===undefined)runs[start].attrs.pageStart=attrs.pageStart;
  }
  let buffer=[];function plain(){if(buffer.length){scope(buffer,{columns:1,orientation:layout.orientation},base,0);buffer=[]}}
  for(const node of doc.content||[]){if(node.type==='columnSection'){plain();scope(node.content,node.attrs||{},base,1)}else buffer.push(node)}plain();
