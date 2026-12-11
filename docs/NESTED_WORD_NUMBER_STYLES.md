@@ -1,6 +1,6 @@
 # Nested Word page-number styles
 
-This continues the documented section/numbering compatibility backlog. Direct nested new-page scopes can use decimal, lower/uppercase Roman or Word-compatible repeated-letter labels. Following content restores each enclosing parent’s style; document-level style resumes outside the parent. The physical counter continues, including hidden pages. No restart is synthesized. Original editor/HTML/backup hierarchy stays intact; native Word reopening yields flat current runs.
+This continues the documented section/numbering compatibility backlog. Direct nested new-page scopes can use decimal, lower/uppercase Roman or Word-compatible repeated-letter labels. Following content restores each enclosing parent’s style; document-level style resumes outside the parent. The physical counter continues, including hidden pages. No restart is synthesized. Each native run writes its effective format, including decimal, so repeated flat re-export cannot accidentally inherit the preceding Roman/letter style. Original editor/HTML/backup hierarchy stays intact; native Word reopening yields flat current runs.
 
 Changed continuous styles still require a new-page boundary. Nested restarts, native review history, embedded scopes, sequential Word flow and other existing limits remain. Storage/schema/backup formats, fonts, origins, icon and mobile behavior are unchanged; capacity expansion stays deferred.
 
