@@ -9,3 +9,5 @@ Four new Node cases cover three sanitized native exchanges, hidden styled childr
 The new Office control independently wraps the existing raw page-run seed in parent/child XML sections and sets the child’s hidden restart to 7. It requires original/normalized/resaved ODT to keep three portrait/landscape/portrait pages, nested section orientations and starts, extracted 1/hidden/8 footer values, current native import and strict 144-DPI pixel equality. Both input XML parts validate against ODF 1.3. All previous 38 cases and render policies remain required.
 
 Implementation is pending PR/main checks and exact-artifact Pages/live verification. No storage/schema/backup, capacity, font, origin, icon or mobile change. Capacity expansion remains deferred.
+
+Verification infrastructure: the first PR attempt spent nearly 17 minutes downloading runner packages and reached the former 20-minute job timeout before completing Office probes. The Office job now has a 30-minute total budget; the 90-second per-command limits and all render/schema/native assertions are unchanged. Failed/cancelled attempts remain evidence.
