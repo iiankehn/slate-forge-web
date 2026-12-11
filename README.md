@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261210-2248.289](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-2248.289)** — deleted-row search and reading metrics. [Verified publication](docs/RELEASE_2026_12_10_DELETED_ROW_READING.md).
+**Current web build: [20261211-0151.292](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0151.292)** — review-aware Document checks. [Verified publication](docs/RELEASE_2026_12_11_REVIEW_CHECKS.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

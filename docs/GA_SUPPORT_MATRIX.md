@@ -50,3 +50,7 @@ PR #71 fixes omission of supported document-level numbering styles from Compare.
 ## In-scope maintenance — 20261210-2248.289
 
 PR #72 aligns Find/library text/metrics/outline with existing deleted-row reading behavior, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_10_DELETED_ROW_READING.md).
+
+## In-scope maintenance — 20261211-0151.292
+
+PR #73 aligns Document checks with current review content, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_11_REVIEW_CHECKS.md).
