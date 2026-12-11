@@ -68,3 +68,7 @@ PR #73 aligns Document checks with current review content, preserving originals 
 ## In-scope maintenance — 20261211-0219.295
 
 PR #74 fixes contents captions for reviewed headings, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md).
+
+## Compatibility extension — 20261211-0449.300
+
+The user resumed the documented compatibility backlog beyond the earlier accepted baseline. PR #75 adds bounded nested new-page DOCX geometry via native flat runs, with explicit remaining refusals and unchanged editor/backup hierarchy. [Scope](NESTED_WORD_PAGE_SECTIONS.md) · [Accepted evidence](RELEASE_2026_12_11_NESTED_WORD_PAGES.md).

@@ -1,6 +1,6 @@
 # Project status and remaining work — December 10, 2026
 
-The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Current batch: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), pending GitHub acceptance/publication. Capacity expansion remains deferred.
+The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Current batch: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), published as 20261211-0449.300. Capacity expansion remains deferred.
 
 On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
 
@@ -20,6 +20,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 | Deleted-row reading maintenance | Published as 20261210-2248.289 | Pending row deletions are excluded from current-text search/metrics/outline; originals and Reject/undo remain intact. [Evidence](RELEASE_2026_12_10_DELETED_ROW_READING.md). |
 | Document checks maintenance | Published as 20261211-0151.292 | Retained deletions no longer produce Document checks suggestions; current ranges and Reject/undo remain intact. [Evidence](RELEASE_2026_12_11_REVIEW_CHECKS.md). |
 | Contents review maintenance | Published as 20261211-0219.295 | Contents captions use current heading wording; originals and review decisions remain intact. [Evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md). |
+| Nested Word page sections | Published as 20261211-0449.300 | Parent geometry/columns/furniture restoration, native flat reopening, original preservation and strict actual Writer exchange. [Evidence](RELEASE_2026_12_11_NESTED_WORD_PAGES.md). |
 | Requested alignment and actual font-size controls | Published through PR #55 | Four alignment buttons, selected states, inherited/fractional/mixed sizes and selection preservation are live. See [release evidence](RELEASE_2026_12_06_ALIGNMENT_SIZE.md). No implementation remains for this toolbar batch. |
 | Requested language, ribbon icons, backstage, native spelling menus, automatic saving and saved templates | Published; scoped audit closed | No additional blocking gap established in the [source/evidence review](UI_ACCEPTANCE_REVIEW.md). New reproducible defects are maintenance work; platform clipboard/dictionary/printer behavior is not universally certified. |
 | Font-family state audit | Published through PR #56 | Inherited body/headings, mixed selections, explicit reset and pending typing families are covered. See [release evidence](RELEASE_2026_12_06_FONT_FAMILY.md). |
@@ -34,7 +35,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 | One-inch uniform margins | Published through PR #63 | 25.4 mm is retained through native import/model/UI/export, saving and measured preview. Independent ODT/Word controls pass strict render/schema/geometry checks. See [release evidence](RELEASE_2026_12_09_ONE_INCH_MARGINS.md). |
 | US Legal paper | Published through PR #64 | Legal dimensions survive shared geometry, native exchange, print, media and saved controls, with independent strict Office evidence. See [release evidence](RELEASE_2026_12_09_LEGAL_PAPER.md). |
 | Bounded custom uniform margins | Published through PR #65 | 5–50 mm values retain native-unit precision, saving, inheritance and validated controls. Asymmetric/out-of-range margins remain limited. See [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md). |
-| Broader Word/ODT extensions | Active by December 11 user instruction | Nested page-boundary Word geometry is in progress; continue through documented compatibility families with independent controls and actual Office evidence. |
+| Broader Word/ODT extensions | Active by December 11 user instruction | Nested page-boundary Word geometry is delivered; continue through documented compatibility families with independent controls and actual Office evidence. |
 | Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
 
 The earlier section-numbering work is published: section furniture/visibility, mixed supported paper geometry, top-level page-number restarts and Roman/repeated-letter labels. Automatic saving, template management, backup compatibility and native spelling menus are also delivered; they are not new pending features. Windows recovery is excluded from the task list. There is no new database migration, cloud service or account system planned.

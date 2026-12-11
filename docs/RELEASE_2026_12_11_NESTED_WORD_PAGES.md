@@ -1,0 +1,15 @@
+# Nested Word page sections — 20261211-0449.300
+
+[Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0449.300) delivers the bounded nested DOCX page-layout extension. Supported direct nested new-page scopes expand into flat native Word runs and restore the effective parent afterward. Named paper, uniform margins, orientation, balanced columns, simple furniture and inherited numbering retain their current values. Original editor/HTML/backup trees remain unchanged; native Word reopens flat sections. [Scope and limits](NESTED_WORD_PAGE_SECTIONS.md).
+
+Accepted PR source `a68dc834c53d5c95285d822dd93a236b45909290` passed CI 48714446595; runtime `879fc72b09f809baef0f9f776b8e7a6b526ce883` passed main CI 48716066536. Both passed 857 Node tests, 20 tooling checks, all 430 browser cases without flaky results and 31 actual LibreOffice exchanges. Pages 48717593953 promoted exact artifact 16488407843 (50,283,543 bytes), SHA-256 `a15c2dd7e31b299024a4526f9427b44127d11510884ed1e550260cacf46317fa`. All 56 live shell/worker URLs and cache `66cb1ec0527ebcff` match.
+
+Four new Node cases check restoration, sanitized repeated native exchanges, source preservation, refusal bounds, terminal children and one-time parent restart events. Existing geometry refusal assertions became native round-trip assertions. The new five-profile browser journey verifies saved nesting, five measured pages, actual Word download/reopen and original preservation.
+
+The added Office case retains the nested editor model derived from the existing independent raw geometry control. It requires parent/child/parent columns 2/1/2, A4/Letter/A4 paper, 22/15/22 mm margins, three portrait/landscape/portrait pages, native current-file reimport after actual Writer resave and pixel-identical source/resaved Word renders at 144 DPI. Its reference is generated Word, not cross-format ODT/Word pixel equivalence. All earlier 30 cases and schema/render policies remain required. The earlier PR run was superseded when the column assertion was strengthened; no failed representation or weakened tolerance was accepted.
+
+Build identity derives from main run 48716066536's UTC creation timestamp and run number 300. Pages promoted its exact artifact without rebuilding. GitHub executed routine suites/build/browser/Office/live checks; local work was source editing, review and syntax/whitespace checks. Documentation-only closure needs no deployment. No watcher remains.
+
+Broader compatibility development is active by the December 11 user instruction. Continuous/reviewed nesting, nested numbering/clearing and embedded scopes retain explicit refusal. Sequential Word export and other inventory limits remain open. Capacity expansion stays deferred; storage/schema, backup envelopes, fonts, origins, icons and mobile behavior are preserved.
+
+[PR checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48714446595) · [Main checks](https://github.com/iiankehn/slate-forge-web/actions/runs/48716066536) · [Pages/live](https://github.com/iiankehn/slate-forge-web/actions/runs/48717593953)

@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published nested Word page sections — 20261211-0449.300
+
+PR #75 exports supported nested new-page sections as flat native Word runs, restoring parent paper, uniform margins, orientation, balanced columns and simple furniture. Original editor/HTML/backup nesting stays intact; native Word reopens flat runs. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0449.300) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_PAGES.md).
+
+The user resumed substantive compatibility development on December 11, superseding the older matrix-only freeze. Continue the documented backlog with bounded representations, actual-editor controls and explicit limits, rather than opportunistic UI audits. Continuous/reviewed nesting, nested numbering/clearing and embedded scopes remain refused. Capacity expansion stays deferred. Preserve identifiers, formats, fonts, origins, icon and mobile fixes; work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published review-aware table of contents — 20261211-0219.295
 
 PR #74 excludes removed heading wording from generated contents while preserving original headings, reference positions and Reject/undo. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0219.295) · [Evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md). Matrix scope, formats, limits, fonts, origins, icons and mobile layout are unchanged; capacity expansion stays deferred. Work solo; keep progress brief and summarize at completion.

@@ -1,10 +1,10 @@
 # Slate Forge web development
 
-## Compatibility development resumed — December 11, 2026
+## Published nested Word page sections — 20261211-0449.300
 
-The user explicitly instructed resuming the documented development backlog: “You should be working on it” and finishing the product. This supersedes the matrix-only freeze below for substantive compatibility development. The accepted GA baseline remains historical acceptance, not completion of the entire backlog. Do not resume opportunistic UI audits. Work solo; keep responses brief.
+PR #75 exports supported nested new-page sections as flat native Word runs, restoring parent paper, uniform margins, orientation, balanced columns and simple furniture. Original editor/HTML/backup nesting stays intact; native Word reopens flat runs. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0449.300) · [Evidence](docs/RELEASE_2026_12_11_NESTED_WORD_PAGES.md).
 
-Current batch: nested page-boundary DOCX section geometry. Expand supported direct nested sections into flat native Word page runs, restoring parent paper, uniform margins, orientation, balanced columns and simple furniture after each child. Preserve the original editor tree and backups; native Word reopens flat runs. Sequential flow, continuous nested sections, nested numbering/clearing overrides, embedded table/list/quotation scopes and reviewed nesting retain explicit refusals. Verification/publication is pending. [Scope](docs/NESTED_WORD_PAGE_SECTIONS.md). Capacity expansion remains deferred; icons, fonts, storage/backup identifiers, origins and mobile fixes stay intact. GitHub runs all routine suites/build/browser/Office/live checks; no watcher.
+The user resumed substantive compatibility development on December 11, superseding the older matrix-only freeze. Continue the documented backlog with bounded representations, actual-editor controls and explicit limits, rather than opportunistic UI audits. Continuous/reviewed nesting, nested numbering/clearing and embedded scopes remain refused. Capacity expansion stays deferred. Preserve identifiers, formats, fonts, origins, icon and mobile fixes; work solo with GitHub-owned verification, brief updates and no watcher.
 
 ## Matrix-only completion boundary — December 11, 2026
 
