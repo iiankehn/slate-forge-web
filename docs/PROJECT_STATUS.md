@@ -1,6 +1,6 @@
 # Project status and remaining work — December 11, 2026
 
-Current delivery: [nested Word restarts](NESTED_WORD_RESTARTS.md), published as 20261211-1236.314. Earlier delivered batches and remaining compatibility limits are listed below.
+Current compatibility batch: [nested ODT restarts](NESTED_ODT_RESTARTS.md), pending verification/publication. Earlier delivered batches and remaining compatibility limits are listed below.
 
 The user resumed substantive compatibility development on December 11. The GA matrix remains an accepted baseline; broader documented development is active again. Capacity expansion remains deferred.
 
