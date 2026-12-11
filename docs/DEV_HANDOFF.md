@@ -1,5 +1,9 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Continuous nested Word tables in progress — December 11, 2026
+
+Current compatibility batch: direct plain unmerged tables in compatible continuous nested Word columns, with automatic cell widths and continuous parent restoration. Matching page design and a single-column parent remain required; pictures/notes, embedded or merged/custom-width tables, inner scopes and explicit pagination remain refused. [Scope](CONTINUOUS_NESTED_WORD_TABLES.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+
 ## Published nested ODT restarts — 20261211-1928.318
 
 PR #80 supports direct nested new-page ODT restart boundaries, one-time native import and continued parent counting. Coincident leading events normalize once onto the outer section; original editor/HTML/backup models remain unchanged. [Scope](NESTED_ODT_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1928.318) · [Evidence](RELEASE_2026_12_11_NESTED_ODT_RESTARTS.md).

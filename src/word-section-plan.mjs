@@ -18,9 +18,9 @@ export function nestedWordSectionPlan(doc,settings={}){
   if(depth>1&&!attrs.pageBreak){
    const keys=['size','margin','orientation','header','footer','pageNumbers'];
    if(parent.columns!==1||keys.some(key=>effective[key]!==parent[key])||(effective.pageNumberStyle||'decimal')!==(parent.pageNumberStyle||'decimal'))throw Error('Nested Word sections that change page design or have a multicolumn parent must start on a new page.');
-   const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem']);
-   function writing(node){return allowed.has(node.type)&&!['pageBreakBefore','keepTogether','keepWithNext'].some(key=>node.attrs?.[key]===true)&&(node.content||[]).every(writing)}
-   if(!nodes.every(writing))throw Error('Continuous nested Word columns support writing text and lists without objects, nested sections or explicit pagination.');
+   const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
+   function writing(node,inTable=false,depth=0){if(!allowed.has(node.type)||['pageBreakBefore','keepTogether','keepWithNext'].some(key=>node.attrs?.[key]===true))return false;if(node.type==='table'&&(inTable||depth!==0))return false;if(['tableCell','tableHeader'].includes(node.type)&&((node.attrs?.colspan??1)!==1||(node.attrs?.rowspan??1)!==1||node.attrs?.colwidth))return false;return (node.content||[]).every(child=>writing(child,inTable||node.type==='table',depth+1))}
+   if(!nodes.every(node=>writing(node)))throw Error('Continuous columns support text, lists and plain unmerged tables with automatic cell widths. Tables inside lists or cells, pictures, notes, nested sections and explicit pagination need a section that starts on a new page.');
   }
   const start=runs.length;let buffer=[],nextBreak=attrs.pageBreak;
   function flush(){if(!buffer.length)return;if(runs.length>=100)throw Error('Word supports up to 100 expanded page sections.');runs.push({nodes:buffer,attrs:sectionAttrs({...effective,...importedFurniture(effective,layout),pageBreak:nextBreak,pageNumberStyle:effective.pageNumberStyle||'decimal'})});buffer=[];nextBreak=true}

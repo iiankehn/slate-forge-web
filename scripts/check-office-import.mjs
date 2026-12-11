@@ -18,3 +18,5 @@ if(spec.starts&&JSON.stringify(sections.map(a=>a.pageStart??null))!==JSON.string
 if(spec.styles&&JSON.stringify(sections.map(a=>a.pageNumberStyle||result.layout.pageNumberStyle||'decimal'))!==JSON.stringify(spec.styles))throw Error('Native page-number styles differ.');
 
 if(spec.page_breaks&&JSON.stringify(sections.map(a=>a.pageBreak))!==JSON.stringify(spec.page_breaks))throw Error('Native section page-break policy differs.');
+
+if(spec.table_shapes&&JSON.stringify([...doc.querySelectorAll('table')].map(table=>[...table.rows].map(row=>row.cells.length)))!==JSON.stringify(spec.table_shapes))throw Error('Native table shapes differ.');
