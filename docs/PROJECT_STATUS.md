@@ -6,6 +6,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 
 | Area | Current status | Remaining work / estimate |
 | --- | --- | --- |
+| Matrix reconciliation — December 11 | Complete: all 14 baseline areas accepted | No open matrix implementation task. Open-ended audits are stopped; new coding requires a concrete failure against an explicit matrix requirement. [Checklist](GA_SUPPORT_MATRIX.md#december-11-reconciliation). |
 | GA release | Complete; published December 10, 2026 | All finite readiness tasks are closed. v1.0.0 identifies the already verified and published runtime. See [final acceptance](GA_ACCEPTANCE.md). |
 | GA support claims and matrix (GA-01) | Closed through PR #66 | Accurate canvas/review guidance, source-data disclosure and visible supported-workflow matrix are published. See [readiness register](GA_READINESS.md). |
 | Restore maintenance 1.0.1 | Published through PR #67 | Rejected legacy JSON imports leave snippets/templates/documents unchanged through later autosave/reload; valid subsequent merges remain covered. See [release evidence](RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md). |

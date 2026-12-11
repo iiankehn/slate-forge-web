@@ -1,5 +1,11 @@
 # Next-session handoff — Slate Forge Web
 
+## Matrix-only completion boundary — December 11, 2026
+
+The user stopped open-ended audits and reaffirmed the support matrix as the sole checklist. Reconciliation marks all 14 baseline areas accepted; GA-01 through GA-03 are closed, with no open matrix implementation task, issue or PR recorded. Current live build remains 20261211-0219.295. See [matrix status](GA_SUPPORT_MATRIX.md#december-11-reconciliation).
+
+Do not turn “Next” into another opportunistic maintenance/refinement batch. New code needs an explicit matrix requirement plus a concrete demonstrated failure and bounded acceptance criteria. Otherwise report that the scoped checklist is complete. Unsupported compatibility families and capacity expansion remain deferred; preserve solo/GitHub verification, originals, formats, fonts, origins, icon and mobile behavior. Keep progress brief and summarize at completion. This documentation update needs no new app release or Pages deployment.
+
 ## Published review-aware table of contents — 20261211-0219.295
 
 PR #74 excludes removed heading wording from generated contents while preserving original headings, reference positions and Reject/undo. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0219.295) · [Evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md). Matrix scope, formats, limits, fonts, origins, icons and mobile layout are unchanged; capacity expansion stays deferred. Work solo; keep progress brief and summarize at completion.
