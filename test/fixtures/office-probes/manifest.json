@@ -1116,5 +1116,83 @@
       false,
       false
     ]
+  },
+  "word-nested-furniture": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "landscape",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "source_transform": "nested-furniture",
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-furniture",
+    "columns": [
+      1,
+      1,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "headers": [
+      "Common header",
+      "",
+      "Common header"
+    ],
+    "footers": [
+      "Common footer",
+      "",
+      "Common footer"
+    ],
+    "blanks": [
+      [
+        false,
+        false
+      ],
+      [
+        true,
+        true
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "numbering": [
+      true,
+      false,
+      true
+    ],
+    "page_field_values": [
+      "1",
+      "",
+      "3"
+    ]
   }
 }

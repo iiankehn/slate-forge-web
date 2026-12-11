@@ -13,7 +13,7 @@ export function nestedWordSectionPlan(doc,settings={}){
  function scope(nodes,raw,parent,depth){
   if(depth>8)throw Error('Word supports up to eight nested page-section levels.');
   const attrs=sectionAttrs({...raw,orientation:raw.orientation||parent.orientation,columns:raw.columns||1});
-  if(depth>1){if(attrs.pageNumberStyle!==undefined)throw Error('Word cannot preserve nested page-number styles. Use ODT or editable HTML.');if(attrs.pageStart!==undefined)throw Error('Word cannot preserve nested page-number restarts. Use a top-level section.');if(typeof attrs.pageNumbers==='boolean')throw Error('Word cannot preserve nested section page-number visibility. Use ODT or editable HTML.');if(attrs.blankHeader||attrs.blankFooter)throw Error('Word cannot preserve nested sections that clear header or footer text. Use ODT or editable HTML.');}
+  if(depth>1){if(attrs.pageNumberStyle!==undefined)throw Error('Word cannot preserve nested page-number styles. Use ODT or editable HTML.');if(attrs.pageStart!==undefined)throw Error('Word cannot preserve nested page-number restarts. Use a top-level section.');}
   if(!Array.isArray(nodes)||!nodes.length)throw Error('Nested Word page sections need content.');
   const effective={...parent,...sectionGeometry(attrs,parent),...sectionFurniture(attrs,parent),...sectionNumbering(attrs,parent),orientation:attrs.orientation,columns:attrs.columns};
   if(depth>1&&!attrs.pageBreak){
