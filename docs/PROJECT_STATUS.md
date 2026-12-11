@@ -1,6 +1,8 @@
 # Project status and remaining work — December 10, 2026
 
-The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Current batch: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), published as 20261211-0449.300. Capacity expansion remains deferred.
+Current compatibility batch: [continuous nested Word columns](CONTINUOUS_NESTED_WORD_COLUMNS.md), pending GitHub acceptance/publication.
+
+The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Most recent delivery: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), published as 20261211-0449.300. Capacity expansion remains deferred.
 
 On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
 
