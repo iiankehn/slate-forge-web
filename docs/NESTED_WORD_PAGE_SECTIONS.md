@@ -15,3 +15,5 @@ Published as [20261211-0449.300](https://github.com/iiankehn/slate-forge-web/rel
 The later [continuous nested columns extension](CONTINUOUS_NESTED_WORD_COLUMNS.md) supports text-only matching-design scopes inside a single-column parent. Broader continuous scopes retain the limits above.
 
 The later [nested furniture extension](NESTED_WORD_FURNITURE.md) supports clearing header/footer text and overriding field visibility at nested new-page boundaries. Nested restart/style and changed continuous-furniture limits remain.
+
+The later [nested Word style extension](NESTED_WORD_NUMBER_STYLES.md) supports style overrides at nested new-page boundaries with parent restoration. Changed continuous styles and nested restarts retain their limits.

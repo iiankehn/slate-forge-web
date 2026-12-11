@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published nested Word number styles — 20261211-1150.311
+
+PR #78 supports decimal, Roman and Word-compatible repeated-letter labels in nested new-page Word scopes, restoring each parent/document style without adding restarts. Original editor/HTML/backup hierarchy stays intact; native Word reopens flat runs. [Scope](NESTED_WORD_NUMBER_STYLES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1150.311) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_NUMBER_STYLES.md).
+
+Changed continuous styles, nested restarts, embedded scopes, native review history and sequential Word flow retain their limits. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published nested Word furniture — 20261211-1100.306
 
 PR #77 supports independent header/footer clearing and page-number visibility in nested new-page Word sections, restoring the effective parent afterward. Clearing footer text keeps its number field unless explicitly hidden; hidden pages still count. Original editor/HTML/backup hierarchy stays intact; native Word reopens flat runs. [Scope](NESTED_WORD_FURNITURE.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1100.306) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).

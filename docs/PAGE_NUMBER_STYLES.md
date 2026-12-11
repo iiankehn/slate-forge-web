@@ -23,3 +23,5 @@ PR CI 47411643312 and main CI 47413318993 passed 789 Node regressions, 20 toolin
 Pages [47415193408](https://github.com/iiankehn/slate-forge-web/actions/runs/47415193408) published exact main artifact `15882358804` (50,272,853 bytes), archive SHA-256 `05cbc4ecbd6657bd572f38e7a38eb14deaae4c4825130041322fe743806a720a`, from runtime `7bbcc1e81091371f32c7c2b65990102eb2ed7f8f` without rebuilding or repeating browser checks. GitHub verified all 56 live shell/worker URLs and reconciled cache `4a3a94726be07739` on its first publication check. The release is live at https://slate-web.iiankehn.com/ . The separate private Site, public origin and existing hosting identities are unchanged.
 
 [The release note](RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md) retains the failed representation history and actual evidence bounds. No background watcher remains.
+
+The later [nested Word style extension](NESTED_WORD_NUMBER_STYLES.md) supports style overrides at nested new-page boundaries with parent restoration. Changed continuous styles and nested restarts retain their limits.

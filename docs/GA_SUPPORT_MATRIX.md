@@ -80,3 +80,7 @@ PR #76 adds bounded continuous nested DOCX columns after the accepted GA baselin
 ## Compatibility extension — 20261211-1100.306
 
 PR #77 adds nested new-page DOCX header/footer clearing and field visibility after the accepted GA baseline. Parent restoration and physical counting are verified; original hierarchy and broader limits remain explicit. [Scope](NESTED_WORD_FURNITURE.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
+
+## Compatibility extension — 20261211-1150.311
+
+PR #78 adds supported nested new-page DOCX number styles after the accepted GA baseline. Parent/document style restoration and unchanged physical counting are verified; changed continuous styles and nested restarts remain limited. [Scope](NESTED_WORD_NUMBER_STYLES.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_NUMBER_STYLES.md).
