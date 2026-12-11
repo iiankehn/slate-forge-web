@@ -1,3 +1,5 @@
+> December 11: broader compatibility work resumed by explicit user instruction. Current batch: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), implemented but pending GitHub verification/publication. Other limitations remain in force.
+
 > GA 1.0.0 published December 10, 2026: the [supported-workflow matrix](GA_SUPPORT_MATRIX.md) is accepted with [verified publication](GA_ACCEPTANCE.md). Remaining rows retain explicit limits; GA does not claim universal Office/PDF parity.
 
 > Published December 9, 2026: PR #65 supports numeric uniform margins from 5 to 50 mm, including native Word quantization and validated saved controls. Asymmetric/out-of-range margins remain limited. See [scope](CUSTOM_UNIFORM_MARGINS.md) and [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md).

@@ -1,5 +1,7 @@
 # Project status and remaining work — December 10, 2026
 
+The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Current batch: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), pending GitHub acceptance/publication. Capacity expansion remains deferred.
+
 On December 10, 2026 the user confirmed: “Let’s stick to the support matrix for now and only that.” The matrix is the agreed GA scope. Work beyond it is excluded unless the user explicitly changes that scope; maintain reproducible defects within the supported workflows.
 
 **GA 1.0.0 is accepted and published on December 10, 2026**, ahead of the January 1, 2027 hard deadline. All three finite readiness tasks are closed; see [acceptance](GA_ACCEPTANCE.md), [supported workflows](GA_SUPPORT_MATRIX.md) and [readiness register](GA_READINESS.md). The known compatibility families below remain explicit limitations or future extensions, not unfinished GA requirements. No universal parity or physical-device certification is claimed.
@@ -32,7 +34,7 @@ On December 10, 2026 the user confirmed: “Let’s stick to the support matrix 
 | One-inch uniform margins | Published through PR #63 | 25.4 mm is retained through native import/model/UI/export, saving and measured preview. Independent ODT/Word controls pass strict render/schema/geometry checks. See [release evidence](RELEASE_2026_12_09_ONE_INCH_MARGINS.md). |
 | US Legal paper | Published through PR #64 | Legal dimensions survive shared geometry, native exchange, print, media and saved controls, with independent strict Office evidence. See [release evidence](RELEASE_2026_12_09_LEGAL_PAPER.md). |
 | Bounded custom uniform margins | Published through PR #65 | 5–50 mm values retain native-unit precision, saving, inheritance and validated controls. Asymmetric/out-of-range margins remain limited. See [release evidence](RELEASE_2026_12_09_CUSTOM_MARGINS.md). |
-| Broader Word/ODT extensions | Outside the agreed current scope | The user selected the support matrix only. Remaining unsupported inventory families are explicit limits, with no implementation scheduled unless the user changes scope. |
+| Broader Word/ODT extensions | Active by December 11 user instruction | Nested page-boundary Word geometry is in progress; continue through documented compatibility families with independent controls and actual Office evidence. |
 | Universal Word/ODT fidelity | Not an acceptance claim | No defensible completion date: arbitrary foreign files, unsupported paint/layout/history and external editor behavior make this an ongoing compatibility effort. |
 
 The earlier section-numbering work is published: section furniture/visibility, mixed supported paper geometry, top-level page-number restarts and Roman/repeated-letter labels. Automatic saving, template management, backup compatibility and native spelling menus are also delivered; they are not new pending features. Windows recovery is excluded from the task list. There is no new database migration, cloud service or account system planned.
