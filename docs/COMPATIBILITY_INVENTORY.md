@@ -1,3 +1,5 @@
+> Current batch: [continuous nested Word pictures](CONTINUOUS_NESTED_WORD_PICTURES.md), implemented but pending verification/publication. Other limits remain.
+
 > Current batch: [continuous nested Word tables](CONTINUOUS_NESTED_WORD_TABLES.md), published as 20261211-2012.321, with native/browser/actual Writer acceptance. Other limits remain.
 
 > Published December 11: [nested ODT restarts](NESTED_ODT_RESTARTS.md), published as 20261211-1928.318, with native/browser/actual Writer acceptance. Other limits remain.
