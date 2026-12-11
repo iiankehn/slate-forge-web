@@ -1,3 +1,5 @@
+> Current batch: [nested Word furniture](NESTED_WORD_FURNITURE.md), implemented but pending verification/publication. Other limits remain.
+
 > December 11: [continuous nested Word columns](CONTINUOUS_NESTED_WORD_COLUMNS.md) are published as 20261211-0533.303 within matching single-column parent page design; text-only continuous entry/restoration passed native/browser/Office checks. [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md). Other documented limitations remain.
 
 > December 11: broader compatibility work resumed by explicit user instruction. Published: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), build 20261211-0449.300, with verified native/Office/browser acceptance. Other limitations remain in force.
