@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published nested Word furniture — 20261211-1100.306
+
+PR #77 supports independent header/footer clearing and page-number visibility in nested new-page Word sections, restoring the effective parent afterward. Clearing footer text keeps its number field unless explicitly hidden; hidden pages still count. Original editor/HTML/backup hierarchy stays intact; native Word reopens flat runs. [Scope](NESTED_WORD_FURNITURE.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1100.306) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
+
+Changed continuous furniture, nested restarts/styles, embedded scopes, native review history and sequential Word flow retain their limits. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published continuous nested Word columns — 20261211-0533.303
 
 PR #76 supports text-only balanced columns inside a single-column parent with matching page design. Entry and parent restoration remain continuous; editor/HTML/backup nesting stays intact while native Word reopens flat runs. [Scope](CONTINUOUS_NESTED_WORD_COLUMNS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0533.303) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md).

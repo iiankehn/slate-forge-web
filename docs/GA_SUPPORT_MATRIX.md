@@ -76,3 +76,7 @@ The user resumed the documented compatibility backlog beyond the earlier accepte
 ## Compatibility extension — 20261211-0533.303
 
 PR #76 adds bounded continuous nested DOCX columns after the accepted GA baseline: text-only balanced columns with matching single-column parent page design and continuous restoration. Broader refusals remain explicit. [Scope](CONTINUOUS_NESTED_WORD_COLUMNS.md) · [Accepted evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md).
+
+## Compatibility extension — 20261211-1100.306
+
+PR #77 adds nested new-page DOCX header/footer clearing and field visibility after the accepted GA baseline. Parent restoration and physical counting are verified; original hierarchy and broader limits remain explicit. [Scope](NESTED_WORD_FURNITURE.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).

@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261211-0533.303](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0533.303)** — continuous nested Word columns. [Evidence](docs/RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md).
+**Current web build: [20261211-1100.306](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1100.306)** — nested Word furniture and visibility. [Evidence](docs/RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

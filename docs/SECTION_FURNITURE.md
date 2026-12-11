@@ -1,5 +1,7 @@
 # Distinct and cleared section header/footer text
 
+December 11 extension: [nested new-page Word furniture and field visibility](NESTED_WORD_FURNITURE.md) now export with parent restoration. Changed continuous furniture, nested restart/style events and complex furniture retain their limits. [Accepted evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
+
 This batch adds explicit `blankHeader` and `blankFooter` intent to the existing section model. Empty legacy text keeps its inheritance behavior. A true blank flag clears the corresponding local text canonically; source models are not mutated. Section tools offers “No header text” and “No footer text.” Page-number placement remains a document setting; clearing footer text does not turn numbering off.
 
 Measured preview and native ODT resolve scoped text, including nested sections. Native DOCX supports document-level sections; nested blank-text sections explicitly refuse Word output instead of silently losing the clearing. Word writes explicit empty default furniture parts where needed to suppress inheritance and restores document defaults after a custom section. Native ODT handles nested cleared siblings against their actual parent scope. Number-only ODT footers no longer gain an unintended leading separator. The first cleared section does not produce a false mid-document page-break warning.

@@ -13,3 +13,5 @@ The new Office control takes the existing independently transformed raw A4/Lette
 Published as [20261211-0449.300](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0449.300). Accepted PR source `a68dc834c53d5c95285d822dd93a236b45909290` passed CI 48714446595; runtime `879fc72b09f809baef0f9f776b8e7a6b526ce883` passed main CI 48716066536. Both passed 857 Node tests, 20 tooling checks, all 430 browser cases without flaky results and 31 actual LibreOffice exchanges. Pages 48717593953 promoted exact artifact 16488407843 (50,283,543 bytes), SHA-256 `a15c2dd7e31b299024a4526f9427b44127d11510884ed1e550260cacf46317fa`. All 56 live shell/worker URLs and cache `66cb1ec0527ebcff` match.
 
 The later [continuous nested columns extension](CONTINUOUS_NESTED_WORD_COLUMNS.md) supports text-only matching-design scopes inside a single-column parent. Broader continuous scopes retain the limits above.
+
+The later [nested furniture extension](NESTED_WORD_FURNITURE.md) supports clearing header/footer text and overriding field visibility at nested new-page boundaries. Nested restart/style and changed continuous-furniture limits remain.

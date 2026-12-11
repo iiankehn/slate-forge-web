@@ -1,5 +1,7 @@
 > Current Roman and Word-compatible repeated-letter support is recorded in [PAGE_NUMBER_STYLES.md](PAGE_NUMBER_STYLES.md). The earlier release bounds below describe the original visibility/restart extension.
 
+December 11 extension: [nested new-page Word furniture and field visibility](NESTED_WORD_FURNITURE.md) now export with parent restoration. Changed continuous furniture, nested restart/style events and complex furniture retain their limits. [Accepted evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
+
 > Bounded decimal restarts are now also published; see [SECTION_RESTARTS.md](SECTION_RESTARTS.md). This document records the earlier PR #42 visibility extension and its original bounds.
 
 # Section page-number visibility
