@@ -1,3 +1,5 @@
+> Current batch: [continuous nested Word tables](CONTINUOUS_NESTED_WORD_TABLES.md), implemented but pending verification/publication. Other limits remain.
+
 > Current batch: [nested ODT restarts](NESTED_ODT_RESTARTS.md), published as 20261211-1928.318, with native/browser/actual Writer acceptance. Other limits remain.
 
 > Published December 11: [nested Word restarts](NESTED_WORD_RESTARTS.md), published as 20261211-1236.314, with native/browser/actual Writer acceptance. Direct nested new-page ODT restarts are delivered through PR #80; continuous/interior assignments retain their limits.

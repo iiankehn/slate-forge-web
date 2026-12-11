@@ -42,12 +42,17 @@ def select_cases(manifest, choice):
         if 'page_breaks' in spec:
             require(isinstance(spec['page_breaks'], list) and len(spec['page_breaks']) == len(spec['sections']) and
                     all(isinstance(value, bool) for value in spec['page_breaks']), 'Invalid native section breaks.')
+        if 'table_shapes' in spec:
+            require(isinstance(spec['table_shapes'], list) and 0 < len(spec['table_shapes']) <= 10 and
+                    all(isinstance(rows, list) and 0 < len(rows) <= 100 and
+                        all(type(cells) is int and 1 <= cells <= 10 for cells in rows)
+                        for rows in spec['table_shapes']), 'Invalid native table shapes.')
         if 'page_field_values' in spec:
             expected = {'nested-roman-style': ['1', 'ii', '3'], 'nested-roman-upper-style': ['1', 'II', '3'], 'nested-letter-style': ['1', 'b', '3'], 'nested-letter-upper-style': ['1', 'B', '3'], 'nested-restart': ['1', '', '8'], 'restart': ['1', '', '8'], 'roman-style': ['1', 'xlix', '50'], 'roman-upper-style': ['1', 'XLIX', '50'], 'letter-style': ['1', 'bb', '29'], 'letter-upper-style': ['1', 'BB', '29']}.get(spec.get('source_transform'), ['1', '', '3'])
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
