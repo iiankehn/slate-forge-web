@@ -1,6 +1,6 @@
 # Project status and remaining work — December 10, 2026
 
-Current compatibility batch: [nested Word furniture](NESTED_WORD_FURNITURE.md), published as 20261211-1100.306. Most recent delivery: continuous nested Word columns, build 20261211-0533.303.
+Current compatibility batch: [nested Word number styles](NESTED_WORD_NUMBER_STYLES.md), pending verification/publication. Latest delivery: nested Word furniture, build 20261211-1100.306. Most recent delivery: continuous nested Word columns, build 20261211-0533.303.
 
 The user resumed substantive compatibility development on December 11. The GA matrix is an accepted baseline; broader documented development is active again. Most recent delivery: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), published as 20261211-0449.300. Capacity expansion remains deferred.
 
