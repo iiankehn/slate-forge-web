@@ -1059,6 +1059,16 @@
       22
     ],
     "normalized_format": "docx",
-    "model_transform": "nested-page-geometry"
+    "model_transform": "nested-page-geometry",
+    "columns": [
+      2,
+      1,
+      2
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ]
   }
 }
