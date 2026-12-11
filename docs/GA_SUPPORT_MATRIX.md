@@ -54,3 +54,7 @@ PR #72 aligns Find/library text/metrics/outline with existing deleted-row readin
 ## In-scope maintenance — 20261211-0151.292
 
 PR #73 aligns Document checks with current review content, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_11_REVIEW_CHECKS.md).
+
+## In-scope maintenance — 20261211-0219.295
+
+PR #74 fixes contents captions for reviewed headings, preserving originals and Reject/undo. No matrix expansion. [Release and accepted evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md).

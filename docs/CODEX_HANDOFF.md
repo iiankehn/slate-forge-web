@@ -1,5 +1,9 @@
 # Slate Forge handoff — current published state
 
+## Published review-aware table of contents — 20261211-0219.295
+
+PR #74 excludes removed heading wording from generated contents while preserving original headings, reference positions and Reject/undo. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0219.295) · [Evidence](RELEASE_2026_12_11_REVIEW_CONTENTS.md). Matrix scope, formats, limits, fonts, origins, icons and mobile layout are unchanged; capacity expansion stays deferred. Work solo; keep progress brief and summarize at completion.
+
 ## Published review-aware Document checks — 20261211-0151.292
 
 PR #73 excludes retained deletions from Document checks, uses the first current table row for headers and preserves exact live suggestion ranges. Originals and Reject/undo remain intact. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0151.292) · [Evidence](RELEASE_2026_12_11_REVIEW_CHECKS.md). Matrix scope, formats, limits, fonts, origins, icons and mobile layout are unchanged; capacity expansion stays deferred. Work solo; keep progress brief and summarize at completion.
