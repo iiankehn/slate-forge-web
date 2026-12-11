@@ -16,3 +16,5 @@ if(spec.numbering&&JSON.stringify(sections.map(a=>typeof a.pageNumbers==='boolea
 if(spec.starts&&JSON.stringify(sections.map(a=>a.pageStart??null))!==JSON.stringify(spec.starts))throw Error('Native page-number starts differ.');
 
 if(spec.styles&&JSON.stringify(sections.map(a=>a.pageNumberStyle||result.layout.pageNumberStyle||'decimal'))!==JSON.stringify(spec.styles))throw Error('Native page-number styles differ.');
+
+if(spec.page_breaks&&JSON.stringify(sections.map(a=>a.pageBreak))!==JSON.stringify(spec.page_breaks))throw Error('Native section page-break policy differs.');

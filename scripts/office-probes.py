@@ -39,12 +39,15 @@ def select_cases(manifest, choice):
         if 'styles' in spec:
             require(isinstance(spec['styles'], list) and len(spec['styles']) == len(spec['sections']) and
                     all(value in {'decimal', 'lowerRoman', 'upperRoman', 'lowerLetter', 'upperLetter'} for value in spec['styles']), 'Invalid section styles.')
+        if 'page_breaks' in spec:
+            require(isinstance(spec['page_breaks'], list) and len(spec['page_breaks']) == len(spec['sections']) and
+                    all(isinstance(value, bool) for value in spec['page_breaks']), 'Invalid native section breaks.')
         if 'page_field_values' in spec:
             expected = {'restart': ['1', '', '8'], 'roman-style': ['1', 'xlix', '50'], 'roman-upper-style': ['1', 'XLIX', '50'], 'letter-style': ['1', 'bb', '29'], 'letter-upper-style': ['1', 'BB', '29']}.get(spec.get('source_transform'), ['1', '', '3'])
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')

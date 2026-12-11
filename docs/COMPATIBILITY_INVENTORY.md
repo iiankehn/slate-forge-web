@@ -1,3 +1,5 @@
+> December 11: [continuous nested Word columns](CONTINUOUS_NESTED_WORD_COLUMNS.md) are implemented within matching parent page design, pending verification/publication. Other documented limitations remain.
+
 > December 11: broader compatibility work resumed by explicit user instruction. Published: [nested Word page sections](NESTED_WORD_PAGE_SECTIONS.md), build 20261211-0449.300, with verified native/Office/browser acceptance. Other limitations remain in force.
 
 > GA 1.0.0 published December 10, 2026: the [supported-workflow matrix](GA_SUPPORT_MATRIX.md) is accepted with [verified publication](GA_ACCEPTANCE.md). Remaining rows retain explicit limits; GA does not claim universal Office/PDF parity.
