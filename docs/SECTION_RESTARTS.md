@@ -25,3 +25,5 @@ Final diagnostic **44008946678 passed** on the repaired runtime source: 777 Node
 Pages [44016060269](https://github.com/iiankehn/slate-forge-web/actions/runs/44016060269) published exact main artifact `14297719448` (50,271,449 bytes), archive SHA-256 `fc16b52166aaa9ded7a8ef8d2ca041dde7b48b82fae8e4aed72ff757dd0dfaf4`, from runtime `cc64a5bd9c2a805631fc55aa570e11cc66e1c903` without rebuilding or rerunning browsers. GitHub verified all 56 live shell/worker URLs and reconciled worker cache `bef14a8c919d6728` on the first publication check. The release is live at https://slate-web.iiankehn.com/ . The separate private Site and public origin are unchanged.
 
 PR/main acceptance and the retained WebKit readiness failure/repair are recorded in [the release note](RELEASE_2026_11_17_SECTION_RESTARTS.md). The prior hold was lifted by the user before publication. No local suite or background watcher was used.
+
+The later [nested Word restart extension](NESTED_WORD_RESTARTS.md) supports direct new-page child events and continued parent numbering in Word/preview. ODT retains top-level restarts only; continuous/embedded events remain refused.

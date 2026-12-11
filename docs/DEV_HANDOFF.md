@@ -1,8 +1,10 @@
 # Slate Forge Web — DEV remote-computer handoff
 
-## Nested Word restarts in progress — December 11, 2026
+## Published nested Word restarts — 20261211-1236.314
 
-Current compatibility batch: restart events in direct nested new-page Word scopes and measured preview, continuing the child’s counter into parent return. The innermost event wins at a shared leading boundary. Originals retain nesting; native Word reopens flat runs. ODT keeps its top-level restart limit; continuous/embedded restarts and native review history remain limited. [Scope](NESTED_WORD_RESTARTS.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+PR #79 supports restart events in direct nested new-page Word scopes and measured preview. Parent return continues the child counter; the innermost event wins at a shared leading boundary. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](NESTED_WORD_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1236.314) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).
+
+ODT keeps its top-level restart limit. Continuous/embedded restarts, native review history and sequential Word flow remain limited. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
 
 ## Published nested Word number styles — 20261211-1150.311
 

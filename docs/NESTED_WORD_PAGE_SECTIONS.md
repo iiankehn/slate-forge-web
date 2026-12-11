@@ -17,3 +17,5 @@ The later [continuous nested columns extension](CONTINUOUS_NESTED_WORD_COLUMNS.m
 The later [nested furniture extension](NESTED_WORD_FURNITURE.md) supports clearing header/footer text and overriding field visibility at nested new-page boundaries. Nested restart/style and changed continuous-furniture limits remain.
 
 The later [nested Word style extension](NESTED_WORD_NUMBER_STYLES.md) supports style overrides at nested new-page boundaries with parent restoration. Changed continuous styles and nested restarts retain their limits.
+
+The later [nested Word restart extension](NESTED_WORD_RESTARTS.md) supports direct new-page child events and continued parent numbering in Word/preview. ODT retains top-level restarts only; continuous/embedded events remain refused.

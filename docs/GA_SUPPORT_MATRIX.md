@@ -84,3 +84,7 @@ PR #77 adds nested new-page DOCX header/footer clearing and field visibility aft
 ## Compatibility extension — 20261211-1150.311
 
 PR #78 adds supported nested new-page DOCX number styles after the accepted GA baseline. Parent/document style restoration and unchanged physical counting are verified; changed continuous styles and nested restarts remain limited. [Scope](NESTED_WORD_NUMBER_STYLES.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_NUMBER_STYLES.md).
+
+## Compatibility extension — 20261211-1236.314
+
+PR #79 adds direct nested new-page DOCX restart events and preview after the accepted GA baseline. Parent return continues the child counter, with innermost precedence at shared boundaries. ODT retains top-level restarts; continuous/embedded events remain refused. [Scope](NESTED_WORD_RESTARTS.md) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).

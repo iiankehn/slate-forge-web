@@ -1,5 +1,11 @@
 # Slate Forge handoff — current published state
 
+## Published nested Word restarts — 20261211-1236.314
+
+PR #79 supports restart events in direct nested new-page Word scopes and measured preview. Parent return continues the child counter; the innermost event wins at a shared leading boundary. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](NESTED_WORD_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1236.314) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).
+
+ODT keeps its top-level restart limit. Continuous/embedded restarts, native review history and sequential Word flow remain limited. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published nested Word number styles — 20261211-1150.311
 
 PR #78 supports decimal, Roman and Word-compatible repeated-letter labels in nested new-page Word scopes, restoring each parent/document style without adding restarts. Original editor/HTML/backup hierarchy stays intact; native Word reopens flat runs. [Scope](NESTED_WORD_NUMBER_STYLES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1150.311) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_NUMBER_STYLES.md).
