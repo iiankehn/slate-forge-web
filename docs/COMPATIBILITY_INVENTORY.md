@@ -1,3 +1,5 @@
+> Current batch: [nested ODT restarts](NESTED_ODT_RESTARTS.md), implemented but pending verification/publication. Other limits remain.
+
 > Current batch: [nested Word restarts](NESTED_WORD_RESTARTS.md), published as 20261211-1236.314, with native/browser/actual Writer acceptance. ODT nested restarts remain refused.
 
 > Published December 11: [nested Word number styles](NESTED_WORD_NUMBER_STYLES.md), published as 20261211-1150.311, with native/browser/actual Writer acceptance. Other limits remain.

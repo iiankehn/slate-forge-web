@@ -1,5 +1,9 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Nested ODT restarts in progress — December 11, 2026
+
+Current compatibility batch: direct nested new-page ODT restart events, one-time native import and parent continuation. Leading shared boundaries normalize to one event at the outer section; originals stay unchanged. Continuous/embedded starts and interior assignments retain their limits. [Scope](NESTED_ODT_RESTARTS.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+
 ## Published nested Word restarts — 20261211-1236.314
 
 PR #79 supports restart events in direct nested new-page Word scopes and measured preview. Parent return continues the child counter; the innermost event wins at a shared leading boundary. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](NESTED_WORD_RESTARTS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1236.314) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_RESTARTS.md).
