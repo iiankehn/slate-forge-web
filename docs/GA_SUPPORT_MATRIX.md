@@ -72,3 +72,7 @@ PR #74 fixes contents captions for reviewed headings, preserving originals and R
 ## Compatibility extension — 20261211-0449.300
 
 The user resumed the documented compatibility backlog beyond the earlier accepted baseline. PR #75 adds bounded nested new-page DOCX geometry via native flat runs, with explicit remaining refusals and unchanged editor/backup hierarchy. [Scope](NESTED_WORD_PAGE_SECTIONS.md) · [Accepted evidence](RELEASE_2026_12_11_NESTED_WORD_PAGES.md).
+
+## Compatibility extension — 20261211-0533.303
+
+PR #76 adds bounded continuous nested DOCX columns after the accepted GA baseline: text-only balanced columns with matching single-column parent page design and continuous restoration. Broader refusals remain explicit. [Scope](CONTINUOUS_NESTED_WORD_COLUMNS.md) · [Accepted evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md).

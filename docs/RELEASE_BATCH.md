@@ -1,5 +1,11 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published continuous nested Word columns — 20261211-0533.303
+
+PR #76 supports text-only balanced columns inside a single-column parent with matching page design. Entry and parent restoration remain continuous; editor/HTML/backup nesting stays intact while native Word reopens flat runs. [Scope](CONTINUOUS_NESTED_WORD_COLUMNS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0533.303) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md).
+
+Geometry-changing continuous scopes, multicolumn parents, objects/pagination, deeper continuous nesting, native review/numbering/clearing and sequential Word flow retain their limits. Continue the documented compatibility backlog under the December 11 user instruction, preserving originals, formats, fonts, origins, icon and mobile fixes. Capacity expansion stays deferred. Work solo with GitHub-owned verification, brief updates and no watcher.
+
 ## Published nested Word page sections — 20261211-0449.300
 
 PR #75 exports supported nested new-page sections as flat native Word runs, restoring parent paper, uniform margins, orientation, balanced columns and simple furniture. Original editor/HTML/backup nesting stays intact; native Word reopens flat runs. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-0449.300) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_PAGES.md).
