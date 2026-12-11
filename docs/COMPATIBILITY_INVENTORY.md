@@ -1,3 +1,5 @@
+> Current batch: [nested Word number styles](NESTED_WORD_NUMBER_STYLES.md), implemented but pending verification/publication. Other limits remain.
+
 > Current batch: [nested Word furniture](NESTED_WORD_FURNITURE.md), published as 20261211-1100.306, with verified parent restoration, current native import, measured browser preview and actual Writer rendering. Other limits remain.
 
 > December 11: [continuous nested Word columns](CONTINUOUS_NESTED_WORD_COLUMNS.md) are published as 20261211-0533.303 within matching single-column parent page design; text-only continuous entry/restoration passed native/browser/Office checks. [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_COLUMNS.md). Other documented limitations remain.

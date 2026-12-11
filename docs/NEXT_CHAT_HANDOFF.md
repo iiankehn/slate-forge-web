@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Nested Word number styles in progress — December 11, 2026
+
+Current compatibility batch: supported page-number styles in nested new-page Word sections, restoring parent/document styles without restarting the count. Originals retain their hierarchy; native Word reopens flat runs. Changed continuous styles, nested restarts, native review history and other existing limits remain. [Scope](NESTED_WORD_NUMBER_STYLES.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+
 ## Published nested Word furniture — 20261211-1100.306
 
 PR #77 supports independent header/footer clearing and page-number visibility in nested new-page Word sections, restoring the effective parent afterward. Clearing footer text keeps its number field unless explicitly hidden; hidden pages still count. Original editor/HTML/backup hierarchy stays intact; native Word reopens flat runs. [Scope](NESTED_WORD_FURNITURE.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-1100.306) · [Evidence](RELEASE_2026_12_11_NESTED_WORD_FURNITURE.md).
