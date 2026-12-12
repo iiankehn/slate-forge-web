@@ -742,3 +742,25 @@ for(const placement of ['right first-row','left later-row']){
   });
  });
 }
+
+for(const extension of ['png','jpg'])test('continuous Word 60% '+extension+' picture keeps measured width through native saved reload',async({page},testInfo)=>{
+ const src='data:image/'+(extension==='png'?'png':'jpeg')+';base64,'+(await fs.readFile('test/fixtures/odt-pictures/quadrants.'+extension)).toString('base64');
+ await continuousLayoutExchange(page,testInfo,{
+  name:'Inline grid '+extension,
+  body:'<p>Column text</p><img src="'+src+'" alt="Quadrant picture" data-image-width="60" data-image-wrap="none" data-image-placement="flow">',
+  preview:async page=>{
+   await expect(page.locator('.preview-page')).toHaveCount(1);
+   await expect(page.locator('.preview-page')).toContainText('Parent return');
+   const image=page.locator('.preview-object-columns img');
+   await expect(image).toHaveAttribute('data-image-width','60');
+   const delta=await image.evaluate(img=>{
+    const group=img.closest('.preview-object-columns');
+    if(!img.complete||!img.naturalWidth||!img.offsetWidth)return -1;
+    return Math.abs(img.offsetWidth-(group.clientWidth-parseFloat(getComputedStyle(group).columnGap))*.3);
+   });
+   expect(delta).toBeGreaterThanOrEqual(0);
+   expect(delta).toBeLessThanOrEqual(1);
+  },
+  current:async root=>{await expect(root.locator('.forge-section').nth(1).locator('img')).toHaveAttribute('data-image-width','60')}
+ });
+});
