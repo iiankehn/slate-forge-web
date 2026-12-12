@@ -82,7 +82,8 @@ export function createOdtStyles(content,stylesXML,Parser){
   const layouts=[...documents[0].getElementsByTagNameNS(ODT_NS.style,'page-layout')].filter(n=>attr(n,'style','name')===layoutName);
   if(layouts.length!==1||!['','all'].includes(attr(layouts[0],'style','page-usage')))return null;
   const props=layouts[0].getElementsByTagNameNS(ODT_NS.style,'page-layout-properties')[0];
-  if(!props||!['','1'].includes(attr(props,'style','num-format'))||props.getElementsByTagNameNS(ODT_NS.style,'columns').length)return null;
+  if(!props||!['','continue'].includes(attr(props,'style','first-page-number'))||
+     !['','1'].includes(attr(props,'style','num-format'))||props.getElementsByTagNameNS(ODT_NS.style,'columns').length)return null;
   for(const master of [cover,normal]){
    const footer=master.firstElementChild,p=footer?.firstElementChild;
    if(master.children.length!==1||!is(footer,'style','footer')||footer.attributes.length||
@@ -99,7 +100,7 @@ export function createOdtStyles(content,stylesXML,Parser){
   // Inspect the successor without marking a rejected chain as consumed.
   const page=masterLayout(next);
   usedMasters.delete(next);
-  if(!pageGeometrySupported(next)||!page.pageNumberingSupported||page.pageNumberStyle||
+  if(!geometryCache.get(next)||!page.pageNumberingSupported||page.pageNumberStyle||
      (attr(props,'style','print-orientation')||page.orientation)!==page.orientation)return null;
   return {first,page:{...page,hideFirstPageNumber:true}};
  }

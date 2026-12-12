@@ -60,7 +60,7 @@ for(const header of ['','Quarterly report'])test('blank cover number '+(header?'
    const editable=readHTMLDocument(exportHTMLDocument(result.html,'Report',settings),value=>value,Parser);
    assert.equal(editable.layout.hideFirstPageNumber,true);
    const doc={content:model,layout:settings};
-   assert.deepEqual(readWorkspaceBackup(createWorkspaceBackup({docs:[doc],trash:[]})).workspace.docs[0],doc);
+   assert.deepEqual(readWorkspaceBackup(createWorkspaceBackup({docs:[doc],trash:[]})).workspace.docs[0],JSON.parse(JSON.stringify(doc)));
   }
   assert.deepEqual({content:report,layout},original);
  }

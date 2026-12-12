@@ -33,6 +33,8 @@ test('recognize inherited assignment only with a single unambiguous decimal chai
   ['<text:page-number','Prefix <text:page-number'],
   ['<text:page-number','<text:page-number style:num-format="i"'],
   ['text:select-page="current"','text:select-page="previous"'],
+  ['<style:page-layout-properties','<style:page-layout-properties style:first-page-number="4"'],
+  ['<text:page-number','<text:page-number text:page-adjust="1"'],
   ['fo:margin="22mm"','fo:margin="60mm"'],
   ['style:page-layout-name="ForgePage"','style:page-layout-name="Another"']
  ])assert.ok(!change('styles',from,to).hideFirstPageNumber,to);
