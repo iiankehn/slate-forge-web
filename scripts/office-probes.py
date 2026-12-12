@@ -78,7 +78,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-width-center-png', 'nested-continuous-picture-width-center-jpeg', 'nested-continuous-picture-width-right-png', 'nested-continuous-picture-width-right-jpeg', 'nested-continuous-picture-width-png', 'nested-continuous-picture-width-jpeg', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-partial-span-right-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'first-page-numbering', 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-width-center-png', 'nested-continuous-picture-width-center-jpeg', 'nested-continuous-picture-width-right-png', 'nested-continuous-picture-width-right-jpeg', 'nested-continuous-picture-width-png', 'nested-continuous-picture-width-jpeg', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-partial-span-right-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
@@ -214,6 +214,11 @@ def run_case(key, spec, output):
             if 'page_markers' in spec:
                 for page, markers in zip(document, spec['page_markers']):
                     require(all(marker in ' '.join(page.get_text().split()) for marker in markers), 'Office explicit-break page content differs; see page-texts.json.')
+            if spec.get('hide_first_page_number'):
+                footer = [' '.join(word[4] for word in page.get_text('words') if word[1] > page.rect.height * .85)
+                          for page in document]
+                require(footer == ['', '2'], f'Expected blank first footer and page 2, found {footer}.')
+                print(f'First-page numbering footers: {footer}.')
             if 'page_field_values' in spec:
                 fields = [' '.join(word[4] for word in page.get_text('words')
                                    if word[1] > page.rect.height * .75 and (re.fullmatch(r'[0-9]+', word[4]) or spec.get('source_transform', '').endswith('-style') and word[4] == spec['page_field_values'][page.number]))
@@ -233,6 +238,8 @@ def run_case(key, spec, output):
                     require(identical, 'Office 144-DPI render changed; retained PDFs need review.')
                 checks.append(identical)
             pages.append({'width_points': a.rect.width, 'height_points': a.rect.height, 'pixel_identical': all(checks)})
+        if spec.get('hide_first_page_number'):
+            command(['node', str(ROOT / 'scripts/check-office-import.mjs'), str(app_input), key])
         native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
                                      str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         return {'input': spec['input'], 'model_transform': spec.get('model_transform'), 'exchange_format': exchange_format, 'render_reference': 'generated-docx' if exchange_format == 'docx' else 'transformed-odt' if spec.get('source_transform') else 'original-odt', 'odf13_parts_verified': validated_parts, 'native_import': native, 'pages': pages}
