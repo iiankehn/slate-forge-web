@@ -9,10 +9,11 @@ const child=(n,name)=>[...(n?.children||[])].find(c=>c.namespaceURI===W&&c.local
 // integer width to within half a twip. Do not pair pictures by media ID or order.
 function continuousPictureDesign(p,columnEMU){
  const props=child(p,'pPr'),drawing=all(p,'drawing');
- const alignment=attr(child(props,'jc'),'val');
+ const nativeAlignment=attr(child(props,'jc'),'val');
+ const alignment=({start:'left',end:'right'})[nativeAlignment]??nativeAlignment;
  if(p.localName!=='p'||drawing.length!==1||drawing[0].parentElement?.parentElement!==p||
-    all(p,'t').some(t=>t.textContent.trim())||child(props,'numPr')||
-    !['','left','start','center','right'].includes(alignment))return;
+    all(p,'t').some(t=>t.textContent.trim())||child(props,'numPr')||on(child(props,'bidi'))||
+    !['','left','center','right'].includes(alignment))return;
  const wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
  const inline=drawing[0].firstElementChild;
  if(inline?.namespaceURI!==wp||inline.localName!=='inline')return;

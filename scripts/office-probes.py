@@ -151,8 +151,6 @@ def run_case(key, spec, output):
             require((destination / (key + '.' + fmt)).is_file(), 'Office conversion produced no output.')
         documents = [fitz.open(case_output / folder / (key + '.pdf')) for folder in ['source-pdf', 'resaved-pdf', *(['normalized-pdf'] if spec.get('normalize') and exchange_format == 'odt' else [])]]
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
-        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
-                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         if 'inline_picture_width_percent' in spec:
             wp = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
             def inline_extent(path):
@@ -160,6 +158,10 @@ def run_case(key, spec, output):
                     root = etree.fromstring(archive.read('word/document.xml'), etree.XMLParser(resolve_entities=False, no_network=True))
                 inline = root.findall('.//' + wp + 'inline')
                 require(len(inline) == 1 and not root.findall('.//' + wp + 'anchor'), 'Expected one inline picture.')
+                w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+                paragraph = next(inline[0].iterancestors(w + 'p'))
+                justification = paragraph.find(f'{w}pPr/{w}jc')
+                print(f'Inline picture paragraph alignment: {None if justification is None else justification.get(w + "val")}.')
                 return tuple(int(inline[0].find(wp + 'extent').get(axis)) for axis in ('cx', 'cy'))
             # Fixture uses A4 portrait, 22 mm margins, two columns and a 360-twip gutter.
             expected_width = ((210 - 44) * 36000 - 360 * 635) / 2 * spec['inline_picture_width_percent'] / 100
@@ -214,6 +216,8 @@ def run_case(key, spec, output):
                     require(identical, 'Office 144-DPI render changed; retained PDFs need review.')
                 checks.append(identical)
             pages.append({'width_points': a.rect.width, 'height_points': a.rect.height, 'pixel_identical': all(checks)})
+        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
+                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         return {'input': spec['input'], 'model_transform': spec.get('model_transform'), 'exchange_format': exchange_format, 'render_reference': 'generated-docx' if exchange_format == 'docx' else 'transformed-odt' if spec.get('source_transform') else 'original-odt', 'odf13_parts_verified': validated_parts, 'native_import': native, 'pages': pages}
 
 

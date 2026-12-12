@@ -743,24 +743,35 @@ for(const placement of ['right first-row','left later-row']){
  });
 }
 
-for(const extension of ['png','jpg'])test('continuous Word 60% '+extension+' picture keeps measured width through native saved reload',async({page},testInfo)=>{
+for(const extension of ['png','jpg'])for(const alignment of ['left','center','right'])test('continuous Word 60% '+alignment+' '+extension+' picture keeps measured alignment and width through native saved reload',async({page},testInfo)=>{
  const src='data:image/'+(extension==='png'?'png':'jpeg')+';base64,'+(await fs.readFile('test/fixtures/odt-pictures/quadrants.'+extension)).toString('base64');
  await continuousLayoutExchange(page,testInfo,{
-  name:'Inline grid '+extension,
-  body:'<p>Column text</p><img src="'+src+'" alt="Quadrant picture" data-image-width="60" data-image-wrap="none" data-image-placement="flow">',
+  name:'Inline grid '+alignment+' '+extension,
+  body:'<p>Column text</p><img src="'+src+'" alt="Quadrant picture" data-image-width="60" data-image-align="'+alignment+'" data-image-wrap="none" data-image-placement="flow">',
   preview:async page=>{
    await expect(page.locator('.preview-page')).toHaveCount(1);
    await expect(page.locator('.preview-page')).toContainText('Parent return');
    const image=page.locator('.preview-object-columns img');
    await expect(image).toHaveAttribute('data-image-width','60');
-   const delta=await image.evaluate(img=>{
+   await expect(image).toHaveAttribute('data-image-align',alignment);
+   const errors=await image.evaluate((img,alignment)=>{
     const group=img.closest('.preview-object-columns');
-    if(!img.complete||!img.naturalWidth||!img.offsetWidth)return -1;
-    return Math.abs(img.offsetWidth-(group.clientWidth-parseFloat(getComputedStyle(group).columnGap))*.3);
-   });
-   expect(delta).toBeGreaterThanOrEqual(0);
-   expect(delta).toBeLessThanOrEqual(1);
+    if(!img.complete||!img.naturalWidth||!img.offsetWidth)return null;
+    const groupRect=group.getBoundingClientRect(),rect=img.getBoundingClientRect();
+    const gap=parseFloat(getComputedStyle(group).columnGap)*groupRect.width/group.clientWidth;
+    const column=(groupRect.width-gap)/2, pictureWidth=column*.6;
+    const factor={left:0,center:.5,right:1}[alignment];
+    const first=groupRect.left+factor*(column-pictureWidth);
+    const positionError=Math.min(Math.abs(rect.left-first),Math.abs(rect.left-first-column-gap));
+    return [Math.abs(rect.width-pictureWidth),positionError];
+   },alignment);
+   expect(errors).not.toBeNull();
+   for(const error of errors)expect(error).toBeLessThanOrEqual(1);
   },
-  current:async root=>{await expect(root.locator('.forge-section').nth(1).locator('img')).toHaveAttribute('data-image-width','60')}
+  current:async root=>{
+   const picture=root.locator('.forge-section').nth(1).locator('img');
+   await expect(picture).toHaveAttribute('data-image-width','60');
+   await expect(picture).toHaveAttribute('data-image-align',alignment);
+  }
  });
 });
