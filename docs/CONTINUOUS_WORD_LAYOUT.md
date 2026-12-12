@@ -48,6 +48,8 @@ The independent [Writer control](https://github.com/iiankehn/slate-forge-web/act
 
 ## Right-side and later partial spans
 
+[Published verification for 20261212-1246.347](RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md).
+
 A three-cell table grid with automatic widths in a matching continuous two-column Word section can now use one right-side two-cell span in its first row or one left-side two-cell span in a later row. The adjacent cell remains editable and the merged row stays with its following data row.
 
 Separate Writer controls cover the [right-side first row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974332475) and [left-side later row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974500257). Each requires exact native spans, adjacent-cell text, one-page parent restoration, and identical generated and resaved DOCX pixels at 144 DPI. Node checks cover three native exchanges and HTML and backup preservation. Browser cases cover measured preview, download, reopen, saved reload, and original preservation.

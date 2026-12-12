@@ -1,5 +1,9 @@
 # Slate Forge development roadmap
 
+## Published Word partial span placements — 20261212-1246.347
+
+PR #88 supports a right-side first-row span or a left-side later-row span in a three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-and-later-partial-spans) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1246.347) · [Evidence](RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md).
+
 ## Published Word table partial span — 20261212-1213.344
 
 PR #87 supports a left two-cell span in the first row of a three-cell grid with automatic widths in matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#left-two-cell-span-in-a-three-cell-grid) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1213.344) · [Evidence](RELEASE_2026_12_12_WORD_PARTIAL_SPAN.md).

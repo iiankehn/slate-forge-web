@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261212-1213.344](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1213.344)** — Word table partial span. [Evidence](docs/RELEASE_2026_12_12_WORD_PARTIAL_SPAN.md).
+**Current web build: [20261212-1246.347](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1246.347)** — Word partial span placements. [Evidence](docs/RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 
