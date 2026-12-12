@@ -4,11 +4,11 @@ export const APP_MENUS=[
  ['File',[
   ['New document','new'],['Save as template…','saveTemplate'],['Open a file…','import'],['Save on this device','saveNow','Ctrl/⌘ S'],['Documents…','documents'],null,
   ['Export document…','export'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact'],['Print / Save as PDF…','export:print'],['Version history…','export:history'],['Duplicate document','export:duplicate'],null,
-  ['Export workspace backup','backup'],['Encrypted workspace backup…','encryptedBackup'],['Device storage…','deviceStorage'],['Encrypted recovery…','recovery'],['Recently deleted…','trash'],['End session…','end']]],
+  ['Export workspace backup','backup'],['Encrypted workspace backup…','encryptedBackup'],['Recently deleted…','trash'],['End session…','end']]],
  ['Edit',[
   ['Undo','command:undo','Ctrl/⌘ Z'],['Redo','command:redo','Ctrl/⌘ Shift Z'],null,['Cut','clipboard:cut','Ctrl/⌘ X'],['Copy','clipboard:copy','Ctrl/⌘ C'],['Paste · keep original','clipboard:paste','Ctrl/⌘ V'],['Paste · merge formatting','clipboard:merge'],['Paste · text only','clipboard:text','Ctrl/⌘ Shift V'],['Clear text formatting','clearFormatting'],['Find and replace','find','Ctrl/⌘ F'],['Select all text','selectAll','Ctrl/⌘ A'],['Command search…','commands','Ctrl/⌘ K']]],
  ['View',[
-  ['Paged editing','pagedEditing'],['Continuous editing','continuousEditing'],['Go to page…','goToPage'],['Previous page','previousPage'],['Next page','nextPage'],['Page preview…','pagePreview'],['Settings · Appearance…','appearance'],['Focus mode','focus'],['Document outline','outline'],['Documents…','documents'],null,['Fit page width','zoomFit'],['Zoom in','zoomIn'],['Zoom out','zoomOut'],['Actual size · 100%','zoomReset']]],
+  ['Paged editing','pagedEditing'],['Continuous editing','continuousEditing'],['Go to page…','goToPage'],['Previous page','previousPage'],['Next page','nextPage'],['Page preview…','pagePreview'],['Focus mode','focus'],['Document outline','outline'],['Documents…','documents'],null,['Fit page width','zoomFit'],['Zoom in','zoomIn'],['Zoom out','zoomOut'],['Actual size · 100%','zoomReset']]],
  ['Insert',[
   ['Image…','insert:image'],['Table','insert:table'],['Link…','link'],['Design canvas / drawing…','designCanvas'],null,
   ['Table of contents…','insert:insertTOC'],['Footnote…','insert:insertFootnote'],['Symbols and date…','insert:insertSymbol'],['Section / columns…','productivity:insertColumnSection'],null,
@@ -19,7 +19,11 @@ export const APP_MENUS=[
  ['Tools',[
   ['Word count and writing goal…','stats'],['Document checks…','documentChecks'],['Writing tools…','writingTools'],['Snippets and custom templates…','productivity'],['Design templates…','productivity:openDesignTemplates'],null,
   ['PDF & forms…','pdfTools'],['Scan & OCR…','ocrTools'],null,
-  ['Getting started…','gettingStarted'],['Offline preparation…','offlineTools'],['App status…','appStatus'],['Install app…','installApp'],['Workspace privacy…','privacy'],['Open-source licenses','licenses'],['Keyboard shortcuts…','shortcuts']]],
+  ['Workspace privacy…','privacy'],['Open-source licenses','licenses']]],
+ ['File → Settings',[
+  ['Appearance…','appearance'],['Device storage…','deviceStorage'],['Encrypted recovery…','recovery'],
+  ['Offline access…','offlineTools'],['App status…','appStatus'],['Install app…','installApp'],
+  ['Getting started…','gettingStarted'],['Keyboard shortcuts…','shortcuts']]],
  ['Review',[
   ['Comments and tracked changes…','reviewTools'],['Comment on selection…','reviewTools:addComment'],['Track changes settings…','reviewTools'],['Compare documents…','reviewTools:compareDocs'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact']]]
 ];

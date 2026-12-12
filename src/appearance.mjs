@@ -18,14 +18,14 @@ export function accentColors(value,dark){const original=normalizeAccent(value);l
 export function initAppearance(){const media=matchMedia('(prefers-color-scheme: dark)');const subscribers=new Set();
  let defaultView='continuous';
  try{if(localStorage.getItem('slate-forge.editor-view')==='paged')defaultView='paged'}catch{}
- let preference='system',accent='#286453',darkPage=false,saved=true;
+ let preference='system',accent='#286453',darkPage=false,saved=true,viewSaved=true;
  try{preference=normalizeUITheme(localStorage.getItem('document-studio.appearance'));const options=JSON.parse(localStorage.getItem('document-studio.preferences')||'{}');accent=normalizeAccent(options?.accent);darkPage=options?.darkPage===true}catch{}
  function apply(){const theme=resolveUITheme(preference,media.matches),colors=accentColors(accent,theme==='dark');document.body.dataset.uiTheme=theme;document.body.dataset.themePreference=preference;document.body.dataset.darkPage=String(darkPage&&theme==='dark');for(const [name,value] of Object.entries({'--accent':colors.accent,'--accent-contrast':colors.contrast,'--chosen-accent':accent}))document.body.style.setProperty(name,value);applyThemeChrome(document,theme,accent);document.body.dataset.uiPalette=preference;const palette=THEME_PRESETS[preference].colors;for(const name of ['bg','surface','panel','ink','muted','line']){if(palette)document.body.style.setProperty('--'+name,palette[name]);else document.body.style.removeProperty('--'+name)}if(palette){document.documentElement.style.backgroundColor=palette.surface;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',palette.surface)}for(const sync of subscribers)sync()}
- function persist(){saved=true;try{localStorage.setItem('document-studio.appearance',preference);localStorage.setItem('document-studio.preferences',JSON.stringify({accent,darkPage}))}catch{saved=false}apply();return saved}
- media.addEventListener('change',apply);apply();return {get:()=>preference,options:()=>({accent,darkPage,saved,defaultView}),
+ function persist(){saved=true;try{localStorage.setItem('document-studio.appearance',preference);localStorage.setItem('document-studio.preferences',JSON.stringify({accent,darkPage}))}catch{saved=false}apply();return saved&&viewSaved}
+ media.addEventListener('change',apply);apply();return {get:()=>preference,options:()=>({accent,darkPage,saved:saved&&viewSaved,defaultView}),
  subscribe(sync){subscribers.add(sync);return ()=>subscribers.delete(sync)},
  setDefaultView(value){
   defaultView=value==='paged'?'paged':'continuous';
-  try{localStorage.setItem('slate-forge.editor-view',defaultView);saved=true}catch{saved=false}
-  apply();return saved
+  try{localStorage.setItem('slate-forge.editor-view',defaultView);viewSaved=true}catch{viewSaved=false}
+  apply();return saved&&viewSaved
  },set(value){preference=normalizeUITheme(value);return persist()},setAccent(value){accent=normalizeAccent(value);return persist()},setDarkPage(value){darkPage=value===true;return persist()}}}

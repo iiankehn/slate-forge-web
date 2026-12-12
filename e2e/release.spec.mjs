@@ -965,6 +965,10 @@ test('File Settings previews, persists, and routes status and search without edi
  await expect(page.locator('#uiAccent')).toHaveValue('#2266aa');await expect(page.locator('#defaultEditorView')).toHaveValue('paged');
  await settingsCategory(page,'installApp');await expect(page.locator('#installState')).not.toBeEmpty();
  await settingsCategory(page,'recovery');await expect(page.locator('#createRecovery')).toBeVisible();
+ await page.locator('#openRecovery').click();await expect(page.locator('#settingsFeedback')).toContainText('Confirm replacing');
+ await page.locator('#createRecovery').click();await expect(page.locator('#dialog')).toBeHidden();
+ await expect(page.locator('#newRecoveryCode')).toBeFocused();await page.locator('#cancelRecovery').click();
+ await expect(page.locator('#newRecoveryCode')).toHaveCount(0);
  await settingsCategory(page,'gettingStarted');await expect(page.getByRole('button',{name:'Replay first-time setup'})).toBeVisible();
  await page.locator('#continueWriting').click();await page.locator('#connectionStatus').click();
  await expect(heading).toHaveText('App status');await expect(page.locator('#appSaveStatus')).not.toBeEmpty();
