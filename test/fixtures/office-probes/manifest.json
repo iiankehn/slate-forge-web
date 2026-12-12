@@ -2208,6 +2208,14 @@
           ]
         ]
       ]
+    ],
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Group heading",
+        "Portrait return",
+        "End of document"
+      ]
     ]
   },
   "word-nested-continuous-merged-three": {
@@ -2287,6 +2295,14 @@
             1
           ]
         ]
+      ]
+    ],
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Group heading",
+        "Portrait return",
+        "End of document"
       ]
     ]
   },
@@ -2385,6 +2401,14 @@
             1
           ]
         ]
+      ]
+    ],
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Group heading",
+        "Portrait return",
+        "End of document"
       ]
     ]
   }

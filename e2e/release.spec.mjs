@@ -639,3 +639,31 @@ test('continuous Word heading spans both cells above a vertical merge through sa
   current:checkTable
  });
 });
+
+for(const [width,later] of [[2,true],[3,false],[3,true]]){
+ const name='Continuous '+width+'-cell '+(later?'later':'first')+' group heading';
+ test(name+' survives measured preview and saved DOCX reopen',async({page},testInfo)=>{
+  const labels=width===2?['Left','Right']:['Left','Middle','Right'];
+  const opening=width===2?['Start','End']:['Start','Center','End'];
+  const dataRow=values=>'<tr>'+values.map(label=>'<td>'+label+'</td>').join('')+'</tr>';
+  const body='<table><tbody>'+(later?dataRow(opening):'')+
+   '<tr><td colspan="'+width+'">Group heading</td></tr>'+dataRow(labels)+'</tbody></table>';
+  const cells=values=>values.map(label=>[1,1,label]);
+  const expected=[[[1,width,'Group heading']],cells(labels)];
+  if(later)expected.unshift(cells(opening));
+  async function checkGrid(root){
+   const grid=await root.locator('table').evaluate(table=>[...table.rows].map(row=>
+    [...row.cells].map(cell=>[cell.rowSpan,cell.colSpan,cell.textContent])));
+   expect(grid).toEqual(expected);
+  }
+  await continuousLayoutExchange(page,testInfo,{
+   name,body:'<p>Column text</p>'+body,current:checkGrid,
+   preview:async page=>{
+    const preview=page.locator('.preview-page');
+    await expect(preview).toHaveCount(1);
+    await expect(preview).toContainText('Parent return');
+    await checkGrid(preview);
+   }
+  });
+ });
+}

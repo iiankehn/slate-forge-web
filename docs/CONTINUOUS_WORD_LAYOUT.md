@@ -14,6 +14,14 @@ Published as [20261212-0553.331](https://github.com/iiankehn/slate-forge-web/rel
 
 ## Two-cell heading follow-up
 
-In a matching two-column continuous child, a table with automatic widths can start with a single cell spanning both grid columns above at least one data row. Later rows can include vertical merges. The DOCX copy uses equal fixed grid widths and keeps the first row with the following row. That keep setting can appear on native reopen. The original nested model, editable HTML and backups retain the authored attributes. Later horizontal merges, wider grids with horizontal merges, and combined row and column spans in one cell remain refused.
+In a matching two-column continuous child, a table with automatic widths can start with a single cell spanning both grid columns above at least one data row. Later rows can include vertical merges. The DOCX copy uses equal fixed grid widths and keeps the first row with the following row. That keep setting can appear on native reopen. The original nested model, editable HTML and backups retain the authored attributes. This first release covered only the initial two-cell heading.
 
 [Writer controls and failed representations](../test/fixtures/office-probes/continuous-layout-evidence/README.md#two-cell-heading-follow-up) retain the original one-page requirement. [Published verification](RELEASE_2026_12_12_WORD_TABLE_HEADINGS.md) for build 20261212-1033.335.
+
+## Full-width group headings
+
+A table with automatic widths in a matching continuous two-column Word section can have one full-width group heading spanning two or three grid columns. The heading can appear first or later and must have a following row. DOCX export gives the heading “Keep with next” to preserve the parent return. That property can appear on native reopen. The original nested model retains its authored attributes.
+
+Partial spans, multiple horizontal merges in one table, merged final rows, spans across more than three columns, simultaneous horizontal and vertical spans on the same cell, and custom cell widths remain refused.
+
+Writer controls cover a [later two-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965333472), a [first three-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965450997) and a [later three-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965627260). Each requires a single portrait page, continuous 1/2/1 section restoration, exact native spans, matching text and identical generated/resaved DOCX pixels at 144 DPI. Browser tests cover measured preview, download, reopen, saved reload and preservation of the original. Node checks cover three exchanges and the original HTML and backup structure.
