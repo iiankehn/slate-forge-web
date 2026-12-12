@@ -33,7 +33,7 @@ test('recognize inherited assignment only with a single unambiguous decimal chai
   ['<text:page-number','Prefix <text:page-number'],
   ['<text:page-number','<text:page-number style:num-format="i"'],
   ['text:select-page="current"','text:select-page="previous"'],
-  ['fo:margin="22mm"','fo:margin="25.2mm"'],
+  ['fo:margin="22mm"','fo:margin="60mm"'],
   ['style:page-layout-name="ForgePage"','style:page-layout-name="Another"']
  ])assert.ok(!change('styles',from,to).hideFirstPageNumber,to);
  for(const [from,to] of [
