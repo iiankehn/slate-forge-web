@@ -1,4 +1,6 @@
-> Current batch: [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
+> Current batch: [continuous Word table headings](RELEASE_2026_12_12_WORD_TABLE_HEADINGS.md), published as 20261212-1033.335.
+
+Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 
 > Published December 11: [continuous nested Word pictures](CONTINUOUS_NESTED_WORD_PICTURES.md), published as 20261211-2055.324, with native/browser/actual Writer acceptance. Other limits remain.
 

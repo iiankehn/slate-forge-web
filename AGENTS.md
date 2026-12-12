@@ -1,5 +1,9 @@
 # Slate Forge web development
 
+## Published continuous Word table headings — 20261212-1033.335
+
+PR #84 supports a merged first row across a two-cell grid in a matching continuous two-column section, including vertical spans below. Word export keeps the heading with the next row. Other horizontal merges remain refused. [Scope](docs/CONTINUOUS_WORD_LAYOUT.md#two-cell-heading-follow-up) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1033.335) · [Evidence](docs/RELEASE_2026_12_12_WORD_TABLE_HEADINGS.md).
+
 ## Published continuous Word layout — 20261212-0553.331
 
 PR #83 adds vertical cell merges, direct paragraph keeps and page breaks, and plain footnotes in compatible continuous nested Word columns. The original document retains its nested structure. Horizontal merges remain refused. [Scope](docs/CONTINUOUS_WORD_LAYOUT.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-0553.331) · [Verification](docs/RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md).
