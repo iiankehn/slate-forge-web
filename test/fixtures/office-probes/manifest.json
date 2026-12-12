@@ -1,4 +1,49 @@
 {
+  "odt-cover-independent": {
+    "input": "test/fixtures/odt-cover-number/control.odt",
+    "pages": [
+      "portrait",
+      "portrait"
+    ],
+    "sections": [],
+    "markers": [
+      "Cover page",
+      "Report body"
+    ],
+    "pixel_identical": true,
+    "page_markers": [
+      [
+        "Cover page"
+      ],
+      [
+        "Report body"
+      ]
+    ],
+    "hide_first_page_number": true
+  },
+  "odt-cover-application": {
+    "input": "test/fixtures/odt-cover-number/control.odt",
+    "pages": [
+      "portrait",
+      "portrait"
+    ],
+    "sections": [],
+    "markers": [
+      "Cover page",
+      "Report body"
+    ],
+    "pixel_identical": true,
+    "page_markers": [
+      [
+        "Cover page"
+      ],
+      [
+        "Report body"
+      ]
+    ],
+    "hide_first_page_number": true,
+    "normalize": true
+  },
   "word-first-page-running-header": {
     "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
     "pages": [
