@@ -41,8 +41,11 @@ report['identical_144dpi'] = renders[0] == renders[1]
 print(json.dumps(report), flush=True)
 assert report['identical_144dpi']
 for view in (report['generated'], report['resaved']):
-    assert view['texts'] == ['Cover page Quarterly report', 'Report body Quarterly report 2'] and view['footers'] == ['', '2']
+    assert view['texts'] == ['Quarterly report Cover page', 'Quarterly report Report body 2'] and view['footers'] == ['', '2']
     assert view['headers'] == ['Quarterly report'] * 2
     assert view['first'] and {'default','first'}.issubset(view['references'])
 assert report['generated']['pages'] == report['resaved']['pages']
 assert report['generated']['positions'] == report['resaved']['positions']
+
+for path in (source, resaved):
+    subprocess.run(['node', 'scripts/check-office-import.mjs', str(path), 'word-first-page-running-header'],check=True)

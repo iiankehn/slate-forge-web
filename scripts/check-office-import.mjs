@@ -5,6 +5,8 @@ if(!spec)throw Error('Unknown Office probe.');
 const Parser=new JSDOM('').window.DOMParser,result=await (input.endsWith('.docx')?importDOCX(new Uint8Array(fs.readFileSync(input)),Parser):importODTDocument(new Uint8Array(fs.readFileSync(input)),Parser)),doc=new Parser().parseFromString(result.html,'text/html'),orientations=[...doc.querySelectorAll('section[data-forge-section]')].map(n=>JSON.parse(decodeURIComponent(n.getAttribute('data-forge-section'))).orientation);
 if(spec.hide_first_page_number&&(!result.layout?.pageNumbers||result.layout.hideFirstPageNumber!==true||result.layout.pageNumberStyle))
  throw Error('Native first-page number suppression differs.');
+if(spec.running_header&&result.layout?.header!==spec.running_header)
+ throw Error('Native running header text differs.');
 if(result.warnings.length)throw Error('Unexpected native import warnings: '+result.warnings.join('; '));
 if(JSON.stringify(orientations)!==JSON.stringify(spec.sections))throw Error('Native section orientations differ.');
 const sections=[...doc.querySelectorAll('section[data-forge-section]')].map(n=>JSON.parse(decodeURIComponent(n.getAttribute('data-forge-section'))));if(spec.columns&&JSON.stringify(sections.map(a=>a.columns))!==JSON.stringify(spec.columns))throw Error('Native column counts differ.');if(spec.flows&&JSON.stringify(sections.map(a=>a.columnFlow||'balance'))!==JSON.stringify(spec.flows))throw Error('Native column flow differs.');
