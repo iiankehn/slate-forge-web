@@ -4,7 +4,9 @@
 
 PR #91 supports one right-side two-cell span in a later non-final row of an automatic three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-partial-span-in-a-later-row) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1649.358) · [Evidence](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md).
 
-Next candidate is a one-page text-only sequential DOCX control for a two-column handout. Writer previously removed the sequential setting. Require the column reading order and explicit native layout to survive resave. [Documented gap](WORD_SECTION_FLOW.md).
+The [one-page sequential handout](WORD_SECTION_FLOW.md#one-page-sequential-handout-diagnostic) retained the 39/7 split and identical pixels, but Writer again removed the native flow declaration. Keep sequential DOCX export refused. Revisit only with a new native mechanism or evidence of changed Writer behavior.
+
+Next candidate is a two-page report with a hidden first-page number and a visible page 2. Limit the first control to a plain decimal footer, a single section and no restart. [First-page numbering gap](COMPATIBILITY_INVENTORY.md).
 
 ## Published Word inline picture alignment — 20261212-1610.354
 
