@@ -82,7 +82,7 @@ function blocks(nodes,ctx,list={},directSectionContent=false){return (nodes||[])
           ((row.content?.length===1&&row.content[0].attrs?.colspan===columns)||
            (columns===3&&row.content?.length===2&&
             ((row.content[0].attrs?.colspan===2&&(row.content[1].attrs?.colspan??1)===1)||
-             (index===0&&(row.content[0].attrs?.colspan??1)===1&&row.content[1].attrs?.colspan===2))))&&
+             ((row.content[0].attrs?.colspan??1)===1&&row.content[1].attrs?.colspan===2))))&&
           (ctx.nestedPlan||row.content[0].content?.some(paragraph=>paragraph.attrs?.keepWithNext)))
         : [];
       const horizontal=groupHeadings.some(Boolean);
