@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261212-1536.351](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1536.351)** — Word inline picture widths. [Evidence](docs/RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md).
+**Current web build: [20261212-1610.354](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1610.354)** — Word inline picture alignment. [Evidence](docs/RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

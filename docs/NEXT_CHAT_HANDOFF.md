@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published Word inline picture alignment — 20261212-1610.354
+
+PR #90 supports center and right alignment for direct inline rectangular PNG and JPEG pictures at 15–99% column width in matching continuous nested Word columns. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md#centered-and-right-aligned-inline-pictures) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1610.354) · [Evidence](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md).
+
 ## Published Word inline picture widths — 20261212-1536.351
 
 PR #89 preserves whole-percentage widths for direct left-aligned rectangular PNG and JPEG pictures without wrapping in matching continuous nested Word columns. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md#custom-width-native-exchange) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1536.351) · [Evidence](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md).

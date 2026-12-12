@@ -1,4 +1,4 @@
-> Current batch: [Word inline picture widths](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md), published as 20261212-1536.351.
+> Current batch: [Word inline picture alignment](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md), published as 20261212-1610.354.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 

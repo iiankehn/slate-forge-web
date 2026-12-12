@@ -29,3 +29,5 @@ DOCX places each picture inline in its own aligned paragraph. Writer rewrites ph
 Four independent 60% controls check measured PDF placement against either column, exact generated/resaved extents within the existing half-twip bound of the authored size, identical 144-DPI pixels, one-page parent restoration and native reopen. [Centered PNG](https://github.com/iiankehn/slate-forge-web/actions/runs/48994124920) · [Centered JPEG](https://github.com/iiankehn/slate-forge-web/actions/runs/48994127493) · [Right PNG](https://github.com/iiankehn/slate-forge-web/actions/runs/48994274214) · [Right JPEG](https://github.com/iiankehn/slate-forge-web/actions/runs/48994276584)
 
 Node checks preserve native alignment and width across three exchanges, plus the original editor model, HTML and backup. Browser checks measure picture width and horizontal position before export and after native reopen and saved reload. Full-column left-aligned and all prior exchange controls remain part of release verification.
+
+[Published verification for 20261212-1610.354](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md).

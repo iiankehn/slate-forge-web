@@ -1,6 +1,6 @@
 # Web build identifiers
 
-Current published build: **[20261212-1536.351](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1536.351)**, from accepted main run 48992397260. [Evidence](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md).
+Current published build: **[20261212-1610.354](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1610.354)**, from accepted main run 48995928836. [Evidence](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md).
 
 The user selected **`YYYYMMDD-HHMM.<build number>`** on December 10, 2026. Use UTC. This supersedes semantic release numbering and the earlier proposed descriptive-only naming. Product releases/tags use this identifier without a `v` prefix; a short descriptive subtitle may follow it.
 
