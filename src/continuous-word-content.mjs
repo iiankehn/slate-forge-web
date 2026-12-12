@@ -33,7 +33,7 @@ export function continuousWordContent(nodes,sectionColumns=2){
   return grid.every(row=>row.length===columns&&Array.from({length:columns},(_,x)=>row[x]===true).every(Boolean));
  }
  function writing(node,inTable=false,depth=0,parent=''){
-  if(node.type==='image'){const a=node.attrs||{};return depth===0&&!inTable&&/^data:image\/(png|jpeg);base64,/i.test(a.src||'')&&a.imagePlacement!=='page'&&!['left','right'].includes(a.imageWrap)&&(a.imageShape??'rectangle')==='rectangle'&&(a.imageAlign??'left')==='left'&&Number(a.imageWidth??100)===100}
+  if(node.type==='image'){const a=node.attrs||{};return depth===0&&!inTable&&/^data:image\/(png|jpeg);base64,/i.test(a.src||'')&&a.imagePlacement!=='page'&&!['left','right'].includes(a.imageWrap)&&(a.imageShape??'rectangle')==='rectangle'&&(a.imageAlign??'left')==='left'&&Number.isInteger(Number(a.imageWidth??100))&&Number(a.imageWidth??100)>=15&&Number(a.imageWidth??100)<=100}
   if(node.type==='footnote')return !inTable&&['paragraph','heading'].includes(parent);
   if(node.type==='pageBreak')return depth===0&&!inTable;
   if(!allowed.has(node.type))return false;
