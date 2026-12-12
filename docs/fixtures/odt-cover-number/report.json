@@ -1,0 +1,114 @@
+{
+  "generated": {
+    "masters": [
+      {
+        "name": "Cover",
+        "following": "Standard",
+        "fields": 0
+      },
+      {
+        "name": "Standard",
+        "following": null,
+        "fields": 1
+      }
+    ],
+    "native": {
+      "layout": {
+        "notePlacement": "end",
+        "headingColor": null,
+        "trackChanges": false,
+        "reviewAuthor": "Reviewer",
+        "language": "en-US",
+        "theme": "studio",
+        "size": "A4",
+        "orientation": "portrait",
+        "margin": 22,
+        "font": "Georgia",
+        "line": "1.65",
+        "header": "",
+        "footer": "",
+        "pageNumbers": false
+      },
+      "warnings": [
+        "Alternating or first-page ODT furniture was simplified to one page design.",
+        "Unsupported or unused ODT master pages were simplified to the document page design."
+      ],
+      "body": "Cover pageReport body"
+    },
+    "size": [
+      [
+        595.303955078125,
+        841.8897705078125
+      ],
+      [
+        595.303955078125,
+        841.8897705078125
+      ]
+    ],
+    "text": [
+      "Cover page",
+      "Report body 2"
+    ],
+    "footers": [
+      "",
+      "2"
+    ]
+  },
+  "resaved": {
+    "masters": [
+      {
+        "name": "Standard",
+        "following": null,
+        "fields": 1
+      },
+      {
+        "name": "Cover",
+        "following": "Standard",
+        "fields": 0
+      }
+    ],
+    "native": {
+      "layout": {
+        "notePlacement": "end",
+        "headingColor": null,
+        "trackChanges": false,
+        "reviewAuthor": "Reviewer",
+        "language": "en-US",
+        "theme": "studio",
+        "size": "A4",
+        "orientation": "portrait",
+        "margin": 22,
+        "font": "Georgia",
+        "line": "1.65",
+        "header": "",
+        "footer": "",
+        "pageNumbers": true
+      },
+      "warnings": [
+        "Alternating or first-page ODT furniture was simplified to one page design.",
+        "ODT page changes with formatted or complex furniture keep the document fallback.",
+        "ODT page changes outside supported text sections were simplified."
+      ],
+      "body": "Cover pageReport body"
+    },
+    "size": [
+      [
+        595.303955078125,
+        841.8897705078125
+      ],
+      [
+        595.303955078125,
+        841.8897705078125
+      ]
+    ],
+    "text": [
+      "Cover page",
+      "Report body 2"
+    ],
+    "footers": [
+      "",
+      "2"
+    ]
+  },
+  "identical_144dpi": true
+}
