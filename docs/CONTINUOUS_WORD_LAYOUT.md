@@ -61,3 +61,5 @@ Final-row spans, combinations with other merges in the same table, and custom ce
 An automatic three-cell grid in matching continuous two-column Word sections supports one two-cell span on either side of any non-final row. The adjacent cell remains editable, and the merged row stays with the following data row.
 
 The Writer control checks a right-side span between ordinary data rows, including the adjacent cell's text, the exact span grid, one-page parent restoration and identical 144-DPI generated/resaved pixels. Browser verification checks the measured preview, native download, reopen, and saved reload. Node verification checks three native exchanges and preservation of the editor model, HTML and backup. [Independent Writer exchange](https://github.com/iiankehn/slate-forge-web/actions/runs/48997884259)
+
+[Published verification for 20261212-1649.358](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md).

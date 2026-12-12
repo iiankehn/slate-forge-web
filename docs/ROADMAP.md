@@ -1,10 +1,14 @@
 # Slate Forge development roadmap
 
+## Published Word later right-side partial span — 20261212-1649.358
+
+PR #91 supports one right-side two-cell span in a later non-final row of an automatic three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-partial-span-in-a-later-row) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1649.358) · [Evidence](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md).
+
+Next candidate is a one-page text-only sequential DOCX control for a two-column handout. Writer previously removed the sequential setting. Require the column reading order and explicit native layout to survive resave. [Documented gap](WORD_SECTION_FLOW.md).
+
 ## Published Word inline picture alignment — 20261212-1610.354
 
 PR #90 supports center and right alignment for direct inline rectangular PNG and JPEG pictures at 15–99% column width in matching continuous nested Word columns. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md#centered-and-right-aligned-inline-pictures) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1610.354) · [Evidence](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md).
-
-Next candidate is one right-side two-cell span in a later row of an automatic three-cell grid with a following data row. [Remaining scope](CONTINUOUS_WORD_LAYOUT.md#right-side-and-later-partial-spans).
 
 ## Published Word inline picture widths — 20261212-1536.351
 

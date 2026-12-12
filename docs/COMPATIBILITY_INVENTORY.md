@@ -1,4 +1,4 @@
-> Current batch: [Word inline picture alignment](RELEASE_2026_12_12_WORD_PICTURE_ALIGNMENT.md), published as 20261212-1610.354.
+> Current batch: [Word later right-side partial span](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md), published as 20261212-1649.358.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 
