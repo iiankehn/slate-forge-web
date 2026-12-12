@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published Word inline picture widths — 20261212-1536.351
+
+PR #89 preserves whole-percentage widths for direct left-aligned rectangular PNG and JPEG pictures without wrapping in matching continuous nested Word columns. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md#custom-width-native-exchange) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1536.351) · [Evidence](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md).
+
 ## Published Word partial span placements — 20261212-1246.347
 
 PR #88 supports a right-side first-row span or a left-side later-row span in a three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-and-later-partial-spans) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1246.347) · [Evidence](RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md).

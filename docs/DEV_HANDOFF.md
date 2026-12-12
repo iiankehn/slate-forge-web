@@ -1,8 +1,10 @@
 # Slate Forge Web — DEV remote-computer handoff
 
-## Custom-width continuous Word pictures remain blocked
+## Published Word inline picture widths — 20261212-1536.351
 
-The 60% PNG and JPEG probes exported exact sizes and kept the parent return on one page. Writer changed both native extents on resave. The existing custom-width refusal remains active in release 20261212-1246.347. Resume with an extent and import representation for the retained fixtures. [Diagnostic and retained files](CONTINUOUS_NESTED_WORD_PICTURES.md#custom-width-diagnostic).
+PR #89 preserves whole-percentage widths for direct left-aligned rectangular PNG and JPEG pictures without wrapping in matching continuous nested Word columns. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md#custom-width-native-exchange) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1536.351) · [Evidence](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md).
+
+Next candidate is centered and right-aligned inline pictures, with independent Writer alignment and measured browser checks.
 
 ## Published Word partial span placements — 20261212-1246.347
 

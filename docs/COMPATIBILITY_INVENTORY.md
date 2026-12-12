@@ -1,4 +1,4 @@
-> Current batch: [Word partial span placements](RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md), published as 20261212-1246.347.
+> Current batch: [Word inline picture widths](RELEASE_2026_12_12_WORD_PICTURE_WIDTHS.md), published as 20261212-1536.351.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 
