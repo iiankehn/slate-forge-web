@@ -17,9 +17,9 @@ test('Word default eight-point paragraph spacing survives sanitization, editor r
 
 test('actual Writer loss of sequential setting remains authoritative while inactive furniture and eight-point spacing reopen',async()=>{for(const name of ['initial-input.docx','initial-writer-resaved.docx']){const result=await read(new Uint8Array(readFileSync(new URL('./fixtures/docx-section-flow/'+name,import.meta.url))));assert.deepEqual(result.warnings,[]);const sections=[...result.dom.querySelectorAll('section')];assert.deepEqual(sections.map(n=>attrs(n).columns),[2,3,2]);assert.ok(sections.every(n=>name==='initial-input.docx'?attrs(n).columnFlow==='sequential':!attrs(n).columnFlow));if(name==='initial-input.docx')assert.throws(()=>buildDocx(parse(result.html),result.layout,'Unreliable sequential Word'),/Sequential column flow/);assert.equal(result.layout.header,'Common header');assert.equal(result.layout.footer,'Common footer');assert.equal(result.layout.pageNumbers,true);assert.ok(result.dom.body.textContent.includes('Column layout preserves wrapped text.'));assert.equal(result.dom.body.textContent.includes('\uFFFC'),false)}});
 
-test('blank cover number survives repeated native exchanges, editable HTML and workspace backup',async()=>{
+for(const header of ['','Quarterly report'])test('blank cover number '+(header?'with running header ':'')+'survives repeated native exchanges, editable HTML and workspace backup',async()=>{
  const report={type:'doc',content:[p('Cover page'),{...p('Report body'),attrs:{pageBreakBefore:true}}]};
- const layout={pageNumbers:true,hideFirstPageNumber:true};
+ const layout={pageNumbers:true,hideFirstPageNumber:true,header};
  const original=structuredClone({content:report,layout});
  let model=report,settings=layout;
  for(let pass=0;pass<3;pass++){
@@ -27,12 +27,14 @@ test('blank cover number survives repeated native exchanges, editable HTML and w
   assert.deepEqual(result.warnings,[]);
   assert.equal(result.layout.pageNumbers,true);
   assert.equal(result.layout.hideFirstPageNumber,true);
+  assert.equal(result.layout.header,header);
   model=parse(result.html);
   settings=result.layout;
   assert.equal(model.content[1].attrs.pageBreakBefore,true);
   assert.equal(result.dom.body.textContent,'Cover pageReport body');
   const reopened=readHTMLDocument(exportHTMLDocument(result.html,'Report',settings),value=>value,Parser);
   assert.equal(reopened.layout.hideFirstPageNumber,true);
+  assert.equal(reopened.layout.header,header);
  }
  assert.deepEqual({content:report,layout},original);
  const backup=createWorkspaceBackup({docs:[original],trash:[]});
@@ -63,4 +65,20 @@ test('active even furniture and nonempty first footer retain native import fallb
  const even=await read(zipSync({...entries,'word/settings.xml':strToU8(settings)}));
  assert.ok(even.warnings.some(message=>message.includes('even-page furniture')));
  assert.equal(even.layout?.hideFirstPageNumber,undefined);
+});
+
+
+test('different first-page header text retains the DOCX import fallback',async()=>{
+ const report={type:'doc',content:[p('Cover'),{...p('Body'),attrs:{pageBreakBefore:true}}]};
+ const entries=unzipSync(await bytes(report,{pageNumbers:true,hideFirstPageNumber:true,header:'Quarterly report'}));
+ const doc=new Parser().parseFromString(strFromU8(entries['word/document.xml']),'application/xml');
+ const refs=[...doc.getElementsByTagNameNS(W,'headerReference')];
+ const first=refs.find(n=>n.getAttributeNS(W,'type')==='first');
+ const id=first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+ const rels=new Parser().parseFromString(strFromU8(entries['word/_rels/document.xml.rels']),'application/xml');
+ const path='word/'+[...rels.getElementsByTagNameNS('*','Relationship')].find(n=>n.getAttribute('Id')===id).getAttribute('Target');
+ entries[path]=strToU8(strFromU8(entries[path]).replace('Quarterly report','Cover-only header'));
+ const result=await read(zipSync(entries));
+ assert.ok(result.warnings.some(message=>message.includes('first-page header differs')));
+ assert.equal(result.layout?.hideFirstPageNumber,undefined);
 });

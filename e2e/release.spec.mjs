@@ -776,7 +776,7 @@ for(const extension of ['png','jpg'])for(const alignment of ['left','center','ri
  });
 });
 
-test('cover number stays hidden through measured preview, Word download and saved reload',async({page},testInfo)=>{
+for(const header of ['','Quarterly report'])test('cover number '+(header?'with running header ':'')+'stays hidden through measured preview, Word download and saved reload',async({page},testInfo)=>{
  await start(page);
  const file=testInfo.outputPath('cover-number.html');
  await fs.writeFile(file,exportHTMLDocument('<p>Cover page</p><p data-break-before="true">Report body</p>','Report',{}));
@@ -785,6 +785,7 @@ test('cover number stays hidden through measured preview, Word download and save
  await menu(page,'Layout','layout');
  await page.locator('#pageNumbers').check();
  await page.locator('#hideFirstPageNumber').check();
+ await page.locator('#headerText').fill(header);
  await page.locator('#applyLayout').click();
  await page.locator('#closePanel').click();
  await menu(page,'File','saveNow');
@@ -799,6 +800,7 @@ test('cover number stays hidden through measured preview, Word download and save
   await expect(pages).toHaveCount(2);
   await expect(pages.nth(0).locator('.preview-body')).toHaveText('Cover page');
   await expect(pages.nth(0).locator('.preview-footer')).toBeEmpty();
+  await expect(pages.locator('.preview-header')).toHaveText([header,header]);
   await expect(pages.nth(1).locator('.preview-body')).toHaveText('Report body');
   await expect(pages.nth(1).locator('.preview-page-number')).toHaveText('2');
   await page.locator('#closeDialog').click();
@@ -821,6 +823,7 @@ test('cover number stays hidden through measured preview, Word download and save
           original:state.docs.find(doc=>doc.id===id)};
  },original.id);
  expect(reopened.layout.hideFirstPageNumber).toBe(true);
+ expect(reopened.layout.header).toBe(header);
  expect(reopened.original.layout).toEqual(original.layout);
  expect(reopened.original.content).toEqual(original.content);
 });

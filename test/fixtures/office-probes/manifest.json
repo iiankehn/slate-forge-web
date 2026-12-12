@@ -1,4 +1,30 @@
 {
+  "word-first-page-running-header": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait",
+      "portrait"
+    ],
+    "sections": [],
+    "markers": [
+      "Cover page",
+      "Report body"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "normalized_format": "docx",
+    "model_transform": "first-page-running-header",
+    "page_markers": [
+      [
+        "Cover page"
+      ],
+      [
+        "Report body"
+      ]
+    ],
+    "hide_first_page_number": true,
+    "running_header": "Quarterly report"
+  },
   "word-first-page-numbering": {
     "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
     "pages": [
