@@ -2,6 +2,8 @@
 from pathlib import Path
 import json,subprocess,sys,time,tempfile,shutil
 import fitz,uno
+from lxml import etree
+from zipfile import ZipFile
 from com.sun.star.beans import PropertyValue
 
 def prop(name,value):
@@ -23,10 +25,13 @@ def exercise(desktop,dispatch,source,out):
         records={}
         results[path.stem]=records
         for action in ['pending','AcceptAllTrackedChanges','RejectAllTrackedChanges']:
+            with ZipFile(path) as bundle:
+                root=etree.fromstring(bundle.read('content.xml'))
+                before=[etree.QName(n).localname for n in root.findall('.//{*}changed-region/*')]
             doc=desktop.loadComponentFromURL(url(path),'_blank',0,(prop('Hidden',True),prop('MacroExecutionMode',0)))
             try:
                 changes=doc.getRedlines()
-                before=[changes.getByIndex(i).RedlineType for i in range(changes.Count)]
+                assert changes.Count==2
                 if action=='pending' and path==original:
                     doc.storeToURL(url(saved),(prop('FilterName','writer8'),))
                 if action!='pending':
@@ -45,6 +50,7 @@ def exercise(desktop,dispatch,source,out):
                     p.String='Edited tail'
                     records[action]['editable']=p.String=='Edited tail'
             finally:
+                del changes,paragraphs,p
                 doc.close(True)
     comparisons={}
     for action in results['source']:
@@ -55,7 +61,7 @@ def exercise(desktop,dispatch,source,out):
     (out/'report.json').write_text(json.dumps(dict(results=results,renders=comparisons),indent=2))
     for record in results.values():
         for action,check in record.items():
-            assert sorted(check['before'])==['Delete','Insert']
+            assert sorted(check['before'])==['deletion','insertion']
             if action=='pending':continue
             expected=['Collect notes','Approve draft' if action.startswith('Accept') else 'Review draft','Send report']
             assert check['after']==0 and check['editable'] and [p[0] for p in check['items']]==expected
@@ -64,7 +70,7 @@ def exercise(desktop,dispatch,source,out):
 
 with tempfile.TemporaryDirectory() as tmp:
     pipe='pipe,name=slateitem'
-    process=subprocess.Popen(['libreoffice','-env:UserInstallation='+url(Path(tmp)),'--headless','--accept='+pipe+';urp;StarOffice.ComponentContext'])
+    process=subprocess.Popen(['libreoffice','-env:UserInstallation='+url(Path(tmp)),'--headless','--norestore','--nodefault','--accept='+pipe+';urp;StarOffice.ComponentContext'])
     try:
         local=uno.getComponentContext()
         resolver=local.ServiceManager.createInstanceWithContext('com.sun.star.bridge.UnoUrlResolver',local)
