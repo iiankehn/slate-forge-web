@@ -20,6 +20,8 @@ In a matching two-column continuous child, a table with automatic widths can sta
 
 ## Full-width group headings
 
+[Published verification for 20261212-1109.338](RELEASE_2026_12_12_WORD_GROUP_HEADINGS.md).
+
 A table with automatic widths in a matching continuous two-column Word section can have one full-width group heading spanning two or three grid columns. The heading can appear first or later and must have a following row. DOCX export gives the heading “Keep with next” to preserve the parent return. That property can appear on native reopen. The original nested model retains its authored attributes.
 
 Partial spans, multiple horizontal merges in one table, merged final rows, spans across more than three columns, simultaneous horizontal and vertical spans on the same cell, and custom cell widths remain refused.

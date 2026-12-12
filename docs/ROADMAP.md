@@ -1,5 +1,9 @@
 # Slate Forge development roadmap
 
+## Published Word table group headings — 20261212-1109.338
+
+PR #85 supports one full-width heading before a data row in two- and three-cell grids within a matching continuous two-column section. The heading may appear first or later. [Scope](CONTINUOUS_WORD_LAYOUT.md#full-width-group-headings) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1109.338) · [Evidence](RELEASE_2026_12_12_WORD_GROUP_HEADINGS.md).
+
 ## Published continuous Word table headings — 20261212-1033.335
 
 PR #84 supports a merged first row across a two-cell grid in a matching continuous two-column section, including vertical spans below. Word export keeps the heading with the next row. Other horizontal merges remain refused. [Scope](CONTINUOUS_WORD_LAYOUT.md#two-cell-heading-follow-up) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1033.335) · [Evidence](RELEASE_2026_12_12_WORD_TABLE_HEADINGS.md).

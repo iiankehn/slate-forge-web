@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261212-1033.335](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1033.335)** — continuous Word table headings. [Evidence](docs/RELEASE_2026_12_12_WORD_TABLE_HEADINGS.md).
+**Current web build: [20261212-1109.338](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1109.338)** — Word table group headings. [Evidence](docs/RELEASE_2026_12_12_WORD_GROUP_HEADINGS.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 
