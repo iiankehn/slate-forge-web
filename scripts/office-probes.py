@@ -169,7 +169,7 @@ def run_case(key, spec, output):
             print(f'Inline extents in EMU: expected {expected}, generated {generated}, resaved {resaved}.')
             # Keep the physical target independent of the exporter. Only one
             # integer twip per axis can satisfy the original half-twip bound.
-            require(all(value % 635 == 0 for value in generated), 'Inline extent is off the twip grid.')
+            require(generated == tuple(round(value / 635) * 635 for value in expected), 'Inline extent is off the twip grid.')
             require(all(abs(a-b) <= 317 for a,b in zip(expected,generated)), 'Generated extent exceeds half a twip from authored size.')
             require(resaved == generated, 'Writer changed the normalized native extent.')
             require(all(abs(a-b) <= 317 for a,b in zip(expected,resaved)), 'Writer extent exceeds half a twip from authored size.')

@@ -112,6 +112,8 @@ function blocks(nodes,ctx,list={}){return (nodes||[]).flatMap(node=>{
       // dimensions independently so the aspect ratio does not compound rounding.
       const grid=ctx.continuousPicture&&design.imageWidth<100&&design.imageAlign==='left'&&
         design.imageWrap==='none'&&design.imageShape==='rectangle'&&['png','jpg'].includes(binary.type);
+      if(grid&&ctx.nestedPlan&&(width<ctx.contentWidth*design.imageWidth/100||Math.round(height*15)<1))
+        throw Error('The inline picture cannot fit at its chosen width in this continuous section.');
       const transformation=grid?{width:Math.round(width*15)/15,height:Math.round(height*15)/15}:{width,height};
       return [new Paragraph({alignment:({left:AlignmentType.LEFT,center:AlignmentType.CENTER,right:AlignmentType.RIGHT})[design.imageAlign],children:[new ImageRun({type:binary.type,data:binary.data,transformation,floating:design.imageWrap!=='none'?{horizontalPosition:{relative:HorizontalPositionRelativeFrom.COLUMN,align:design.imageWrap},verticalPosition:{relative:VerticalPositionRelativeFrom.PARAGRAPH,offset:0},wrap:{type:TextWrappingType.SQUARE},margins:{left:design.imageGap*9525,right:design.imageGap*9525,top:57150,bottom:95250},allowOverlap:false,layoutInCell:true}:undefined,altText:{title:node.attrs.alt||'Image',description:node.attrs.alt||'Image',name:'Image'}})]})];
     }
