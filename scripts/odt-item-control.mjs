@@ -11,7 +11,17 @@ if(mode==='generate'){
    type:'listItem',content:[{type:'paragraph',content:[{type:'text',text}]}]
   }))}]
  });
- const model={type:'doc',content:[revision('delete','Review draft'),revision('insert','Approve draft')]};
+ const paragraph=text=>({type:'paragraph',content:[{type:'text',text}]});
+ const cell=(...content)=>({type:'tableCell',content});
+ const row=(...content)=>({type:'tableRow',content});
+ const changed=['delete','insert'].map((kind,i)=>({
+  type:'blockRevision',attrs:revision(kind,'').attrs,content:[paragraph(i?'Approve draft':'Review draft')]
+ }));
+ const table={type:'table',content:[
+  row(cell(paragraph('Collect notes')),cell(...changed)),
+  row(cell(paragraph('Check dates')),cell(paragraph('Send report')))
+ ]};
+ const model={type:'doc',content:container==='cell'?[table]:[revision('delete','Review draft'),revision('insert','Approve draft')]};
  const original=structuredClone(model);
  writeFileSync(file,exportODT(model,{trackChanges:true}));
  assert.deepEqual(model,original);

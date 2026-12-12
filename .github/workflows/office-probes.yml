@@ -31,8 +31,22 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-fitz python3-lxml fonts-liberation fonts-crosextra-carlito
       - run: npm ci
-      - name: Verify the independent native table-cell witness
-        run: /usr/bin/python3 scripts/odt-item-probe.py test/fixtures/odt-cell/cell.odt office-results cell
+      - name: Actual editor exchange and rendered evidence
+        env:
+          PROBE_CASE: ${{ inputs.probe_case }}
+        run: /usr/bin/python3 scripts/office-probes.py --case "$PROBE_CASE" --output office-results
+      - name: Verify native list replacement and both Writer decisions
+        if: inputs.probe_case == 'all'
+        run: |
+          node scripts/odt-item-control.mjs "$RUNNER_TEMP/application.odt" generate
+          /usr/bin/python3 scripts/odt-item-probe.py test/fixtures/odt-item/item.odt office-results/item-independent
+          /usr/bin/python3 scripts/odt-item-probe.py "$RUNNER_TEMP/application.odt" office-results/item-application
+      - name: Verify one native table-cell replacement and both Writer decisions
+        if: inputs.probe_case == 'all'
+        run: |
+          node scripts/odt-item-control.mjs "$RUNNER_TEMP/cell-application.odt" generate cell
+          /usr/bin/python3 scripts/odt-item-probe.py test/fixtures/odt-cell/cell.odt office-results/cell-independent cell
+          /usr/bin/python3 scripts/odt-item-probe.py "$RUNNER_TEMP/cell-application.odt" office-results/cell-application cell
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
