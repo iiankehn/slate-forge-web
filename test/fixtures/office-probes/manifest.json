@@ -1,4 +1,51 @@
 {
+  "odt-cover-header-independent": {
+    "input": "test/fixtures/odt-cover-number/header-control.odt",
+    "pages": [
+      "portrait",
+      "portrait"
+    ],
+    "sections": [],
+    "markers": [
+      "Cover page",
+      "Report body"
+    ],
+    "pixel_identical": true,
+    "page_markers": [
+      [
+        "Cover page"
+      ],
+      [
+        "Report body"
+      ]
+    ],
+    "hide_first_page_number": true,
+    "running_header": "Quarterly report"
+  },
+  "odt-cover-header-application": {
+    "input": "test/fixtures/odt-cover-number/header-control.odt",
+    "pages": [
+      "portrait",
+      "portrait"
+    ],
+    "sections": [],
+    "markers": [
+      "Cover page",
+      "Report body"
+    ],
+    "pixel_identical": true,
+    "page_markers": [
+      [
+        "Cover page"
+      ],
+      [
+        "Report body"
+      ]
+    ],
+    "hide_first_page_number": true,
+    "running_header": "Quarterly report",
+    "normalize": true
+  },
   "odt-cover-independent": {
     "input": "test/fixtures/odt-cover-number/control.odt",
     "pages": [

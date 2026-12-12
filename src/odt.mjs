@@ -30,11 +30,11 @@ const mime='application/vnd.oasis.opendocument.text',esc=s=>String(s??'').replac
 const ns='xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"';
 export function exportODT(content,layout={},title='Document',images=new Map(),{editableDesigns=false,nativeDesigns=false,retainReviewHistory=false,reviewHTML='',Parser=globalThis.DOMParser}={}){
  const hideCover=layout?.pageNumbers===true&&layout.hideFirstPageNumber===true;
- if(hideCover&&(layout.header||layout.footer||(layout.pageNumberStyle&&layout.pageNumberStyle!=='decimal')||
+ if(hideCover&&((layout.header&&(layout.header!==layout.header.trim()||/[^\S ]| {2}/.test(layout.header)))||layout.footer||(layout.pageNumberStyle&&layout.pageNumberStyle!=='decimal')||
    layout.trackChanges||hasOdtReviewHistory(content)||!content.content?.length||
    content.content.some(p=>p.type!=='paragraph'||p.content?.some(n=>!['text','hardBreak'].includes(n.type)||
      n.marks?.some(mark=>!['bold','italic','underline','strike','textStyle','link'].includes(mark.type))))))
-  throw Error('To keep the first page number hidden in ODT, use plain paragraphs, decimal numbering and no header or footer text, or export DOCX or editable HTML.');
+  throw Error('To keep the first page number hidden in ODT, use plain paragraphs, decimal numbering and no footer text. Use the same plain running header throughout, or export DOCX or editable HTML.');
  if(retainReviewHistory&&hasOdtReviewHistory(content)){if(typeof reviewHTML!=='string'||!reviewHTML||reviewHTML.length>10000000||strToU8(reviewHTML).length>10000000)throw Error('ODT review retention needs the current HTML snapshot under 10 MB.');let projected=finalDocumentJSON(content);if(!projected?.content?.length)projected={type:'doc',content:[{type:'paragraph'}]};return retainOdtReview(exportODT(projected,{...layout,trackChanges:false},title,images,{editableDesigns,nativeDesigns}),reviewHTMLSnapshot(reviewHTML,images,{Parser,nativeDesigns,editableDesigns}),layout)}
  if(!hasOdtReviewHistory(content))content=sectionOutputDocument(content);
  validateSequentialSections(content);validateSectionRestarts(content,{allowNested:true});

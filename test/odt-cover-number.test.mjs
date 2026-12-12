@@ -44,3 +44,22 @@ test('recognize inherited assignment only with a single unambiguous decimal chai
   ['fo:break-before="page"','fo:break-before="page" style:page-number="3"']
  ])assert.ok(!change('content',from,to).hideFirstPageNumber,to);
 });
+
+test('require identical plain ODT running headers on both masters',()=>{
+ const data=fixture('header-control');
+ const layout=importODTDocument(data,Parser).layout;
+ assert.equal(layout.hideFirstPageNumber,true);
+ assert.equal(layout.header,'Quarterly report');
+ for(const header of [
+  '',
+  '<style:header><text:p>Cover only</text:p></style:header>',
+  '<style:header><text:p><text:span>Quarterly report</text:span></text:p></style:header>',
+  '<style:header-left><text:p>Quarterly report</text:p></style:header-left>',
+  '<style:header><text:p text:style-name="Missing">Quarterly report</text:p></style:header>'
+ ]){
+  const parts=unzipSync(data);
+  parts['styles.xml']=strToU8(strFromU8(parts['styles.xml']).replace(
+   '<style:header><text:p>Quarterly report</text:p></style:header>',header));
+  assert.equal(importODTDocument(zipSync(parts),Parser).layout.hideFirstPageNumber,undefined);
+ }
+});

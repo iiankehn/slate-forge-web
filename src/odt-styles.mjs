@@ -84,19 +84,35 @@ export function createOdtStyles(content,stylesXML,Parser){
   const props=layouts[0].getElementsByTagNameNS(ODT_NS.style,'page-layout-properties')[0];
   if(!props||!['','continue'].includes(attr(props,'style','first-page-number'))||
      !['','1'].includes(attr(props,'style','num-format'))||props.getElementsByTagNameNS(ODT_NS.style,'columns').length)return null;
-  for(const master of [cover,normal]){
-   const footer=master.firstElementChild,p=footer?.firstElementChild;
-   if(master.children.length!==1||!is(footer,'style','footer')||footer.attributes.length||
-      footer.children.length!==1||!is(p,'text','p')||footer.textContent.trim()!==p.textContent.trim()||
+  function furnitureParagraph(container){
+   const p=container?.firstElementChild;
+   if(!container||container.attributes.length||container.children.length!==1||
+      !is(p,'text','p')||container.textContent.trim()!==p.textContent.trim()||
       [...p.attributes].some(a=>!is(a,'text','style-name')))return null;
    const style=paragraph(p);
-   if(!style||style['style:master-page-name'])return null;
+   return style&&!style['style:master-page-name']?p:null;
+  }
+  const headers=[];
+  for(const master of [cover,normal]){
+   const children=[...master.children];
+   const footer=children.pop();
+   if(!is(footer,'style','footer')||children.length>1)return null;
+   if(children.length){
+    const header=children[0],p=is(header,'style','header')&&furnitureParagraph(header);
+    if(!p||p.children.length||!p.textContent||p.textContent.length>120||
+       p.textContent!==p.textContent.trim()||/[^\S ]| {2}/.test(p.textContent))return null;
+    headers.push(p);
+   }
+   const p=furnitureParagraph(footer);
+   if(!p)return null;
    if(master===cover){if(p.children.length||p.textContent)return null;continue}
    const field=p.firstElementChild;
    if(p.children.length!==1||!is(field,'text','page-number')||field.children.length||
       p.textContent!==field.textContent||!/^[0-9]*$/.test(field.textContent)||
       [...field.attributes].some(a=>!is(a,'text','select-page')&&!is(a,'text','page-adjust')&&!is(a,'style','num-format')))return null;
   }
+  if(headers.length&&(headers.length!==2||headers[0].textContent!==headers[1].textContent||
+     attr(headers[0],'text','style-name')!==attr(headers[1],'text','style-name')))return null;
   // Inspect the successor without marking a rejected chain as consumed.
   const page=masterLayout(next);
   usedMasters.delete(next);
