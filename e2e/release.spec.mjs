@@ -718,12 +718,12 @@ test('continuous Word partial first-row span preserves its adjacent cell after s
  });
 });
 
-for(const placement of ['right first-row','left later-row']){
+for(const placement of ['right first-row','left later-row','right later-row']){
  test('continuous Word '+placement+' span preserves its adjacent cell through saved reopen',async({page},testInfo)=>{
-  const right=placement==='right first-row';
+  const right=placement.startsWith('right ');
   const cells=right?[[1,1,'Adjacent value'],[1,2,'Span label']]:[[1,2,'Span label'],[1,1,'Adjacent value']];
   const grid=[cells,[[1,1,'Left data'],[1,1,'Middle data'],[1,1,'Right data']]];
-  if(!right)grid.unshift([[1,1,'Opening left'],[1,1,'Opening middle'],[1,1,'Opening right']]);
+  if(placement.endsWith('later-row'))grid.unshift([[1,1,'Opening left'],[1,1,'Opening middle'],[1,1,'Opening right']]);
   const rows=grid.map(row=>'<tr>'+row.map(([,span,text])=>'<td colspan="'+span+'">'+text+'</td>').join('')+'</tr>').join('');
   async function checkGrid(root){
    const actual=await root.locator('table').evaluate(table=>[...table.rows].map(row=>

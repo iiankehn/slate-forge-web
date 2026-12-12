@@ -46,12 +46,26 @@ test('merged headings retain spans, parent restoration and the original HTML and
  rightPartial.content[0].content.reverse();
  const laterPartial=structuredClone(partial);
  laterPartial.content.unshift(row(cell('Opening left'),cell('Opening middle'),cell('Opening right')));
- for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial,rightPartial,laterPartial]){
+ const rightLaterPartial=structuredClone(laterPartial);
+ rightLaterPartial.content[1].content.reverse();
+
+ const [opening,merged,following]=rightLaterPartial.content;
+ const verticalStart=row(cell('Tall',{rowspan:2}),cell('Opening middle'),cell('Opening right'));
+ const verticalEnd=row(cell('Next middle'),cell('Next right'));
+ for(const rows of [[opening,merged],[opening,merged,following,merged,following],
+                    [verticalStart,verticalEnd,merged,following]]){
+  const original=source([{type:'table',content:rows}]),before=structuredClone(original);
+  assert.throws(()=>buildDocx(original,layout,'Unsupported span'),/Continuous columns support/);
+  assert.deepEqual(original,before);
+ }
+
+ for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial,rightPartial,laterPartial,rightLaterPartial]){
   const original=source([p('Column text'),table]);
   const before=structuredClone(original);
   const host=window.document.createElement('div');
   const serializer=DOMSerializer.fromSchema(schema);
   host.append(serializer.serializeFragment(schema.nodeFromJSON(original).content,{document:window.document}));
+  const originalHTML=host.innerHTML;
   const expected=spans(host);
   const headingIndex=table.content.findIndex(row=>row.content.some(cell=>cell.attrs?.colspan>1));
   const cellIndex=table.content[headingIndex].content.findIndex(cell=>cell.attrs?.colspan>1);
@@ -76,6 +90,8 @@ test('merged headings retain spans, parent restoration and the original HTML and
    settings=result.layout;
   }
   assert.deepEqual(original,before);
+  host.replaceChildren(serializer.serializeFragment(schema.nodeFromJSON(original).content,{document:window.document}));
+  assert.equal(host.innerHTML,originalHTML);
   const backup=createWorkspaceBackup({docs:[{content:original}],trash:[]});
   assert.deepEqual(readWorkspaceBackup(backup).workspace.docs[0].content,before);
  }

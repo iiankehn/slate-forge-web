@@ -151,6 +151,23 @@ def run_case(key, spec, output):
             require((destination / (key + '.' + fmt)).is_file(), 'Office conversion produced no output.')
         documents = [fitz.open(case_output / folder / (key + '.pdf')) for folder in ['source-pdf', 'resaved-pdf', *(['normalized-pdf'] if spec.get('normalize') and exchange_format == 'odt' else [])]]
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
+        if 'table_cell_text' in spec:
+            w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+            for path in (app_input, case_output / 'resaved' / app_input.name):
+                with zipfile.ZipFile(path) as archive:
+                    root = etree.fromstring(archive.read('word/document.xml'), etree.XMLParser(resolve_entities=False, no_network=True))
+                tables = [[row.findall(w + 'tc') for row in table.findall(w + 'tr')]
+                          for table in root.findall(f'.//{w}body/{w}tbl')]
+                def span(cell):
+                    props = cell.find(w + 'tcPr')
+                    width = props.find(w + 'gridSpan') if props is not None else None
+                    require(props is None or props.find(w + 'vMerge') is None, 'Unexpected vertical merge.')
+                    return [1, int(width.get(w + 'val')) if width is not None else 1]
+                spans = [[[span(cell) for cell in row] for row in table] for table in tables]
+                texts = [[[''.join(cell.itertext(w + 't')) for cell in row] for row in table] for table in tables]
+                require(spans == spec['table_spans'] and texts == spec['table_cell_text'],
+                        f'Native span or cell text differs in {path.parent.name}/{path.name}: {spans} {texts}')
+                print(f'Native spans and cell text match in {path.parent.name}/{path.name}.')
         if 'inline_picture_width_percent' in spec:
             wp = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
             def inline_extent(path):
