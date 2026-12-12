@@ -1,5 +1,9 @@
 # Slate Forge development roadmap
 
+## Custom-width continuous Word pictures remain blocked
+
+The 60% PNG and JPEG probes exported exact sizes and kept the parent return on one page. Writer changed both native extents on resave. The existing custom-width refusal remains active in release 20261212-1246.347. Resume with an extent and import representation for the retained fixtures. [Diagnostic and retained files](CONTINUOUS_NESTED_WORD_PICTURES.md#custom-width-diagnostic).
+
 ## Published Word partial span placements — 20261212-1246.347
 
 PR #88 supports a right-side first-row span or a left-side later-row span in a three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-and-later-partial-spans) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1246.347) · [Evidence](RELEASE_2026_12_12_WORD_PARTIAL_PLACEMENTS.md).
