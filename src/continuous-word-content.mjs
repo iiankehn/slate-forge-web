@@ -13,11 +13,12 @@ export function continuousWordContent(nodes,sectionColumns=2){
     if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>100||y+height>rows.length)return false;
     verticalSpan ||= height>1;
     if(width>1){
-     const adjacent=rows[y].content[1];
-     const partial=y===0&&x===0&&width===2&&rows[y].content.length===2&&
+     const [first,second]=rows[y].content;
+     const adjacent=cell===first?second:first;
+     const partial=(x===0||(x===1&&y===0))&&width===2&&rows[y].content.length===2&&
        (adjacent.attrs?.colspan??1)===1&&(adjacent.attrs?.rowspan??1)===1;
      // Each full-width group heading must be followed by data.
-     if(sectionColumns!==2||(headingWidth&&(partialHeading||headingWidth!==width))||width>3||height!==1||
+     if(sectionColumns!==2||(headingWidth&&(partial||partialHeading||headingWidth!==width))||width>3||height!==1||
         (!partial&&rows[y].content.length!==1)||!rows[y+1]?.content?.length||
         rows[y+1].content.some(cell=>(cell.attrs?.colspan??1)>1))return false;
      partialHeading ||= partial;
