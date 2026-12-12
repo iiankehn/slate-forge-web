@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current compatibility batch: [Native ODT list item replacement](RELEASE_2026_12_12_ODT_LIST_ITEM.md), published as 20261212-2151.377.
+Current compatibility batch: [Native ODT table cell replacement](RELEASE_2026_12_12_ODT_TABLE_CELL.md), published as 20261212-2229.381.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 

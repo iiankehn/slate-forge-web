@@ -10,6 +10,12 @@ The native file contains one list. Its middle paragraph carries a deletion point
 
 The [independent witness](https://github.com/iiankehn/slate-forge-web/actions/runs/49028830919) and [application control](https://github.com/iiankehn/slate-forge-web/actions/runs/49029038615) test “Review draft” → “Approve draft” between “Collect notes” and “Send report”. Writer decides the original and resaved files separately. Pending, accepted and rejected pages each match their counterpart at 144 DPI. The source and Writer resave are in `test/fixtures/odt-item`. [Published checks](RELEASE_2026_12_12_ODT_LIST_ITEM.md) include both decisions, middle-item editing, native reopen, browser save/reload and Undo.
 
+## Single plain table-cell replacement
+
+A standalone rectangular table with automatic widths and unmerged body cells can carry one tracked replacement. Use one plain paragraph per unchanged cell and the same paragraph design on both sides of the replacement. The native file stores a deletion and insertion inside the edited cell. Current native wording and ranges determine the review on reopen. Writer may assign separate IDs. Accept All or Reject All applies both ranges to this isolated replacement.
+
+The independent 2×2 Writer witness and the application control preserve the cell grid, neighboring text and editability. Pending, accepted and rejected pages each retain exact text and identical 144-DPI renders through resave. The native fixtures are in `test/fixtures/odt-cell`. [Published verification](RELEASE_2026_12_12_ODT_TABLE_CELL.md).
+
 ## Supported behavior
 
 - Whole bullet/numbered lists, nested lists and explicit ordered starts from 1 to 100.
@@ -23,7 +29,7 @@ The importer validates all markers before consuming supported container ranges, 
 
 ## Explicit limits found during exchange
 
-- Other incomplete/list-item/cell/individual-row histories, nested review layers, object/field changes, moves and change notes remain unsupported. Whole-container revisions do not add row-level tracking.
+- Other incomplete list-item and cell histories, individual row histories, nested review layers, object/field changes, moves and change notes remain unsupported. Whole-container revisions do not add row-level tracking.
 - Unanchored whole-document, trailing container insertions and leading/trailing container deletions require decisions or DOCX/HTML. Independent deletions need a paragraph between their anchors: Writer merged adjacent records and introduced a blank paragraph in the initial probe.
 - A logical table column hidden inside merged cells in every row collapses in Writer. Such reviewed tables explicitly refuse native export. A table with a visible cell boundary in that column preserves its grid; a full ordinary row can provide that boundary.
 - List starts outside 1–100 and continuation without an explicit start value refuse. Unrepresented shapes, pictures and other embedded fields remain refused inside these native revisions.

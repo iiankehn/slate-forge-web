@@ -1,10 +1,15 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published native ODT table cell replacement — 20261212-2229.381
+
+PR #97 preserves one plain-text replacement in an ordinary unmerged table cell as native ODT review. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2229.381) · [Evidence](RELEASE_2026_12_12_ODT_TABLE_CELL.md).
+
+Defer broader structural ODT review until a concrete report or sample warrants it. Prioritize reproducible regressions in supported January workflows.
+
 ## Published native ODT list item replacement — 20261212-2151.377
 
 PR #96 exports a single tracked middle bullet replacement as native text suggestions. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2151.377) · [Evidence](RELEASE_2026_12_12_ODT_LIST_ITEM.md).
 
-Next candidate is native review of a single plain text replacement in one cell of a simple ODT table. Verify both Writer decisions, neighboring cells, grid and rendered pages before enabling export.
 
 ## Published ODT running header with cover numbering — 20261212-2110.374
 

@@ -1,5 +1,9 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published native ODT table cell replacement — 20261212-2229.381
+
+PR #97 preserves one plain-text replacement in an ordinary unmerged table cell as native ODT review. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2229.381) · [Evidence](RELEASE_2026_12_12_ODT_TABLE_CELL.md).
+
 ## Published native ODT list item replacement — 20261212-2151.377
 
 PR #96 exports a single tracked middle bullet replacement as native text suggestions. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2151.377) · [Evidence](RELEASE_2026_12_12_ODT_LIST_ITEM.md).
