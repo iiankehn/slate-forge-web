@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261212-1649.358](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1649.358)** — Word later right-side partial span. [Evidence](docs/RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md).
+**Current web build: [20261212-1737.363](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1737.363)** — First-page numbering. [Evidence](docs/RELEASE_2026_12_12_FIRST_PAGE_NUMBERING.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

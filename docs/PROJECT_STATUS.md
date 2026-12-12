@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current compatibility batch: [Word later right-side partial span](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md), published as 20261212-1649.358.
+Current compatibility batch: [First-page numbering](RELEASE_2026_12_12_FIRST_PAGE_NUMBERING.md), published as 20261212-1737.363.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 

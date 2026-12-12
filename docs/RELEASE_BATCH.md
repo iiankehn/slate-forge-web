@@ -1,5 +1,9 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published first-page numbering — 20261212-1737.363
+
+PR #92 hides the cover-page number and retains ongoing decimal numbering in a single-section DOCX report. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1737.363) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_NUMBERING.md).
+
 ## Published Word later right-side partial span — 20261212-1649.358
 
 PR #91 supports one right-side two-cell span in a later non-final row of an automatic three-cell grid within matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#right-side-partial-span-in-a-later-row) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1649.358) · [Evidence](RELEASE_2026_12_12_WORD_RIGHT_LATER_SPAN.md).
