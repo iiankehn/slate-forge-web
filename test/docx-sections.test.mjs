@@ -51,8 +51,12 @@ test('active even furniture and nonempty first footer retain native import fallb
  const id=first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
  const rels=new Parser().parseFromString(strFromU8(entries['word/_rels/document.xml.rels']),'application/xml');
  const path='word/'+[...rels.getElementsByTagNameNS('*','Relationship')].find(n=>n.getAttribute('Id')===id).getAttribute('Target');
- const footer=strFromU8(entries[path]).replace('</w:ftr>','<w:p><w:r><w:t>Distinct footer</w:t></w:r></w:p></w:ftr>');
- const complex=await read(zipSync({...entries,[path]:strToU8(footer)}));
+ const footer=new Parser().parseFromString(strFromU8(entries[path]),'application/xml');
+ const run=footer.createElementNS(W,'w:r'),text=footer.createElementNS(W,'w:t');
+ text.textContent='Distinct footer';
+ run.append(text);
+ footer.getElementsByTagNameNS(W,'p')[0].append(run);
+ const complex=await read(zipSync({...entries,[path]:strToU8(new w.XMLSerializer().serializeToString(footer))}));
  assert.ok(complex.warnings.some(message=>message.includes('first-page furniture')));
  assert.equal(complex.layout?.hideFirstPageNumber,undefined);
  const settings=strFromU8(entries['word/settings.xml']).replace(/<w:evenAndOddHeaders[^>]*\/>/,'').replace('</w:settings>','<w:evenAndOddHeaders/></w:settings>');
