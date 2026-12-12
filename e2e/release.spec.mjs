@@ -776,7 +776,7 @@ for(const extension of ['png','jpg'])for(const alignment of ['left','center','ri
  });
 });
 
-for(const [format,header] of [['docx',''],['docx','Quarterly report'],['odt','']])test('cover number '+(header?'with running header ':'')+'stays hidden through measured preview, '+format+' download and saved reload',async({page},testInfo)=>{
+for(const [format,header] of [['docx',''],['docx','Quarterly report'],['odt',''],['odt','Quarterly report']])test('cover number '+(header?'with running header ':'')+'stays hidden through measured preview, '+format+' download and saved reload',async({page},testInfo)=>{
  await start(page);
  const file=testInfo.outputPath('cover-number.html');
  await fs.writeFile(file,exportHTMLDocument('<p>Cover page</p><p data-break-before="true">Report body</p>','Report',{}));

@@ -214,7 +214,7 @@ def run_case(key, spec, output):
             if 'page_markers' in spec:
                 for page, markers in zip(document, spec['page_markers']):
                     require(all(marker in ' '.join(page.get_text().split()) for marker in markers), 'Office explicit-break page content differs; see page-texts.json.')
-            if spec.get('running_header'):
+            if spec.get('running_header') and exchange_format == 'docx':
                 headers = [' '.join(word[4] for word in page.get_text('words') if word[1] < 52) for page in document]
                 require(headers == [spec['running_header']] * len(spec['pages']), f'Running headers differ: {headers}.')
                 print(f'Running headers: {headers}.')
@@ -222,8 +222,17 @@ def run_case(key, spec, output):
                 if exchange_format == 'odt':
                     require(all(abs(page.rect.width - 595.30) < .1 and abs(page.rect.height - 841.89) < .1 for page in document),
                             'ODT cover report differs from A4 portrait geometry.')
-                    require([' '.join(page.get_text().split()) for page in document] == ['Cover page', 'Report body 2'],
-                            'Unexpected ODT cover report text.')
+                    header = spec.get('running_header', '')
+                    expected = [' '.join(filter(None, [header, body])) for body in ['Cover page', 'Report body 2']]
+                    require([' '.join(page.get_text(sort=True).split()) for page in document] == expected,
+                            'Unexpected ODT cover report header or body text.')
+                    if header:
+                        count = len(header.split())
+                        for page in document:
+                            words = page.get_text('words', sort=True)
+                            require(max(word[3] for word in words[:count]) < words[count][1],
+                                    'ODT running header must render above the body.')
+                        print(f'ODT running header rendered on both pages: {header}.')
                 footer = [' '.join(word[4] for word in page.get_text('words') if word[1] > page.rect.height * .85)
                           for page in document]
                 require(footer == ['', '2'], f'Expected blank first footer and page 2, found {footer}.')

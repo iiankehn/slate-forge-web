@@ -41,8 +41,7 @@ for(const header of ['','Quarterly report'])test('blank cover number '+(header?'
  assert.deepEqual(readWorkspaceBackup(backup).workspace.docs[0],original);
  assert.throws(()=>buildDocx(report,{...layout,pageNumberStyle:'upperRoman'},'Report'),/one section with decimal/);
  assert.throws(()=>buildDocx(source(),layout,'Report'),/one section with decimal/);
- if(header)assert.throws(()=>exportODT(report,layout),/DOCX or editable HTML/);
- else{
+ {
   for(const unsupported of [{footer:'Report'},{pageNumberStyle:'upperRoman'},{trackChanges:true}])
    assert.throws(()=>exportODT(report,{...layout,...unsupported}),/DOCX or editable HTML/);
   assert.throws(()=>exportODT(source(),layout),/DOCX or editable HTML/);
@@ -53,12 +52,14 @@ for(const header of ['','Quarterly report'])test('blank cover number '+(header?'
    assert.equal(result.layout.pageNumbers,true);
    assert.equal(result.layout.hideFirstPageNumber,true);
    assert.equal(result.layout.pageNumberStyle,undefined);
+   assert.equal(result.layout.header,header);
    assert.equal(new Parser().parseFromString(result.html,'text/html').body.textContent,'Cover pageReport body');
    model=parse(result.html);
    settings=result.layout;
    assert.equal(model.content[1].attrs.pageBreakBefore,true);
    const editable=readHTMLDocument(exportHTMLDocument(result.html,'Report',settings),value=>value,Parser);
    assert.equal(editable.layout.hideFirstPageNumber,true);
+   assert.equal(editable.layout.header,header);
    const doc={content:model,layout:settings};
    assert.deepEqual(readWorkspaceBackup(createWorkspaceBackup({docs:[doc],trash:[]})).workspace.docs[0],JSON.parse(JSON.stringify(doc)));
   }
