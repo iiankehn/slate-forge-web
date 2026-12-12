@@ -73,12 +73,14 @@ function blocks(nodes,ctx,list={}){return (nodes||[]).flatMap(node=>{
       const edge={style:BorderStyle.SINGLE,size:4,color:palette.border},none={style:BorderStyle.NONE,size:0,color:palette.border};
       const borders=design.tableStyle==='grid'?{top:edge,bottom:edge,left:edge,right:edge,insideHorizontal:edge,insideVertical:edge}:design.tableStyle==='striped'?{top:edge,bottom:edge,left:none,right:none,insideHorizontal:edge,insideVertical:none}:{top:none,bottom:none,left:none,right:none,insideHorizontal:none,insideVertical:none};
       const columns=Math.max(1,(node.content?.[0]?.content||[]).reduce((sum,cell)=>sum+(cell.attrs?.colspan||1),0));
-      // Writer can push the parent return onto another page unless this
-      // two-cell grid is fixed and its heading stays with the first data row.
-      const firstRow=node.content?.[0]?.content;
-      const mergedHeading=firstRow?.length===1&&firstRow[0].attrs?.colspan===2&&node.content.length>1;
-      const horizontal=ctx.continuousColumns&&mergedHeading&&
-        (ctx.nestedPlan||firstRow[0].content?.some(paragraph=>paragraph.attrs?.keepWithNext));
+      // Keep the group heading with its data row so Writer can balance
+      // the columns without pushing the parent return onto another page.
+      const headingIndex=ctx.continuousColumns&&(columns===2||columns===3)
+        ? node.content.findIndex((row,index)=>index<node.content.length-1&&
+          row.content?.length===1&&row.content[0].attrs?.colspan===columns&&
+          (ctx.nestedPlan||row.content[0].content?.some(paragraph=>paragraph.attrs?.keepWithNext)))
+        : -1;
+      const horizontal=headingIndex!==-1;
       const columnWidth=Math.floor(ctx.contentWidth*15/columns);
       const tableOptions=horizontal ? {
         layout:'fixed',columnWidths:Array(columns).fill(columnWidth),
@@ -87,7 +89,7 @@ function blocks(nodes,ctx,list={}){return (nodes||[]).flatMap(node=>{
       return [new Table({...tableOptions,borders,rows:(node.content||[]).map((row,index)=>new NativeRevisionRow({cantSplit:true,tableHeader:(row.content||[]).every(cell=>cell.type==='tableHeader'),children:(row.content||[]).map(cell=>{
         const header=cell.type==='tableHeader',previousHeader=ctx.headerCell,previousHeaderColor=ctx.headerColor;ctx.headerCell=header;ctx.headerColor=palette.accent;const width=ctx.contentWidth;ctx.contentWidth=Math.max(20,width*(cell.attrs?.colspan||1)/columns-2*TABLE_PADDING[design.tableDensity]);
         const previousMergeHeading=ctx.mergeHeading;
-        ctx.mergeHeading=horizontal&&index===0;
+        ctx.mergeHeading=index===headingIndex;
         const children=blocks(cell.content,ctx);
         ctx.mergeHeading=previousMergeHeading;
         ctx.contentWidth=width;ctx.headerCell=previousHeader;ctx.headerColor=previousHeaderColor;
