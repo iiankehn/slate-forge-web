@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published multiple Word table group headings — 20261212-1142.341
+
+PR #86 supports multiple full-width group headings in a single matching continuous Word table, including vertical data merges below each heading. [Scope](CONTINUOUS_WORD_LAYOUT.md#multiple-group-headings-in-one-table) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1142.341) · [Evidence](RELEASE_2026_12_12_MULTIPLE_WORD_GROUP_HEADINGS.md).
+
 ## Published Word table group headings — 20261212-1109.338
 
 PR #85 supports one full-width heading before a data row in two- and three-cell grids within a matching continuous two-column section. The heading may appear first or later. [Scope](CONTINUOUS_WORD_LAYOUT.md#full-width-group-headings) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1109.338) · [Evidence](RELEASE_2026_12_12_WORD_GROUP_HEADINGS.md).

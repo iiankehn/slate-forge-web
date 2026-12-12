@@ -1,4 +1,4 @@
-> Current batch: [Word table group headings](RELEASE_2026_12_12_WORD_GROUP_HEADINGS.md), published as 20261212-1109.338.
+> Current batch: [multiple Word table group headings](RELEASE_2026_12_12_MULTIPLE_WORD_GROUP_HEADINGS.md), published as 20261212-1142.341.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 

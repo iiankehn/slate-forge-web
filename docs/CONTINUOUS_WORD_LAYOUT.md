@@ -30,6 +30,8 @@ Writer controls cover a [later two-cell heading](https://github.com/iiankehn/sla
 
 ## Multiple group headings in one table
 
+[Published verification for 20261212-1142.341](RELEASE_2026_12_12_MULTIPLE_WORD_GROUP_HEADINGS.md).
+
 Matching continuous two-column Word sections can export multiple full-width group headings within one table with automatic widths. Each heading spans a two- or three-cell grid and is followed by a data row. Data rows can contain vertical merges. DOCX export keeps each heading with its next row.
 
 The independent Writer controls exercise [two-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968530777) and [three-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968648548). Both require two group headings, vertical data merges, exact native spans and text, continuous parent restoration on one page, and exact generated/resaved DOCX pixels at 144 DPI. Browser tests exercise measured preview, native download, reopen, saved reload, and original preservation. Node coverage includes three successive DOCX exchanges, original HTML and backup preservation, and rejection of consecutive headings.
