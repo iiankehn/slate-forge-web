@@ -6,3 +6,9 @@ These files retain failed representations, not relaxed accepted controls. `origi
 - Page breaks: isolated run 48936022610, artifact 16599854621, source 32eb713b3216af506a3f1c2f156beb4bd0380b4a. The three-run native assertion failed. Writer represented the two explicit page breaks as next-page native sections, yielding five current runs, columns 1/2/2/2/1, breaks false/false/true/true/false. The corrected active control requires exactly that native structure, zero remaining paragraph break attributes, the original three physical pages with exact per-page markers, and the original strict 144-DPI render policy. This preserves page semantics while accepting the actual editor’s canonical native representation.
 
 Original editor nesting is not rewritten. Actual Writer resaves reopen as flat native sections. Raw retained native files are regression inputs, not proof of a successful current release.
+
+## Two-cell heading follow-up
+
+[Fixed grid and cell widths alone](https://github.com/iiankehn/slate-forge-web/actions/runs/48962070439) failed the original single-page assertion. Artifact 16611358672 contains the generated and resaved files. Both PDFs put “Portrait return” and “End of document” on page two. The fixed-width files and extracted page text here preserve that failure.
+
+[Keeping the heading with the first data row](https://github.com/iiankehn/slate-forge-web/actions/runs/48962205425) passed the original policy. The [combined control](https://github.com/iiankehn/slate-forge-web/actions/runs/48962381298) adds a vertical merge below that heading. Both require one page, continuous restoration, exact spans, text and strict 144-DPI pixel equality.

@@ -619,3 +619,23 @@ test('continuous Word hard and paragraph page breaks preserve three physical pag
 test('continuous Word plain footnotes retain their text, order and page placement after native saved reload',async({page},testInfo)=>{
  await continuousLayoutExchange(page,testInfo,{name:'Continuous column footnotes',body:'<p>Column notes <sup data-forge-footnote="true" data-note-text="First%20column%20note">1</sup> and <sup data-forge-footnote="true" data-note-text="Second%20column%20note">2</sup></p>',preview:async page=>{await expect(page.locator('.preview-page')).toHaveCount(1);await expect(page.locator('.preview-page-notes .note-fragment')).toHaveText(['First column note','Second column note'])},current:async root=>{expect(await root.locator('[data-forge-footnote]').evaluateAll(nodes=>nodes.map(n=>decodeURIComponent(n.getAttribute('data-note-text'))))).toEqual(['First column note','Second column note'])}});
 });
+
+test('continuous Word heading spans both cells above a vertical merge through saved reopen',async({page},testInfo)=>{
+ const expected=[[[1,2,'Merged heading']],[[2,1,'Tall'],[1,1,'Top']],[[1,1,'Bottom']]];
+ async function checkTable(root){
+  const grid=await root.locator('table').evaluate(table=>[...table.rows].map(row=>
+   [...row.cells].map(cell=>[cell.rowSpan,cell.colSpan,cell.textContent])));
+  expect(grid).toEqual(expected);
+ }
+ await continuousLayoutExchange(page,testInfo,{
+  name:'Continuous merged heading',
+  body:'<p>Column text</p><table><tbody><tr><td colspan="2">Merged heading</td></tr><tr><td rowspan="2">Tall</td><td>Top</td></tr><tr><td>Bottom</td></tr></tbody></table>',
+  preview:async page=>{
+   const preview=page.locator('.preview-page');
+   await expect(preview).toHaveCount(1);
+   await expect(preview).toContainText('Parent return');
+   await checkTable(preview);
+  },
+  current:checkTable
+ });
+});
