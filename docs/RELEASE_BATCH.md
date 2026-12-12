@@ -1,5 +1,9 @@
 # Slate Forge navigation and writing batch · 2026-10-29
 
+## Published continuous Word layout — 20261212-0553.331
+
+PR #83 adds vertical cell merges, direct paragraph keeps and page breaks, and plain footnotes in compatible continuous nested Word columns. The original document retains its nested structure. Horizontal merges remain refused. [Scope](CONTINUOUS_WORD_LAYOUT.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-0553.331) · [Verification](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md).
+
 ## Published continuous nested Word pictures — 20261211-2055.324
 
 PR #82 supports direct full-column inline PNG/JPEG pictures in matching-design continuous nested Word columns. Pictures are rectangular, left aligned and unwrapped; parent restoration remains continuous. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2055.324) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).

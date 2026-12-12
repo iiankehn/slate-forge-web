@@ -100,3 +100,7 @@ PR #81 adds direct plain unmerged tables with automatic cell widths inside match
 ## Compatibility extension — 20261211-2055.324
 
 PR #82 adds direct full-column inline PNG/JPEG pictures inside matching-design continuous nested DOCX columns. Native picture retention, continuous boundaries and measured one-page flow are verified. Custom sizing/alignment/shapes, floating/page-positioned or embedded pictures retain their limits. [Scope](CONTINUOUS_NESTED_WORD_PICTURES.md) · [Evidence](RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).
+
+## Compatibility extension — 20261212-0553.331
+
+[Continuous Word layout](CONTINUOUS_WORD_LAYOUT.md) extends compatible continuous nested DOCX columns with vertical merges, direct keeps and breaks, and plain footnotes. [Published evidence](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md).

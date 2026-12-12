@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261211-2055.324](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2055.324)** — continuous nested Word pictures. [Evidence](docs/RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).
+**Current web build: [20261212-0553.331](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-0553.331)** — continuous Word layout. [Evidence](docs/RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

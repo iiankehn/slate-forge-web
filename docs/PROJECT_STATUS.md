@@ -1,6 +1,6 @@
-# Project status and remaining work — December 11, 2026
+# Project status and remaining work — December 12, 2026
 
-Current compatibility batch: [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), pending verification/publication. Earlier delivered batches and remaining compatibility limits are listed below.
+Current compatibility batch: [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 
 The user resumed substantive compatibility development on December 11. The GA matrix remains an accepted baseline; broader documented development is active again. Capacity expansion remains deferred.
 
