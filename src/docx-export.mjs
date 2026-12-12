@@ -111,7 +111,7 @@ function blocks(nodes,ctx,list={}){return (nodes||[]).flatMap(node=>{
       const design=normalizeImageDesign(node.attrs);const width=Math.min(ctx.contentWidth*design.imageWidth/100,(ctx.contentHeight-24)*binary.width/binary.height),height=width*binary.height/binary.width;
       // Word page geometry is in twips (15 per CSS pixel). Quantize both
       // dimensions independently so the aspect ratio does not compound rounding.
-      const grid=ctx.continuousPicture&&design.imageWidth<100&&design.imageAlign==='left'&&
+      const grid=ctx.continuousPicture&&design.imageWidth<100&&
         design.imageWrap==='none'&&design.imageShape==='rectangle'&&['png','jpg'].includes(binary.type);
       if(grid&&ctx.nestedPlan&&(width<ctx.contentWidth*design.imageWidth/100||Math.round(height*15)<1))
         throw Error('The inline picture cannot fit at its chosen width in this continuous section.');

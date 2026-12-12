@@ -7,18 +7,19 @@ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http:/
 const child=(n,name)=>[...(n?.children||[])].find(c=>c.namespaceURI===W&&c.localName===name),attr=(n,name)=>n?.getAttributeNS(W,name)||'',all=(n,name)=>[...(n?.getElementsByTagNameNS(W,name)||[])],on=n=>!!n&&!['false','0','off'].includes(attr(n,'val'));
 // Only infer a percentage when the physical extent identifies an authored
 // integer width to within half a twip. Do not pair pictures by media ID or order.
-function continuousPictureWidth(p,columnEMU){
+function continuousPictureDesign(p,columnEMU){
  const props=child(p,'pPr'),drawing=all(p,'drawing');
+ const alignment=attr(child(props,'jc'),'val');
  if(p.localName!=='p'||drawing.length!==1||drawing[0].parentElement?.parentElement!==p||
     all(p,'t').some(t=>t.textContent.trim())||child(props,'numPr')||
-    !['','left','start'].includes(attr(child(props,'jc'),'val')))return;
+    !['','left','start','center','right'].includes(alignment))return;
  const wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
  const inline=drawing[0].firstElementChild;
  if(inline?.namespaceURI!==wp||inline.localName!=='inline')return;
  const extent=inline.getElementsByTagNameNS(wp,'extent')[0],cx=Number(extent?.getAttribute('cx'));
  const percent=Math.round(cx*100/columnEMU);
  if(Number.isSafeInteger(cx)&&percent>=15&&percent<100&&
-    Math.abs(cx-Math.round(columnEMU*percent/100))<=317)return percent;
+    Math.abs(cx-Math.round(columnEMU*percent/100))<=317)return {percent,alignment:['center','right'].includes(alignment)?alignment:'left'};
 }
 // A temporary marker travels through Mammoth's existing paragraph transform.
 // It is allocated from unused style IDs and removed before any HTML is returned.
@@ -50,15 +51,15 @@ export function prepareWordSections(xml,files,Parser,warnings=[],hasHistory=fals
   const bodyEMU=((d.layout.orientation==='landscape'?h:w)-2*d.layout.margin)*36000;
   const columnEMU=(bodyEMU-(d.columns-1)*360*635)/d.columns;
   for(const p of d.nodes){
-   const percent=continuousPictureWidth(p,columnEMU);
-   if(!percent)continue;
+   const picture=continuousPictureDesign(p,columnEMU);
+   if(!picture)continue;
    let props=child(p,'pPr');
    if(!props){props=xml.createElementNS(W,'w:pPr');p.prepend(props)}
    let style=child(props,'pStyle');
    if(!style){style=xml.createElementNS(W,'w:pStyle');props.prepend(style)}
    let id;
    do{id='ForgeInlinePicture'+nextMarker++}while(ids.has(id));
-   pictures.set(id,{percent,original:attr(style,'val')});
+   pictures.set(id,{...picture,original:attr(style,'val')});
    style.setAttributeNS(W,'w:val',id);
   }
  }
