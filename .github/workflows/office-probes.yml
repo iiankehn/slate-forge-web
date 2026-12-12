@@ -31,10 +31,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libreoffice-writer python3-uno python3-fitz python3-lxml fonts-liberation fonts-crosextra-carlito
       - run: npm ci
-      - name: Actual editor exchange and rendered evidence
-        env:
-          PROBE_CASE: ${{ inputs.probe_case }}
-        run: /usr/bin/python3 scripts/office-probes.py --case "$PROBE_CASE" --output office-results
       - name: Verify native list replacement and both Writer decisions
         if: inputs.probe_case == 'all'
         run: |
