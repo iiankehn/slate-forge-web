@@ -1,0 +1,81 @@
+"""Check current native redlines and both Writer decisions on a flat bulleted list."""
+from pathlib import Path
+import json,subprocess,sys,time,tempfile,shutil
+import fitz,uno
+from com.sun.star.beans import PropertyValue
+
+def prop(name,value):
+    p=PropertyValue()
+    p.Name=name
+    p.Value=value
+    return p
+
+def url(path):
+    return path.resolve().as_uri()
+
+def exercise(desktop,dispatch,source,out):
+    results={}
+    out.mkdir(parents=True)
+    original=out/'source.odt'
+    shutil.copyfile(source,original)
+    saved=out/'resaved.odt'
+    for path in [original,saved]:
+        records={}
+        results[path.stem]=records
+        for action in ['pending','AcceptAllTrackedChanges','RejectAllTrackedChanges']:
+            doc=desktop.loadComponentFromURL(url(path),'_blank',0,(prop('Hidden',True),prop('MacroExecutionMode',0)))
+            try:
+                changes=doc.getRedlines()
+                before=[changes.getByIndex(i).RedlineType for i in range(changes.Count)]
+                if action=='pending' and path==original:
+                    doc.storeToURL(url(saved),(prop('FilterName','writer8'),))
+                if action!='pending':
+                    dispatch.executeDispatch(doc.CurrentController.Frame,'.uno:'+action,'',0,())
+                paragraphs=doc.Text.createEnumeration()
+                items=[]
+                while paragraphs.hasMoreElements():
+                    p=paragraphs.nextElement()
+                    items.append([p.String,p.NumberingLevel,p.NumberingStyleName])
+                records[action]=dict(before=before,after=changes.Count,items=items)
+                print(path,action,records[action],flush=True)
+                doc.storeToURL(url(out/(path.stem+'-'+action+'.pdf')),(prop('FilterName','writer_pdf_Export'),))
+                if action!='pending':
+                    doc.storeToURL(url(out/(path.stem+'-'+action+'.odt')),(prop('FilterName','writer8'),))
+                    doc.RecordChanges=False
+                    p.String='Edited tail'
+                    records[action]['editable']=p.String=='Edited tail'
+            finally:
+                doc.close(True)
+    comparisons={}
+    for action in results['source']:
+        left,right=[fitz.open(out/(key+'-'+action+'.pdf')) for key in results]
+        a,b=[doc[0].get_pixmap(matrix=fitz.Matrix(2,2),alpha=False) for doc in [left,right]]
+        comparisons[action]=dict(text=[doc[0].get_text() for doc in [left,right]],identical=len(left)==len(right)==1 and a.width==b.width and a.height==b.height and a.samples==b.samples)
+    print(comparisons)
+    (out/'report.json').write_text(json.dumps(dict(results=results,renders=comparisons),indent=2))
+    for record in results.values():
+        for action,check in record.items():
+            assert sorted(check['before'])==['Delete','Insert']
+            if action=='pending':continue
+            expected=['Collect notes','Approve draft' if action.startswith('Accept') else 'Review draft','Send report']
+            assert check['after']==0 and check['editable'] and [p[0] for p in check['items']]==expected
+            assert all(level==0 and style for _,level,style in check['items'])
+    assert all(c['identical'] and c['text'][0]==c['text'][1] for c in comparisons.values())
+
+with tempfile.TemporaryDirectory() as tmp:
+    pipe='pipe,name=slateitem'
+    process=subprocess.Popen(['libreoffice','-env:UserInstallation='+url(Path(tmp)),'--headless','--accept='+pipe+';urp;StarOffice.ComponentContext'])
+    try:
+        local=uno.getComponentContext()
+        resolver=local.ServiceManager.createInstanceWithContext('com.sun.star.bridge.UnoUrlResolver',local)
+        for _ in range(100):
+            try:
+                context=resolver.resolve('uno:'+pipe+';urp;StarOffice.ComponentContext')
+                break
+            except Exception:
+                time.sleep(.1)
+        service=lambda name:context.ServiceManager.createInstanceWithContext('com.sun.star.'+name,context)
+        exercise(service('frame.Desktop'),service('frame.DispatchHelper'),Path(sys.argv[1]),Path(sys.argv[2]))
+    finally:
+        process.terminate()
+        process.wait(timeout=15)
