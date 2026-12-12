@@ -1,0 +1,32 @@
+// Keep continuous Word scopes within the representation verified by the
+// native/browser/Office controls. Never rewrite or discard source nodes.
+export function continuousWordContent(nodes){
+ const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
+ function tableGrid(table){
+  const rows=table.content||[],grid=rows.map(()=>[]);let columns=0,occupied=0;
+  if(!rows.length)return false;
+  for(let y=0;y<rows.length;y++){
+   if(rows[y].type!=='tableRow')return false;let x=0;
+   for(const cell of rows[y].content||[]){
+    while(grid[y][x])x++;
+    const width=cell.attrs?.colspan??1,height=cell.attrs?.rowspan??1;
+    if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>100||height>100||y+height>rows.length)return false;
+    for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){if(++occupied>100000||grid[y+dy][x+dx])return false;grid[y+dy][x+dx]=true}
+    x+=width;
+   }
+   columns=Math.max(columns,grid[y].length);
+  }
+  if(!columns)return false;
+  return grid.every(row=>row.length===columns&&Array.from({length:columns},(_,x)=>row[x]===true).every(Boolean));
+ }
+ function writing(node,inTable=false,depth=0,parent=''){
+  if(node.type==='image'){const a=node.attrs||{};return depth===0&&!inTable&&/^data:image\/(png|jpeg);base64,/i.test(a.src||'')&&a.imagePlacement!=='page'&&!['left','right'].includes(a.imageWrap)&&(a.imageShape??'rectangle')==='rectangle'&&(a.imageAlign??'left')==='left'&&Number(a.imageWidth??100)===100}
+  if(node.type==='footnote')return !inTable&&['paragraph','heading'].includes(parent);
+  if(node.type==='pageBreak')return depth===0&&!inTable;
+  if(!allowed.has(node.type))return false;
+  if(['pageBreakBefore','keepTogether','keepWithNext'].some(key=>node.attrs?.[key]===true)&&(depth!==0||!['paragraph','heading'].includes(node.type)))return false;
+  if(node.type==='table'&&(inTable||depth!==0||!tableGrid(node)))return false;
+  return (node.content||[]).every(child=>writing(child,inTable||node.type==='table',depth+1,node.type));
+ }
+ return nodes.every(node=>writing(node));
+}

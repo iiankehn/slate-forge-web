@@ -1,5 +1,9 @@
 # Slate Forge web development
 
+## Continuous Word layout batch in progress — December 12, 2026
+
+The user requested larger related batches. Current scope combines valid merged cells, direct paragraph keep settings, direct hard/paragraph page breaks and plain footnotes outside tables in matching-design continuous nested Word columns. Native footnotes reopen as page notes. Existing picture bounds, custom cell widths, embedded pagination, inner scopes and review-history limits remain. [Scope](docs/CONTINUOUS_WORD_LAYOUT.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+
 ## Published continuous nested Word pictures — 20261211-2055.324
 
 PR #82 supports direct full-column inline PNG/JPEG pictures in matching-design continuous nested Word columns. Pictures are rectangular, left aligned and unwrapped; parent restoration remains continuous. Originals retain editor/HTML/backup hierarchy; native Word reopens flat runs. [Scope](docs/CONTINUOUS_NESTED_WORD_PICTURES.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261211-2055.324) · [Evidence](docs/RELEASE_2026_12_11_CONTINUOUS_WORD_PICTURES.md).

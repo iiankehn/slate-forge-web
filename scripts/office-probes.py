@@ -42,6 +42,25 @@ def select_cases(manifest, choice):
         if 'page_breaks' in spec:
             require(isinstance(spec['page_breaks'], list) and len(spec['page_breaks']) == len(spec['sections']) and
                     all(isinstance(value, bool) for value in spec['page_breaks']), 'Invalid native section breaks.')
+        if 'table_spans' in spec:
+            require(isinstance(spec['table_spans'], list) and 0 < len(spec['table_spans']) <= 10 and
+                    all(isinstance(rows, list) and 0 < len(rows) <= 100 and
+                        all(isinstance(cells, list) and 0 < len(cells) <= 100 and
+                            all(isinstance(span, list) and len(span) == 2 and
+                                all(type(value) is int and 1 <= value <= 100 for value in span) for span in cells)
+                            for cells in rows) for rows in spec['table_spans']), 'Invalid native table spans.')
+        if 'paragraph_keeps' in spec:
+            require(isinstance(spec['paragraph_keeps'], dict) and 0 < len(spec['paragraph_keeps']) <= 20 and
+                    all(isinstance(marker, str) and 0 < len(marker) <= 200 and isinstance(flags, list) and
+                        len(flags) == 3 and all(isinstance(value, bool) for value in flags)
+                        for marker, flags in spec['paragraph_keeps'].items()), 'Invalid paragraph keeps.')
+        if 'break_count' in spec:
+            require(type(spec['break_count']) is int and 1 <= spec['break_count'] <= 20, 'Invalid paragraph break count.')
+        if 'notes' in spec:
+            require(isinstance(spec['notes'], list) and 0 < len(spec['notes']) <= 20 and
+                    all(isinstance(value, str) and 0 < len(value) <= 4000 for value in spec['notes']), 'Invalid note control.')
+        if 'note_placement' in spec:
+            require(spec['note_placement'] in {'page', 'end'}, 'Invalid note placement.')
         if 'picture_count' in spec:
             require(type(spec['picture_count']) is int and 1 <= spec['picture_count'] <= 1000, 'Invalid native picture count.')
         if 'table_shapes' in spec:
@@ -54,7 +73,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
