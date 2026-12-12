@@ -54,4 +54,10 @@ A three-cell table grid with automatic widths in a matching continuous two-colum
 
 Separate Writer controls cover the [right-side first row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974332475) and [left-side later row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974500257). Each requires exact native spans, adjacent-cell text, one-page parent restoration, and identical generated and resaved DOCX pixels at 144 DPI. Node checks cover three native exchanges and HTML and backup preservation. Browser cases cover measured preview, download, reopen, saved reload, and original preservation.
 
-Right-side spans in later rows, final-row spans, combinations with other merges in the same table, and custom cell widths retain explicit refusal.
+Final-row spans, combinations with other merges in the same table, and custom cell widths retain explicit refusal.
+
+## Right-side partial span in a later row
+
+An automatic three-cell grid in matching continuous two-column Word sections supports one two-cell span on either side of any non-final row. The adjacent cell remains editable, and the merged row stays with the following data row.
+
+The Writer control checks a right-side span between ordinary data rows, including the adjacent cell's text, the exact span grid, one-page parent restoration and identical 144-DPI generated/resaved pixels. Browser verification checks the measured preview, native download, reopen, and saved reload. Node verification checks three native exchanges and preservation of the editor model, HTML and backup. [Independent Writer exchange](https://github.com/iiankehn/slate-forge-web/actions/runs/48997884259)

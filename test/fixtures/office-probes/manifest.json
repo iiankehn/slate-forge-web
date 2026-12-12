@@ -2975,6 +2975,141 @@
       ]
     ]
   },
+  "word-nested-continuous-partial-span-right-later": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Portrait return",
+      "End of document",
+      "Span label",
+      "Adjacent value",
+      "Left data",
+      "Middle data",
+      "Right data",
+      "Opening left",
+      "Opening middle",
+      "Opening right"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-partial-span-right-later",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "table_shapes": [
+      [
+        3,
+        2,
+        3
+      ]
+    ],
+    "table_spans": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ]
+    ],
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Span label",
+        "Adjacent value",
+        "Left data",
+        "Middle data",
+        "Right data",
+        "Portrait return",
+        "End of document",
+        "Opening left",
+        "Opening middle",
+        "Opening right"
+      ]
+    ],
+    "table_cell_text": [
+      [
+        [
+          "Opening left",
+          "Opening middle",
+          "Opening right"
+        ],
+        [
+          "Adjacent value",
+          "Span label"
+        ],
+        [
+          "Left data",
+          "Middle data",
+          "Right data"
+        ]
+      ]
+    ]
+  },
   "word-nested-continuous-picture-width-png": {
     "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
     "pages": [
