@@ -943,7 +943,9 @@ test('File Settings previews, persists, and routes status and search without edi
   await page.screenshot({path:testInfo.outputPath('settings-'+name+'.png')});
  };
  await page.locator('#document-content').fill('Keep this document intact.');
- await file.focus();await file.press('Enter');await page.locator('[data-home-page=Settings]').click();
+ await file.focus();await file.press('Enter');
+ const settings=page.locator('[data-home-page=Settings]');
+ await expect(settings).toBeInViewport({ratio:0.99});await settings.click();
  await expect(heading).toHaveText('Appearance');await expect(page.locator('#dialog')).toBeHidden();
  await page.locator('#uiTheme').selectOption('white');await capture('light');
  await page.locator('#uiTheme').selectOption('midnight');

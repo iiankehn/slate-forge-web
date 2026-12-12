@@ -521,3 +521,7 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  #settingsPanel .app-status-grid{grid-template-columns:1fr}
  #settingsPanel .shortcut-list p{flex-wrap:wrap;gap:6px}
 }
+@media(max-width:760px){
+ #workspaceHome .home-sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+ #workspaceHome .home-sidebar nav button{min-width:0;padding:6px 3px;min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+}
