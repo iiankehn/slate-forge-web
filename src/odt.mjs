@@ -21,7 +21,7 @@ import {nativeOdtCanvas,importNativeOdtCanvases} from './odt-native-designs.mjs'
 import {odtDesigns,importOdtDesigns} from './odt-designs.mjs';
 import {odtChanges,importOdtChanges} from './odt-changes.mjs';
 import {normalizeScene,sceneKey} from './design-model.mjs';
-import {odtBlockChanges} from './odt-block-changes.mjs';
+import {odtBlockChanges,projectOdtListReplacement} from './odt-block-changes.mjs';
 import {createOdtStyles,odtColor,odtAttr,ODT_NS} from './odt-styles.mjs';
 import {normalizeLayout,FONTS} from './document-model.mjs';
 import {imageExportKey} from './image-shapes.mjs';
@@ -37,6 +37,7 @@ export function exportODT(content,layout={},title='Document',images=new Map(),{e
   throw Error('To keep the first page number hidden in ODT, use plain paragraphs, decimal numbering and no footer text. Use the same plain running header throughout, or export DOCX or editable HTML.');
  if(retainReviewHistory&&hasOdtReviewHistory(content)){if(typeof reviewHTML!=='string'||!reviewHTML||reviewHTML.length>10000000||strToU8(reviewHTML).length>10000000)throw Error('ODT review retention needs the current HTML snapshot under 10 MB.');let projected=finalDocumentJSON(content);if(!projected?.content?.length)projected={type:'doc',content:[{type:'paragraph'}]};return retainOdtReview(exportODT(projected,{...layout,trackChanges:false},title,images,{editableDesigns,nativeDesigns}),reviewHTMLSnapshot(reviewHTML,images,{Parser,nativeDesigns,editableDesigns}),layout)}
  if(!hasOdtReviewHistory(content))content=sectionOutputDocument(content);
+ else content=projectOdtListReplacement(content);
  validateSequentialSections(content);validateSectionRestarts(content,{allowNested:true});
  layout=normalizeLayout(layout);const boundaries=odtBoundaryChanges(content,esc,layout),blockChanges=odtBlockChanges(content,esc,{boundaries});
  const designs=odtDesigns(editableDesigns&&!nativeDesigns);const files={},styles=[],pictures=[],styleCache=new Map(),nativePictures=odtPictureAssets(files,images);const pages=odtPages(layout,esc),contents=odtContents(content,layout,esc),comments=odtComments(content,esc),changes=odtChanges(content,esc,{trackChanges:layout.trackChanges,blockChanges});let nativeCanvases=0,nativeMarkup=0,tableContext=null,note=0,sectionDepth=0,sections=0,pendingMaster=hideCover?{name:'Cover'}:null,activeMaster='Standard',activeSection={columns:1,orientation:layout.orientation,...sectionGeometry({},layout)};
