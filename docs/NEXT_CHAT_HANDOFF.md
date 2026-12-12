@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published ODT cover numbering — 20261212-2036.371
+
+PR #94 preserves a blank cover number and ongoing decimal numbering in a single-section ODT paragraph report without header or footer text. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2036.371) · [Evidence](RELEASE_2026_12_12_ODT_COVER_NUMBER.md).
+
 ## Published running header with cover numbering — 20261212-1818.366
 
 PR #93 preserves the same plain running header on every page of a single-section DOCX report with a hidden cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1818.366) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md).

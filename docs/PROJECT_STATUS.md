@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current compatibility batch: [Running header with cover numbering](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md), published as 20261212-1818.366.
+Current compatibility batch: [ODT cover numbering](RELEASE_2026_12_12_ODT_COVER_NUMBER.md), published as 20261212-2036.371.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 

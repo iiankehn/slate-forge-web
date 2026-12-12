@@ -1,10 +1,15 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published ODT cover numbering — 20261212-2036.371
+
+PR #94 preserves a blank cover number and ongoing decimal numbering in a single-section ODT paragraph report without header or footer text. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2036.371) · [Evidence](RELEASE_2026_12_12_ODT_COVER_NUMBER.md).
+
+Next candidate is the same plain running header on both ODT masters. Require matching native text, blank and 2 footers and unchanged Writer rendering before extending support.
+
 ## Published running header with cover numbering — 20261212-1818.366
 
 PR #93 preserves the same plain running header on every page of a single-section DOCX report with a hidden cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1818.366) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md).
 
-The [ODT cover-number diagnostic](FIRST_PAGE_NUMBERING.md#odt-cover-number-diagnostic) preserved blank and 2 footers and identical Writer renders. Native reopen lost suppression because the current import fallback uses master definition order. Keep the ODT refusal. A future bounded import task can resolve the first paragraph’s explicit master and its successor using the retained files.
 
 ## Published first-page numbering — 20261212-1737.363
 
