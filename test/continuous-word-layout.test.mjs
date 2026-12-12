@@ -9,7 +9,8 @@ test('vertical merged cells survive three sanitized continuous Word exchanges',a
 test('invalid merged grids, overlapping spans, custom widths and embedded tables still refuse without mutation',()=>{const invalid=[
  {type:'table',content:[row(cell('Left'),cell('Right')),row(cell('Later',{colspan:2}))]},
  {type:'table',content:[row(cell('Wide',{colspan:4})),row(cell('A'),cell('B'),cell('C'),cell('D'))]},
- {type:'table',content:[row(cell('A'),cell('B'),cell('C')),row(cell('A'),cell('Partial',{colspan:2})),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('A'),cell('B'),cell('C')),row(cell('A'),cell('Final partial',{colspan:2}))]},
+ {type:'table',content:[row(cell('Tall',{rowspan:2}),cell('B'),cell('C')),row(cell('B'),cell('C')),row(cell('A'),cell('Partial',{colspan:2})),row(cell('A'),cell('B'),cell('C'))]},
  {type:'table',content:[row(cell('Left span',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C')),row(cell('Left span',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
  {type:'table',content:[row(cell('Left span',{colspan:2}),cell('Tall',{rowspan:2})),row(cell('A'),cell('B'))]},
  {type:'table',content:[horizontal().content[0],...horizontal().content]},
@@ -48,16 +49,6 @@ test('merged headings retain spans, parent restoration and the original HTML and
  laterPartial.content.unshift(row(cell('Opening left'),cell('Opening middle'),cell('Opening right')));
  const rightLaterPartial=structuredClone(laterPartial);
  rightLaterPartial.content[1].content.reverse();
-
- const [opening,merged,following]=rightLaterPartial.content;
- const verticalStart=row(cell('Tall',{rowspan:2}),cell('Opening middle'),cell('Opening right'));
- const verticalEnd=row(cell('Next middle'),cell('Next right'));
- for(const rows of [[opening,merged],[opening,merged,following,merged,following],
-                    [verticalStart,verticalEnd,merged,following]]){
-  const original=source([{type:'table',content:rows}]),before=structuredClone(original);
-  assert.throws(()=>buildDocx(original,layout,'Unsupported span'),/Continuous columns support/);
-  assert.deepEqual(original,before);
- }
 
  for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial,rightPartial,laterPartial,rightLaterPartial]){
   const original=source([p('Column text'),table]);
