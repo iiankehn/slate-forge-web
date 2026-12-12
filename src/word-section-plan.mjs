@@ -19,7 +19,7 @@ export function nestedWordSectionPlan(doc,settings={}){
   if(depth>1&&!attrs.pageBreak){
    const keys=['size','margin','orientation','header','footer','pageNumbers'];
    if(parent.columns!==1||keys.some(key=>effective[key]!==parent[key])||(effective.pageNumberStyle||'decimal')!==(parent.pageNumberStyle||'decimal'))throw Error('Nested Word sections that change page design or have a multicolumn parent must start on a new page.');
-   if(!continuousWordContent(nodes))throw Error('Continuous columns support automatic cell widths, valid merged tables, direct paragraph keep and page-break settings, plain footnotes outside tables, and full-column inline PNG/JPEG pictures. Custom cell widths, embedded tables or pictures, floating or custom-size pictures, inner scopes and review history require another representation.');
+   if(!continuousWordContent(nodes))throw Error('Continuous columns support automatic cell widths, valid vertically merged tables, direct paragraph keep and page-break settings, plain footnotes outside tables, and full-column inline PNG/JPEG pictures. Horizontal merges, custom cell widths, embedded tables or pictures, floating or custom-size pictures, inner scopes and review history require another representation.');
   }
   const start=runs.length;let buffer=[],nextBreak=attrs.pageBreak;
   function flush(){if(!buffer.length)return;if(runs.length>=100)throw Error('Word supports up to 100 expanded page sections.');runs.push({nodes:buffer,attrs:sectionAttrs({...effective,...importedFurniture(effective,layout),pageBreak:nextBreak,pageNumberStyle:effective.pageNumberStyle||'decimal'})});buffer=[];nextBreak=true}

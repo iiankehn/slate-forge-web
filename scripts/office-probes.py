@@ -55,7 +55,12 @@ def select_cases(manifest, choice):
                         len(flags) == 3 and all(isinstance(value, bool) for value in flags)
                         for marker, flags in spec['paragraph_keeps'].items()), 'Invalid paragraph keeps.')
         if 'break_count' in spec:
-            require(type(spec['break_count']) is int and 1 <= spec['break_count'] <= 20, 'Invalid paragraph break count.')
+            require(type(spec['break_count']) is int and 0 <= spec['break_count'] <= 20, 'Invalid paragraph break count.')
+        if 'page_markers' in spec:
+            require(isinstance(spec['page_markers'], list) and len(spec['page_markers']) == len(spec['pages']) and
+                    all(isinstance(markers, list) and 0 < len(markers) <= 20 and
+                        all(isinstance(marker, str) and 0 < len(marker) <= 200 for marker in markers)
+                        for markers in spec['page_markers']), 'Invalid physical page markers.')
         if 'notes' in spec:
             require(isinstance(spec['notes'], list) and 0 < len(spec['notes']) <= 20 and
                     all(isinstance(value, str) and 0 < len(value) <= 4000 for value in spec['notes']), 'Invalid note control.')
@@ -144,13 +149,16 @@ def run_case(key, spec, output):
             command(['libreoffice', '-env:UserInstallation=' + profile.as_uri(), '--headless',
                      '--convert-to', fmt, '--outdir', str(destination), str(input_path)], env=env)
             require((destination / (key + '.' + fmt)).is_file(), 'Office conversion produced no output.')
-        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
-                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         documents = [fitz.open(case_output / folder / (key + '.pdf')) for folder in ['source-pdf', 'resaved-pdf', *(['normalized-pdf'] if spec.get('normalize') and exchange_format == 'odt' else [])]]
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
+        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
+                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         for document in documents:
             require(['landscape' if page.rect.width > page.rect.height else 'portrait' for page in document] == spec['pages'],
                     'Office page count/orientations changed.')
+            if 'page_markers' in spec:
+                for page, markers in zip(document, spec['page_markers']):
+                    require(all(marker in ' '.join(page.get_text().split()) for marker in markers), 'Office explicit-break page content differs; see page-texts.json.')
             if 'page_field_values' in spec:
                 fields = [' '.join(word[4] for word in page.get_text('words')
                                    if word[1] > page.rect.height * .75 and (re.fullmatch(r'[0-9]+', word[4]) or spec.get('source_transform', '').endswith('-style') and word[4] == spec['page_field_values'][page.number]))

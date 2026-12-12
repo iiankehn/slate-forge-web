@@ -2,7 +2,7 @@
 
 ## Continuous Word layout batch in progress — December 12, 2026
 
-The user requested larger related batches. Current scope combines valid merged cells, direct paragraph keep settings, direct hard/paragraph page breaks and plain footnotes outside tables in matching-design continuous nested Word columns. Native footnotes reopen as page notes. Existing picture bounds, custom cell widths, embedded pagination, inner scopes and review-history limits remain. [Scope](docs/CONTINUOUS_WORD_LAYOUT.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
+The user requested larger related batches. Current scope combines valid vertically merged cells, direct paragraph keep settings, direct hard/paragraph page breaks and plain footnotes outside tables in matching-design continuous nested Word columns. Native footnotes reopen as page notes. Existing picture bounds, custom cell widths, embedded pagination, inner scopes and review-history limits remain. [Scope](docs/CONTINUOUS_WORD_LAYOUT.md). GitHub verification/publication is pending. Work solo with brief updates and no watcher; preserve originals, storage/formats/fonts/origins/icon/mobile fixes and deferred capacity expansion.
 
 ## Published continuous nested Word pictures — 20261211-2055.324
 

@@ -10,7 +10,7 @@ export function continuousWordContent(nodes){
    for(const cell of rows[y].content||[]){
     while(grid[y][x])x++;
     const width=cell.attrs?.colspan??1,height=cell.attrs?.rowspan??1;
-    if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>100||height>100||y+height>rows.length)return false;
+    if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width!==1||height<1||height>100||y+height>rows.length)return false;
     for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){if(++occupied>100000||grid[y+dy][x+dx])return false;grid[y+dy][x+dx]=true}
     x+=width;
    }

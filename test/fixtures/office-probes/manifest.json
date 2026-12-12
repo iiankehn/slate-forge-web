@@ -1698,81 +1698,6 @@
     ],
     "picture_count": 1
   },
-  "word-nested-continuous-merged-horizontal": {
-    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
-    "pages": [
-      "portrait"
-    ],
-    "sections": [
-      "portrait",
-      "portrait",
-      "portrait"
-    ],
-    "markers": [
-      "Portrait opening",
-      "Landscape middle",
-      "Portrait return",
-      "End of document",
-      "Merged heading",
-      "Left value",
-      "Right value"
-    ],
-    "pixel_identical": true,
-    "normalize": true,
-    "sizes": [
-      "A4",
-      "A4",
-      "A4"
-    ],
-    "margins": [
-      22,
-      22,
-      22
-    ],
-    "normalized_format": "docx",
-    "model_transform": "nested-continuous-merged-horizontal",
-    "columns": [
-      1,
-      2,
-      1
-    ],
-    "flows": [
-      "balance",
-      "balance",
-      "balance"
-    ],
-    "page_breaks": [
-      false,
-      false,
-      false
-    ],
-    "table_shapes": [
-      [
-        1,
-        2
-      ]
-    ],
-    "table_spans": [
-      [
-        [
-          [
-            1,
-            2
-          ]
-        ],
-        [
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            1
-          ]
-        ]
-      ]
-    ]
-  },
   "word-nested-continuous-merged-vertical": {
     "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
     "pages": [
@@ -1913,6 +1838,8 @@
     "sections": [
       "portrait",
       "portrait",
+      "portrait",
+      "portrait",
       "portrait"
     ],
     "markers": [
@@ -1929,9 +1856,13 @@
     "sizes": [
       "A4",
       "A4",
+      "A4",
+      "A4",
       "A4"
     ],
     "margins": [
+      22,
+      22,
       22,
       22,
       22
@@ -1941,9 +1872,13 @@
     "columns": [
       1,
       2,
+      2,
+      2,
       1
     ],
     "flows": [
+      "balance",
+      "balance",
       "balance",
       "balance",
       "balance"
@@ -1951,16 +1886,31 @@
     "page_breaks": [
       false,
       false,
+      true,
+      true,
       false
     ],
     "paragraph_keeps": {
       "After paragraph break": [
         false,
         false,
-        true
+        false
       ]
     },
-    "break_count": 2
+    "break_count": 0,
+    "page_markers": [
+      [
+        "Before direct break"
+      ],
+      [
+        "After direct break"
+      ],
+      [
+        "After paragraph break",
+        "Portrait return",
+        "End of document"
+      ]
+    ]
   },
   "word-nested-continuous-footnotes": {
     "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
