@@ -167,7 +167,12 @@ def run_case(key, spec, output):
             generated = inline_extent(app_input)
             resaved = inline_extent(case_output / 'resaved' / app_input.name)
             print(f'Inline extents in EMU: expected {expected}, generated {generated}, resaved {resaved}.')
-            require(generated == expected, 'Generated inline picture extent differs.')
+            # Keep the physical target independent of the exporter. Only one
+            # integer twip per axis can satisfy the original half-twip bound.
+            require(all(value % 635 == 0 for value in generated), 'Inline extent is off the twip grid.')
+            require(all(abs(a-b) <= 317 for a,b in zip(expected,generated)), 'Generated extent exceeds half a twip from authored size.')
+            require(resaved == generated, 'Writer changed the normalized native extent.')
+            require(all(abs(a-b) <= 317 for a,b in zip(expected,resaved)), 'Writer extent exceeds half a twip from authored size.')
             require(all(abs(a-b) <= 317 for a,b in zip(generated,resaved)), 'Resaved inline picture extent differs beyond nearest-twip rounding.')
         for document in documents:
             require(['landscape' if page.rect.width > page.rect.height else 'portrait' for page in document] == spec['pages'],
