@@ -59,3 +59,62 @@ test('LibreOffice-resaved ODT honors the ODF recording default while retaining c
  for(const [value,expected]of [['false',false],['0',false],['true',true],['1',true]])assert.equal(reopen(modify(bytes,xml=>xml.getElementsByTagNameNS(TEXT,'tracked-changes')[0].setAttributeNS(TEXT,'text:track-changes',value))).layout.trackChanges,expected);
  assert.equal(reopen(exportODT(doc(p(t('No tracked store'))))).layout.trackChanges,false);
 });
+
+import {createWorkspaceBackup,readWorkspaceBackup} from '../src/workspace-backup.mjs';
+import {exportHTMLDocument,readHTMLDocument} from '../src/html-documents.mjs';
+
+function itemReplacement(){
+ const revision=(kind,middle)=>({
+  type:'blockRevision',attrs:attrs('bullet',kind),
+  content:[{type:'bulletList',content:['Collect notes',middle,'Send report'].map(text=>({
+   type:'listItem',content:[p(t(text))]
+  }))}]
+ });
+ return doc(revision('delete','Review draft'),revision('insert','Approve draft'));
+}
+
+test('native bulleted replacement preserves current wording, both decisions and original history',()=>{
+ const model=itemReplacement(),original=structuredClone(model);
+ const exported=exportODT(model,{trackChanges:true});
+ assert.equal(unzipSync(exported)['SlateForge/review.json'],undefined);
+ for(const input of [exported,...['item','resaved'].map(name=>readFileSync('test/fixtures/odt-item/'+name+'.odt'))]){
+  let data=input;
+  for(let pass=0;pass<3;pass++){
+   const {document,html,items,warnings}=reopen(data);
+   assert.deepEqual(warnings,[]);
+   assert.equal(document.firstChild.type.name,'bulletList');
+   assert.equal(document.childCount,1);
+   assert.equal(items.length,input===exported?1:2);
+   for(const accept of [true,false]){
+    const result=decide(document,accept).doc;
+    result.check();
+    assert.deepEqual(result.firstChild.content.content.map(item=>item.textContent),
+     ['Collect notes',accept?'Approve draft':'Review draft','Send report']);
+   }
+   const copy=readHTMLDocument(exportHTMLDocument(html,'List',{}),value=>value,Parser);
+   assert.match(copy.content,/data-forge-change/);
+   data=exportODT(document.toJSON());
+  }
+ }
+ const edited=modify(exported,xml=>{
+  xml.getElementsByTagNameNS(TEXT,'deletion')[0].getElementsByTagNameNS(TEXT,'p')[0].textContent='Revised original';
+ });
+ assert.equal(decide(reopen(edited).document,false).doc.firstChild.child(1).textContent,'Revised original');
+ assert.deepEqual(model,original);
+ const backup=createWorkspaceBackup({docs:[{content:model}],trash:[]});
+ assert.deepEqual(readWorkspaceBackup(backup).workspace.docs[0].content,original);
+});
+
+test('multiple edits, nested items, numbering, changed design and unrelated decisions retain refusal',()=>{
+ for(const edit of [
+  (list)=>{list.content[0].content[0].content[0].text='Different'},
+  (list)=>{list.content[1].content.push({type:'bulletList',content:[list.content[0]]})},
+  (list)=>{list.type='orderedList'},
+  (list)=>{list.content[1].content[0].attrs={indent:1}},
+  (_,revision)=>{revision.attrs.id='different'}
+ ]){
+  const model=itemReplacement();
+  edit(model.content[1].content[0],model.content[1]);
+  assert.throws(()=>exportODT(model),/ODT|structural|anchor/);
+ }
+});

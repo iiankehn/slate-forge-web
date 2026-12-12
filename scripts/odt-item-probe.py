@@ -20,6 +20,10 @@ def exercise(desktop,dispatch,source,out):
     out.mkdir(parents=True)
     original=out/'source.odt'
     shutil.copyfile(source,original)
+    schema=etree.RelaxNG(etree.parse('test/fixtures/office-probes/OpenDocument-v1.3-schema.rng'))
+    with ZipFile(source) as package:
+        for part in ['content.xml','styles.xml']:
+            schema.assertValid(etree.fromstring(package.read(part)))
     saved=out/'resaved.odt'
     for path in [original,saved]:
         records={}
@@ -38,8 +42,11 @@ def exercise(desktop,dispatch,source,out):
                     dispatch.executeDispatch(doc.CurrentController.Frame,'.uno:'+action,'',0,())
                 paragraphs=doc.Text.createEnumeration()
                 items=[]
+                middle=None
                 while paragraphs.hasMoreElements():
                     p=paragraphs.nextElement()
+                    if len(items)==1:
+                        middle=p
                     items.append([p.String,p.NumberingLevel,p.NumberingStyleName])
                 records[action]=dict(before=before,after=changes.Count,items=items)
                 print(path,action,records[action],flush=True)
@@ -47,10 +54,10 @@ def exercise(desktop,dispatch,source,out):
                 if action!='pending':
                     doc.storeToURL(url(out/(path.stem+'-'+action+'.odt')),(prop('FilterName','writer8'),))
                     doc.RecordChanges=False
-                    p.String='Edited tail'
-                    records[action]['editable']=p.String=='Edited tail'
+                    middle.String='Edited item'
+                    records[action]['editable']=middle.String=='Edited item'
             finally:
-                changes=paragraphs=p=None
+                changes=paragraphs=middle=p=None
                 doc.close(True)
             current=path if action=='pending' else out/(path.stem+'-'+action+'.odt')
             subprocess.run(['node','scripts/odt-item-control.mjs',current,action],check=True)
