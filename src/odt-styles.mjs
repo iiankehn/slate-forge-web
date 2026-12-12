@@ -55,9 +55,54 @@ export function createOdtStyles(content,stylesXML,Parser){
  }
  function pageGeometrySupported(name=attr(masters[0],'style','name')){masterLayout(name);return geometryCache.get(name)===true}
  function plainFurniture(name=attr(masters[0],'style','name')){const master=masters.find(n=>attr(n,'style','name')===name);if(!master||attr(master,'style','next-style-name')||masterLayout(name)?.pageNumberingSupported===false)return false;const pageName=attr(master,'style','page-layout-name'),page=[...documents[0].getElementsByTagNameNS(ODT_NS.style,'page-layout')].find(n=>attr(n,'style','name')===pageName),pageProps=page?.getElementsByTagNameNS(ODT_NS.style,'page-layout-properties')[0];if(!odtPageNumberStyle(attr(pageProps,'style','num-format')||'1',attr(pageProps,'style','num-letter-sync')))return false;for(const kind of ['header','footer']){const containers=[...master.children].filter(n=>n.localName===kind);if(containers.length>1)return false;const node=containers[0];if(!node)continue;const ps=[...node.getElementsByTagNameNS(ODT_NS.text,'p')];if(ps.length!==1||[...ps[0].attributes].length)return false;const numbers=[...ps[0].getElementsByTagNameNS(ODT_NS.text,'page-number')];if(numbers.length>(kind==='footer'?1:0))return false;for(const n of node.getElementsByTagName('*'))if(n.namespaceURI!==ODT_NS.text||!['p','page-number'].includes(n.localName))return false;for(const n of numbers)if(!['','current'].includes(attr(n,'text','select-page'))||!odtPageNumberStyle(attr(n,'style','num-format')||attr(pageProps,'style','num-format')||'1',attr(n,'style','num-letter-sync')||attr(pageProps,'style','num-letter-sync'))||!['','0'].includes(attr(n,'text','page-adjust')))return false;const copy=ps[0].cloneNode(true);for(const n of [...copy.getElementsByTagNameNS(ODT_NS.text,'page-number')])n.remove();const text=copy.textContent.trim();if(text.length>120||copy.textContent!==text+(kind==='footer'&&numbers.length&&text?' ':''))return false;}return ![...master.children].some(n=>['header-left','header-first','footer-left','footer-first'].includes(n.localName));}
+ // A first-page master is selected by paragraph style, never by declaration order.
+ function coverNumbering(root){
+  if(masters.length!==2)return null;
+  const is=(node,ns,name)=>node?.namespaceURI===ODT_NS[ns]&&node.localName===name;
+  const blocks=[...root.children].filter(n=>!is(n,'text','sequence-decls'));
+  if(!blocks.length||blocks.some(n=>!is(n,'text','p')))return null;
+  const paragraph=node=>{
+   const name=attr(node,'text','style-name');
+   if(!hasResolvedStyle('paragraph',name))return null;
+   const props=resolve('paragraph',name);
+   return !props['style:page-number']||props['style:page-number']==='auto'?props:null;
+  };
+  const first=blocks[0],name=paragraph(first)?.['style:master-page-name'];
+  if(!name||blocks.some((node,i)=>{
+   const props=paragraph(node);
+   return !props||(i&&props['style:master-page-name'])||[...node.getElementsByTagName('*')].some(child=>
+    child.namespaceURI!==ODT_NS.text||!['span','a','s','tab','line-break','soft-page-break'].includes(child.localName));
+  }))return null;
+  const cover=masters.find(n=>attr(n,'style','name')===name),next=attr(cover,'style','next-style-name');
+  const normal=masters.find(n=>attr(n,'style','name')===next);
+  if(!next||!normal||next===name||attr(normal,'style','next-style-name'))return null;
+  const layoutName=attr(normal,'style','page-layout-name');
+  if(!layoutName||attr(cover,'style','page-layout-name')!==layoutName)return null;
+  const layouts=[...documents[0].getElementsByTagNameNS(ODT_NS.style,'page-layout')].filter(n=>attr(n,'style','name')===layoutName);
+  if(layouts.length!==1||!['','all'].includes(attr(layouts[0],'style','page-usage')))return null;
+  const props=layouts[0].getElementsByTagNameNS(ODT_NS.style,'page-layout-properties')[0];
+  if(!props||!['','1'].includes(attr(props,'style','num-format'))||props.getElementsByTagNameNS(ODT_NS.style,'columns').length)return null;
+  for(const master of [cover,normal]){
+   const footer=master.firstElementChild,p=footer?.firstElementChild;
+   if(master.children.length!==1||!is(footer,'style','footer')||footer.attributes.length||
+      footer.children.length!==1||!is(p,'text','p')||footer.textContent.trim()!==p.textContent.trim()||
+      [...p.attributes].some(a=>!is(a,'text','style-name')))return null;
+   const style=paragraph(p);
+   if(!style||style['style:master-page-name'])return null;
+   if(master===cover){if(p.children.length||p.textContent)return null;continue}
+   const field=p.firstElementChild;
+   if(p.children.length!==1||!is(field,'text','page-number')||field.children.length||
+      p.textContent!==field.textContent||!/^[0-9]*$/.test(field.textContent)||
+      [...field.attributes].some(a=>!is(a,'text','select-page')&&!is(a,'text','page-adjust')&&!is(a,'style','num-format')))return null;
+  }
+  const page=masterLayout(next);
+  if(!pageGeometrySupported(next)||!page.pageNumberingSupported||page.pageNumberStyle||
+     (attr(props,'style','print-orientation')||page.orientation)!==page.orientation)return null;
+  return {first,page:{...page,hideFirstPageNumber:true}};
+ }
  function layout(){const {columns,...result}=masterLayout()||{};if(masters.some(master=>!usedMasters.has(attr(master,'style','name'))))warnings.add('Unsupported or unused ODT master pages were simplified to the document page design.');return normalizeLayout(result)}
 
  const lists=new Map();for(const doc of documents)for(const node of doc.getElementsByTagNameNS(ODT_NS.text,'list-style'))lists.set(attr(node,'style','name'),node);
  function isNumbered(name,level){const definition=lists.get(name),entry=[...(definition?.children||[])].find(n=>Number(attr(n,'text','level'))===level);return entry?.localName==='list-level-style-number'}
- return {markers:name=>documents.flatMap(doc=>[...doc.getElementsByTagNameNS(ODT_NS.draw,'marker')]).filter(node=>attr(node,'draw','name')===name),fontName:props=>(props['fo:font-family']||fonts.get(props['style:font-name'])||'Arial').replace(/^['"]|['"]$/g,''),resolve,graphicStyleProperties,hasGroupTextOverrides,combine,inline,paragraphAttrs,layout,masterLayout,pageGeometrySupported,plainFurniture,warnings,isNumbered};
+ return {markers:name=>documents.flatMap(doc=>[...doc.getElementsByTagNameNS(ODT_NS.draw,'marker')]).filter(node=>attr(node,'draw','name')===name),fontName:props=>(props['fo:font-family']||fonts.get(props['style:font-name'])||'Arial').replace(/^['"]|['"]$/g,''),resolve,graphicStyleProperties,hasGroupTextOverrides,combine,inline,paragraphAttrs,layout,coverNumbering,masterLayout,pageGeometrySupported,plainFurniture,warnings,isNumbered};
 }
