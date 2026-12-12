@@ -1,0 +1,252 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "columnSection",
+      "attrs": {
+        "columns": 1,
+        "orientation": "portrait",
+        "header": "",
+        "footer": "",
+        "pageBreak": true
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textDirection": "ltr",
+            "widowControl": true,
+            "keepTogether": false,
+            "keepWithNext": false,
+            "pageBreakBefore": false,
+            "paragraphSpacing": null,
+            "paragraphLine": "1.65",
+            "indent": 0
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "textStyle",
+                  "attrs": {
+                    "color": "",
+                    "fontSize": "12pt",
+                    "fontFamily": "Georgia"
+                  }
+                }
+              ],
+              "text": "Portrait opening"
+            }
+          ]
+        },
+        {
+          "type": "columnSection",
+          "attrs": {
+            "columns": 2,
+            "orientation": "portrait",
+            "header": "",
+            "footer": "",
+            "pageBreak": false
+          },
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "textDirection": "ltr",
+                "widowControl": true,
+                "keepTogether": false,
+                "keepWithNext": false,
+                "pageBreakBefore": false,
+                "paragraphSpacing": "6pt",
+                "paragraphLine": "1.65",
+                "indent": 0,
+                "level": 2
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "textStyle",
+                      "attrs": {
+                        "color": "rgb(37, 50, 47)",
+                        "fontSize": "21pt",
+                        "fontFamily": "Arial"
+                      }
+                    },
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Landscape middle"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "textDirection": "ltr",
+                "widowControl": true,
+                "keepTogether": false,
+                "keepWithNext": false,
+                "pageBreakBefore": false,
+                "paragraphSpacing": null,
+                "paragraphLine": "1.65",
+                "indent": 0
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "textStyle",
+                      "attrs": {
+                        "color": "",
+                        "fontSize": "12pt",
+                        "fontFamily": "Georgia"
+                      }
+                    }
+                  ],
+                  "text": "Wide page body"
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "textDirection": "ltr",
+                        "widowControl": true,
+                        "keepTogether": false,
+                        "keepWithNext": false,
+                        "pageBreakBefore": false,
+                        "paragraphSpacing": null,
+                        "paragraphLine": "1.65",
+                        "indent": 0
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "textStyle",
+                              "attrs": {
+                                "color": "",
+                                "fontSize": "12pt",
+                                "fontFamily": "Georgia"
+                              }
+                            }
+                          ],
+                          "text": "Landscape list item"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {},
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Before direct break"
+                }
+              ]
+            },
+            {
+              "type": "pageBreak"
+            },
+            {
+              "type": "paragraph",
+              "attrs": {},
+              "content": [
+                {
+                  "type": "text",
+                  "text": "After direct break"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "pageBreakBefore": true
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "After paragraph break"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textDirection": "ltr",
+            "widowControl": true,
+            "keepTogether": false,
+            "keepWithNext": false,
+            "pageBreakBefore": false,
+            "paragraphSpacing": null,
+            "paragraphLine": "1.65",
+            "indent": 0
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "textStyle",
+                  "attrs": {
+                    "color": "",
+                    "fontSize": "12pt",
+                    "fontFamily": "Georgia"
+                  }
+                }
+              ],
+              "text": "Portrait return"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textDirection": "ltr",
+            "widowControl": true,
+            "keepTogether": false,
+            "keepWithNext": false,
+            "pageBreakBefore": false,
+            "paragraphSpacing": null,
+            "paragraphLine": "1.65",
+            "indent": 0
+          },
+          "content": [
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "textStyle",
+                  "attrs": {
+                    "color": "",
+                    "fontSize": "12pt",
+                    "fontFamily": "Georgia"
+                  }
+                }
+              ],
+              "text": "End of document"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

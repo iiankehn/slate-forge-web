@@ -1,3 +1,4 @@
+import {continuousWordContent} from './continuous-word-content.mjs';
 import {normalizeLayout} from './document-model.mjs';
 import {sectionAttrs,sectionGeometry,sectionFurniture,sectionNumbering,importedFurniture} from './sections.mjs';
 // Word sections are flat. Expand supported direct child scopes into native
@@ -18,9 +19,7 @@ export function nestedWordSectionPlan(doc,settings={}){
   if(depth>1&&!attrs.pageBreak){
    const keys=['size','margin','orientation','header','footer','pageNumbers'];
    if(parent.columns!==1||keys.some(key=>effective[key]!==parent[key])||(effective.pageNumberStyle||'decimal')!==(parent.pageNumberStyle||'decimal'))throw Error('Nested Word sections that change page design or have a multicolumn parent must start on a new page.');
-   const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
-   function writing(node,inTable=false,depth=0){if(node.type==='image'){const a=node.attrs||{};return depth===0&&!inTable&&/^data:image\/(png|jpeg);base64,/i.test(a.src||'')&&a.imagePlacement!=='page'&&!['left','right'].includes(a.imageWrap)&&(a.imageShape??'rectangle')==='rectangle'&&(a.imageAlign??'left')==='left'&&Number(a.imageWidth??100)===100}if(!allowed.has(node.type)||['pageBreakBefore','keepTogether','keepWithNext'].some(key=>node.attrs?.[key]===true))return false;if(node.type==='table'&&(inTable||depth!==0))return false;if(['tableCell','tableHeader'].includes(node.type)&&((node.attrs?.colspan??1)!==1||(node.attrs?.rowspan??1)!==1||node.attrs?.colwidth))return false;return (node.content||[]).every(child=>writing(child,inTable||node.type==='table',depth+1))}
-   if(!nodes.every(node=>writing(node)))throw Error('Continuous columns support text, lists, plain unmerged tables with automatic cell widths, and full-column inline PNG/JPEG pictures. Embedded tables or pictures, floating or custom-size pictures, notes, nested sections and explicit pagination need a section that starts on a new page.');
+   if(!continuousWordContent(nodes))throw Error('Continuous columns support automatic cell widths, valid vertically merged tables, direct paragraph keep and page-break settings, plain footnotes outside tables, and full-column inline PNG/JPEG pictures. Horizontal merges, custom cell widths, embedded tables or pictures, floating or custom-size pictures, inner scopes and review history require another representation.');
   }
   const start=runs.length;let buffer=[],nextBreak=attrs.pageBreak;
   function flush(){if(!buffer.length)return;if(runs.length>=100)throw Error('Word supports up to 100 expanded page sections.');runs.push({nodes:buffer,attrs:sectionAttrs({...effective,...importedFurniture(effective,layout),pageBreak:nextBreak,pageNumberStyle:effective.pageNumberStyle||'decimal'})});buffer=[];nextBreak=true}

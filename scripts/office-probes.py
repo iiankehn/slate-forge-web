@@ -42,6 +42,30 @@ def select_cases(manifest, choice):
         if 'page_breaks' in spec:
             require(isinstance(spec['page_breaks'], list) and len(spec['page_breaks']) == len(spec['sections']) and
                     all(isinstance(value, bool) for value in spec['page_breaks']), 'Invalid native section breaks.')
+        if 'table_spans' in spec:
+            require(isinstance(spec['table_spans'], list) and 0 < len(spec['table_spans']) <= 10 and
+                    all(isinstance(rows, list) and 0 < len(rows) <= 100 and
+                        all(isinstance(cells, list) and 0 < len(cells) <= 100 and
+                            all(isinstance(span, list) and len(span) == 2 and
+                                all(type(value) is int and 1 <= value <= 100 for value in span) for span in cells)
+                            for cells in rows) for rows in spec['table_spans']), 'Invalid native table spans.')
+        if 'paragraph_keeps' in spec:
+            require(isinstance(spec['paragraph_keeps'], dict) and 0 < len(spec['paragraph_keeps']) <= 20 and
+                    all(isinstance(marker, str) and 0 < len(marker) <= 200 and isinstance(flags, list) and
+                        len(flags) == 3 and all(isinstance(value, bool) for value in flags)
+                        for marker, flags in spec['paragraph_keeps'].items()), 'Invalid paragraph keeps.')
+        if 'break_count' in spec:
+            require(type(spec['break_count']) is int and 0 <= spec['break_count'] <= 20, 'Invalid paragraph break count.')
+        if 'page_markers' in spec:
+            require(isinstance(spec['page_markers'], list) and len(spec['page_markers']) == len(spec['pages']) and
+                    all(isinstance(markers, list) and 0 < len(markers) <= 20 and
+                        all(isinstance(marker, str) and 0 < len(marker) <= 200 for marker in markers)
+                        for markers in spec['page_markers']), 'Invalid physical page markers.')
+        if 'notes' in spec:
+            require(isinstance(spec['notes'], list) and 0 < len(spec['notes']) <= 20 and
+                    all(isinstance(value, str) and 0 < len(value) <= 4000 for value in spec['notes']), 'Invalid note control.')
+        if 'note_placement' in spec:
+            require(spec['note_placement'] in {'page', 'end'}, 'Invalid note placement.')
         if 'picture_count' in spec:
             require(type(spec['picture_count']) is int and 1 <= spec['picture_count'] <= 1000, 'Invalid native picture count.')
         if 'table_shapes' in spec:
@@ -54,7 +78,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
@@ -125,13 +149,16 @@ def run_case(key, spec, output):
             command(['libreoffice', '-env:UserInstallation=' + profile.as_uri(), '--headless',
                      '--convert-to', fmt, '--outdir', str(destination), str(input_path)], env=env)
             require((destination / (key + '.' + fmt)).is_file(), 'Office conversion produced no output.')
-        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
-                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         documents = [fitz.open(case_output / folder / (key + '.pdf')) for folder in ['source-pdf', 'resaved-pdf', *(['normalized-pdf'] if spec.get('normalize') and exchange_format == 'odt' else [])]]
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
+        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
+                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         for document in documents:
             require(['landscape' if page.rect.width > page.rect.height else 'portrait' for page in document] == spec['pages'],
                     'Office page count/orientations changed.')
+            if 'page_markers' in spec:
+                for page, markers in zip(document, spec['page_markers']):
+                    require(all(marker in ' '.join(page.get_text().split()) for marker in markers), 'Office explicit-break page content differs; see page-texts.json.')
             if 'page_field_values' in spec:
                 fields = [' '.join(word[4] for word in page.get_text('words')
                                    if word[1] > page.rect.height * .75 and (re.fullmatch(r'[0-9]+', word[4]) or spec.get('source_transform', '').endswith('-style') and word[4] == spec['page_field_values'][page.number]))
