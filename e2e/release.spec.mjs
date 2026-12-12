@@ -698,3 +698,22 @@ for(const width of [2,3]){
   });
  });
 }
+
+test('continuous Word partial first-row span preserves its adjacent cell after saved reload',async({page},testInfo)=>{
+ const expected=[[[1,2,'Span label'],[1,1,'Adjacent value']],[[1,1,'Left data'],[1,1,'Middle data'],[1,1,'Right data']]];
+ async function checkGrid(root){
+  const grid=await root.locator('table').evaluate(table=>[...table.rows].map(row=>
+   [...row.cells].map(cell=>[cell.rowSpan,cell.colSpan,cell.textContent])));
+  expect(grid).toEqual(expected);
+ }
+ await continuousLayoutExchange(page,testInfo,{
+  name:'Continuous partial span',
+  body:'<p>Column text</p><table><tbody><tr><td colspan="2">Span label</td><td>Adjacent value</td></tr><tr><td>Left data</td><td>Middle data</td><td>Right data</td></tr></tbody></table>',
+  current:checkGrid,preview:async page=>{
+   const preview=page.locator('.preview-page');
+   await expect(preview).toHaveCount(1);
+   await expect(preview).toContainText('Parent return');
+   await checkGrid(preview);
+  }
+ });
+});

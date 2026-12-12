@@ -9,7 +9,9 @@ test('vertical merged cells survive three sanitized continuous Word exchanges',a
 test('invalid merged grids, overlapping spans, custom widths and embedded tables still refuse without mutation',()=>{const invalid=[
  {type:'table',content:[row(cell('Left'),cell('Right')),row(cell('Later',{colspan:2}))]},
  {type:'table',content:[row(cell('Wide',{colspan:4})),row(cell('A'),cell('B'),cell('C'),cell('D'))]},
- {type:'table',content:[row(cell('Partial',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('A'),cell('B'),cell('C')),row(cell('Partial',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('A'),cell('Right span',{colspan:2})),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('Left span',{colspan:2}),cell('Tall',{rowspan:2})),row(cell('A'),cell('B'))]},
  {type:'table',content:[horizontal().content[0],...horizontal().content]},
  {type:'table',content:[row(cell('No data',{colspan:2}))]}
  ];for(const attrs of [{colspan:0},{colspan:101},{rowspan:3},{colspan:1.5},{colwidth:[80]}]){const t=horizontal();t.content[0].content[0].attrs=attrs;invalid.push(t)}const ragged=horizontal();ragged.content[1].content.pop();invalid.push(ragged);const overlap={type:'table',content:[row(cell('A'),cell('B',{rowspan:2})),row(cell('C',{colspan:2}))]};invalid.push(overlap);for(const t of invalid){const model=source([t]),before=JSON.stringify(model);assert.throws(()=>buildDocx(model,layout,'Invalid'),/automatic cell widths/);assert.equal(JSON.stringify(model),before)}});
@@ -36,7 +38,11 @@ test('merged headings retain spans, parent restoration and the original HTML and
   row(cell(label+' tall',{rowspan:2}),cell(label+' top'),...(width===3?[cell('Extra top')]:[])),
   row(cell(label+' bottom'),...(width===3?[cell('Extra bottom')]:[]))
  ])}));
- for(const table of [horizontal(),combined,later,wide,laterWide,...multiple]){
+ const partial={type:'table',content:[
+  row(cell('Span label',{colspan:2}),cell('Adjacent value')),
+  row(cell('Left data'),cell('Middle data'),cell('Right data'))
+ ]};
+ for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial]){
   const original=source([p('Column text'),table]);
   const before=structuredClone(original);
   const host=window.document.createElement('div');
@@ -45,7 +51,7 @@ test('merged headings retain spans, parent restoration and the original HTML and
   const expected=spans(host);
   const headingIndex=table.content.findIndex(row=>row.content[0].attrs.colspan>1);
   const heading=table.content[headingIndex].content[0];
-  assert.deepEqual(expected[0][headingIndex],[[1,heading.attrs.colspan,heading.content[0].content[0].text]]);
+  assert.deepEqual(expected[0][headingIndex][0],[1,heading.attrs.colspan,heading.content[0].content[0].text]);
   assert.equal(host.querySelectorAll('section section').length,1);
   let current=original,settings=layout;
   for(let pass=0;pass<3;pass++){

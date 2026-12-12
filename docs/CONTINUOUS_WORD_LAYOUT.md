@@ -37,3 +37,9 @@ Matching continuous two-column Word sections can export multiple full-width grou
 The independent Writer controls exercise [two-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968530777) and [three-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968648548). Both require two group headings, vertical data merges, exact native spans and text, continuous parent restoration on one page, and exact generated/resaved DOCX pixels at 144 DPI. Browser tests exercise measured preview, native download, reopen, saved reload, and original preservation. Node coverage includes three successive DOCX exchanges, original HTML and backup preservation, and rejection of consecutive headings.
 
 Partial spans, consecutive headings without intervening data, merged final rows, simultaneous row and column spans in one cell, and custom widths remain outside the supported representation.
+
+## Left two-cell span in a three-cell grid
+
+In matching continuous two-column Word sections, a three-cell table grid with automatic widths can now start with a cell spanning the first two columns beside an ordinary third cell. DOCX keeps that row with the following data row. Right-side and later partial spans, final-row merges, and combinations with other merges in the same table retain explicit refusal.
+
+The independent [Writer control](https://github.com/iiankehn/slate-forge-web/actions/runs/48971569638) requires exact native spans, adjacent-cell text, one-page continuous parent restoration, and identical generated/resaved DOCX pixels at 144 DPI. Browser coverage checks the exact grid before and after native download, reopen and saved reload, the one-page measured preview, and preservation of the original. The Node regression checks three successive native exchanges and the original HTML and backup model.
