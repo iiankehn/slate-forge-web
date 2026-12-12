@@ -8,7 +8,9 @@ test('continuous Word plans preserve merged grids, direct keep/break settings an
 test('vertical merged cells survive three sanitized continuous Word exchanges',async()=>{const model=source([p('Column text'),vertical()]),before=JSON.stringify(model);let current=model,settings=layout;for(let pass=0;pass<3;pass++){const result=await reopen(await Packer.toBuffer(buildDocx(current,settings,'Merged columns')));assert.deepEqual(result.warnings,[]);assert.deepEqual(spans(result.host),[[[[2,1,'Tall'],[1,1,'Top']],[[1,1,'Bottom']]]]);current=result.model;settings=result.layout}assert.equal(JSON.stringify(model),before)});
 test('invalid merged grids, overlapping spans, custom widths and embedded tables still refuse without mutation',()=>{const invalid=[
  {type:'table',content:[row(cell('Left'),cell('Right')),row(cell('Later',{colspan:2}))]},
- {type:'table',content:[row(cell('Wide',{colspan:3})),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('Wide',{colspan:4})),row(cell('A'),cell('B'),cell('C'),cell('D'))]},
+ {type:'table',content:[row(cell('Partial',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[...horizontal().content,...horizontal().content]},
  {type:'table',content:[row(cell('No data',{colspan:2}))]}
  ];for(const attrs of [{colspan:0},{colspan:101},{rowspan:3},{colspan:1.5},{colwidth:[80]}]){const t=horizontal();t.content[0].content[0].attrs=attrs;invalid.push(t)}const ragged=horizontal();ragged.content[1].content.pop();invalid.push(ragged);const overlap={type:'table',content:[row(cell('A'),cell('B',{rowspan:2})),row(cell('C',{colspan:2}))]};invalid.push(overlap);for(const t of invalid){const model=source([t]),before=JSON.stringify(model);assert.throws(()=>buildDocx(model,layout,'Invalid'),/automatic cell widths/);assert.equal(JSON.stringify(model),before)}});
 test('keep flags, direct page breaks and footnote contents survive three native exchanges',async()=>{const model=source([p('Kept',{keepTogether:true,keepWithNext:true}),notes(),{type:'pageBreak'},p('After direct break'),p('After paragraph break',{pageBreakBefore:true})]),before=JSON.stringify(model);let current=model,settings=layout;for(let pass=0;pass<3;pass++){const bytes=await Packer.toBuffer(buildDocx(current,settings,'Column pagination')),xml=new Parser().parseFromString(strFromU8(unzipSync(bytes)['word/document.xml']),'application/xml');assert.equal(xml.getElementsByTagNameNS(W,'footnoteReference').length,2);const props=[...xml.getElementsByTagNameNS(W,'sectPr')];assert.deepEqual(props.slice(1).map(n=>n.getElementsByTagNameNS(W,'type')[0]?.getAttributeNS(W,'val')),['continuous','continuous']);const result=await reopen(bytes);assert.deepEqual(result.warnings,[]);assert.equal(result.layout.notePlacement,'page');assert.deepEqual([...result.host.querySelectorAll('sup[data-forge-footnote]')].map(n=>decodeURIComponent(n.getAttribute('data-note-text'))),['First note café','Second note']);const kept=[...result.host.querySelectorAll('p')].find(n=>n.textContent==='Kept');assert.equal(kept.getAttribute('data-keep-together'),'true');assert.equal(kept.getAttribute('data-keep-next'),'true');assert.equal(result.host.querySelectorAll('[data-page-break],[data-break-before="true"]').length,2);current=result.model;settings=result.layout}assert.equal(JSON.stringify(model),before)});
@@ -24,18 +26,29 @@ test('merged headings retain spans, parent restoration and the original HTML and
  for(const columns of [1,3])assert.equal(continuousWordContent([horizontal()],columns),false);
  const combined=vertical();
  combined.content.unshift(horizontal().content[0]);
- for(const table of [horizontal(),combined]){
+ const later=horizontal();
+ later.content.unshift(row(cell('Start'),cell('End')));
+ const wide={type:'table',content:[row(cell('Group heading',{colspan:3})),row(cell('Left'),cell('Middle'),cell('Right'))]};
+ const laterWide=structuredClone(wide);
+ laterWide.content.unshift(row(cell('Start'),cell('Center'),cell('End')));
+ for(const table of [horizontal(),combined,later,wide,laterWide]){
   const original=source([p('Column text'),table]);
   const before=structuredClone(original);
   const host=window.document.createElement('div');
   const serializer=DOMSerializer.fromSchema(schema);
   host.append(serializer.serializeFragment(schema.nodeFromJSON(original).content,{document:window.document}));
   const expected=spans(host);
-  assert.deepEqual(expected[0][0],[[1,2,'Merged heading']]);
+  const headingIndex=table.content.findIndex(row=>row.content[0].attrs.colspan>1);
+  const heading=table.content[headingIndex].content[0];
+  assert.deepEqual(expected[0][headingIndex],[[1,heading.attrs.colspan,heading.content[0].content[0].text]]);
   assert.equal(host.querySelectorAll('section section').length,1);
   let current=original,settings=layout;
   for(let pass=0;pass<3;pass++){
    const bytes=await Packer.toBuffer(buildDocx(current,settings,'Heading'));
+   const xml=new Parser().parseFromString(strFromU8(unzipSync(bytes)['word/document.xml']),'application/xml');
+   const rows=[...xml.getElementsByTagNameNS(W,'tr')];
+   const keeps=rows.map(row=>[...row.getElementsByTagNameNS(W,'keepNext')].some(flag=>!['false','0'].includes(flag.getAttributeNS(W,'val'))));
+   assert.deepEqual(keeps,table.content.map((_,index)=>index===headingIndex));
    const result=await reopen(bytes);
    assert.deepEqual(result.warnings,[]);
    assert.deepEqual(spans(result.host),expected);
