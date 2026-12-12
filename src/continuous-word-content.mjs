@@ -37,7 +37,8 @@ export function continuousWordContent(nodes,sectionColumns=2){
     const a=node.attrs||{},width=Number(a.imageWidth??100);
     return depth===0&&!inTable&&/^data:image\/(png|jpeg);base64,/i.test(a.src||'')&&
       (a.imagePlacement??'flow')==='flow'&&(a.imageWrap??'none')==='none'&&
-      (a.imageShape??'rectangle')==='rectangle'&&(a.imageAlign??'left')==='left'&&
+      (a.imageShape??'rectangle')==='rectangle'&&
+      (['left','center','right'].includes(a.imageAlign??'left'))&&((a.imageAlign??'left')==='left'||width<100)&&
       Number.isInteger(width)&&width>=15&&width<=100;
   }
   if(node.type==='footnote')return !inTable&&['paragraph','heading'].includes(parent);

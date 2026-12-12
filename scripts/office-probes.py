@@ -78,7 +78,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-width-png', 'nested-continuous-picture-width-jpeg', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-width-center-png', 'nested-continuous-picture-width-center-jpeg', 'nested-continuous-picture-width-right-png', 'nested-continuous-picture-width-right-jpeg', 'nested-continuous-picture-width-png', 'nested-continuous-picture-width-jpeg', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
@@ -151,8 +151,6 @@ def run_case(key, spec, output):
             require((destination / (key + '.' + fmt)).is_file(), 'Office conversion produced no output.')
         documents = [fitz.open(case_output / folder / (key + '.pdf')) for folder in ['source-pdf', 'resaved-pdf', *(['normalized-pdf'] if spec.get('normalize') and exchange_format == 'odt' else [])]]
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
-        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
-                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         if 'inline_picture_width_percent' in spec:
             wp = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
             def inline_extent(path):
@@ -160,6 +158,10 @@ def run_case(key, spec, output):
                     root = etree.fromstring(archive.read('word/document.xml'), etree.XMLParser(resolve_entities=False, no_network=True))
                 inline = root.findall('.//' + wp + 'inline')
                 require(len(inline) == 1 and not root.findall('.//' + wp + 'anchor'), 'Expected one inline picture.')
+                w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+                paragraph = next(inline[0].iterancestors(w + 'p'))
+                justification = paragraph.find(f'{w}pPr/{w}jc')
+                print(f'Inline picture paragraph alignment: {None if justification is None else justification.get(w + "val")}.')
                 return tuple(int(inline[0].find(wp + 'extent').get(axis)) for axis in ('cx', 'cy'))
             # Fixture uses A4 portrait, 22 mm margins, two columns and a 360-twip gutter.
             expected_width = ((210 - 44) * 36000 - 360 * 635) / 2 * spec['inline_picture_width_percent'] / 100
@@ -177,6 +179,21 @@ def run_case(key, spec, output):
         for document in documents:
             require(['landscape' if page.rect.width > page.rect.height else 'portrait' for page in document] == spec['pages'],
                     'Office page count/orientations changed.')
+            if 'inline_picture_alignment' in spec:
+                images = document[0].get_image_info()
+                require(len(images) == 1, 'Expected one picture in the rendered page.')
+                x0, _, x1, _ = images[0]['bbox']
+                margin = 22 * 72 / 25.4
+                gap = 360 / 20
+                column = ((210 - 44) * 72 / 25.4 - gap) / 2
+                expected_image_width = expected_width / 12700
+                factor = {'center': .5, 'right': 1}[spec['inline_picture_alignment']]
+                positions = [margin + i * (column + gap) + factor * (column - expected_image_width)
+                             for i in range(2)]
+                print(f"Rendered {spec['inline_picture_alignment']} image bbox {images[0]['bbox']}; expected x positions {positions}.")
+                require(min(abs(x0 - position) for position in positions) <= .5 and
+                        abs((x1 - x0) - expected_image_width) <= .5,
+                        'Rendered picture placement or width differs.')
             if 'page_markers' in spec:
                 for page, markers in zip(document, spec['page_markers']):
                     require(all(marker in ' '.join(page.get_text().split()) for marker in markers), 'Office explicit-break page content differs; see page-texts.json.')
@@ -199,6 +216,8 @@ def run_case(key, spec, output):
                     require(identical, 'Office 144-DPI render changed; retained PDFs need review.')
                 checks.append(identical)
             pages.append({'width_points': a.rect.width, 'height_points': a.rect.height, 'pixel_identical': all(checks)})
+        native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
+                                     str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
         return {'input': spec['input'], 'model_transform': spec.get('model_transform'), 'exchange_format': exchange_format, 'render_reference': 'generated-docx' if exchange_format == 'docx' else 'transformed-odt' if spec.get('source_transform') else 'original-odt', 'odf13_parts_verified': validated_parts, 'native_import': native, 'pages': pages}
 
 

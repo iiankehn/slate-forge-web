@@ -3086,5 +3086,233 @@
       ]
     ],
     "inline_picture_width_percent": 60
+  },
+  "word-nested-continuous-picture-width-center-png": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-width-center-png",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1,
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Landscape middle",
+        "Portrait return",
+        "End of document"
+      ]
+    ],
+    "inline_picture_width_percent": 60,
+    "inline_picture_alignment": "center"
+  },
+  "word-nested-continuous-picture-width-center-jpeg": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-width-center-jpeg",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1,
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Landscape middle",
+        "Portrait return",
+        "End of document"
+      ]
+    ],
+    "inline_picture_width_percent": 60,
+    "inline_picture_alignment": "center"
+  },
+  "word-nested-continuous-picture-width-right-png": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-width-right-png",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1,
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Landscape middle",
+        "Portrait return",
+        "End of document"
+      ]
+    ],
+    "inline_picture_width_percent": 60,
+    "inline_picture_alignment": "right"
+  },
+  "word-nested-continuous-picture-width-right-jpeg": {
+    "input": "docs/fixtures/odt-master-page-runs/orientation-raw-input.odt",
+    "pages": [
+      "portrait"
+    ],
+    "sections": [
+      "portrait",
+      "portrait",
+      "portrait"
+    ],
+    "markers": [
+      "Portrait opening",
+      "Landscape middle",
+      "Portrait return",
+      "End of document"
+    ],
+    "pixel_identical": true,
+    "normalize": true,
+    "sizes": [
+      "A4",
+      "A4",
+      "A4"
+    ],
+    "margins": [
+      22,
+      22,
+      22
+    ],
+    "normalized_format": "docx",
+    "model_transform": "nested-continuous-picture-width-right-jpeg",
+    "columns": [
+      1,
+      2,
+      1
+    ],
+    "flows": [
+      "balance",
+      "balance",
+      "balance"
+    ],
+    "page_breaks": [
+      false,
+      false,
+      false
+    ],
+    "picture_count": 1,
+    "page_markers": [
+      [
+        "Portrait opening",
+        "Landscape middle",
+        "Portrait return",
+        "End of document"
+      ]
+    ],
+    "inline_picture_width_percent": 60,
+    "inline_picture_alignment": "right"
   }
 }
