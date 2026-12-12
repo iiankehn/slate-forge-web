@@ -2,6 +2,14 @@
 
 Complete top-level lists and tables now transfer through native ODT as editable structural review decisions. Existing Review controls accept/reject them with Undo/Redo. Unchanged content, originals, storage identifiers and backup formats are preserved. This extension uses standard ODF revision content, not private document snapshots.
 
+## Single plain bullet replacement
+
+A standalone flat bulleted list with one interior item replaced can travel as native ODT suggestions. Both list versions must form one paired deletion and insertion with identical item order and design except for the changed wording. Use one nonempty plain paragraph per item, ordinary spaces and an unchanged item on each side. An empty trailing editor paragraph is allowed.
+
+The native file contains one list. Its middle paragraph carries a deletion point and an insertion range. Slate Forge keeps the original structural decision in the editor. Writer can reassign the two ranges separate identities. In a Writer-resaved copy, use Accept All or Reject All for this isolated change. Reopen uses the current native ranges and wording. For broader history use [explicit review retention](ODT_RETAINED_REVIEW.md).
+
+The [independent witness](https://github.com/iiankehn/slate-forge-web/actions/runs/49028830919) and [application control](https://github.com/iiankehn/slate-forge-web/actions/runs/49029038615) test “Review draft” → “Approve draft” between “Collect notes” and “Send report”. Writer decides the original and resaved files separately. Pending, accepted and rejected pages each match their counterpart at 144 DPI. The source and Writer resave are in `test/fixtures/odt-item`. [Published checks](RELEASE_2026_12_12_ODT_LIST_ITEM.md) include both decisions, middle-item editing, native reopen, browser save/reload and Undo.
+
 ## Supported behavior
 
 - Whole bullet/numbered lists, nested lists and explicit ordered starts from 1 to 100.
@@ -15,7 +23,7 @@ The importer validates all markers before consuming supported container ranges, 
 
 ## Explicit limits found during exchange
 
-- Incomplete/list-item/cell/individual-row histories, nested review layers, object/field changes, moves and change notes remain unsupported. Whole-container revisions do not add row-level tracking.
+- Other incomplete/list-item/cell/individual-row histories, nested review layers, object/field changes, moves and change notes remain unsupported. Whole-container revisions do not add row-level tracking.
 - Unanchored whole-document, trailing container insertions and leading/trailing container deletions require decisions or DOCX/HTML. Independent deletions need a paragraph between their anchors: Writer merged adjacent records and introduced a blank paragraph in the initial probe.
 - A logical table column hidden inside merged cells in every row collapses in Writer. Such reviewed tables explicitly refuse native export. A table with a visible cell boundary in that column preserves its grid; a full ordinary row can provide that boundary.
 - List starts outside 1–100 and continuation without an explicit start value refuse. Unrepresented shapes, pictures and other embedded fields remain refused inside these native revisions.

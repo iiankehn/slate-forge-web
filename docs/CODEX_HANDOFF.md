@@ -1,5 +1,9 @@
 # Slate Forge handoff — current published state
 
+## Published native ODT list item replacement — 20261212-2151.377
+
+PR #96 exports a single tracked middle bullet replacement as native text suggestions. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2151.377) · [Evidence](RELEASE_2026_12_12_ODT_LIST_ITEM.md).
+
 ## Published ODT running header with cover numbering — 20261212-2110.374
 
 PR #95 preserves the same plain running header on both native ODT masters while hiding the cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2110.374) · [Evidence](RELEASE_2026_12_12_ODT_COVER_HEADER.md).

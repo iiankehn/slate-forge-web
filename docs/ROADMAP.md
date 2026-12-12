@@ -1,10 +1,15 @@
 # Slate Forge development roadmap
 
+## Published native ODT list item replacement — 20261212-2151.377
+
+PR #96 exports a single tracked middle bullet replacement as native text suggestions. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2151.377) · [Evidence](RELEASE_2026_12_12_ODT_LIST_ITEM.md).
+
+Next candidate is native review of a single plain text replacement in one cell of a simple ODT table. Verify both Writer decisions, neighboring cells, grid and rendered pages before enabling export.
+
 ## Published ODT running header with cover numbering — 20261212-2110.374
 
 PR #95 preserves the same plain running header on both native ODT masters while hiding the cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2110.374) · [Evidence](RELEASE_2026_12_12_ODT_COVER_HEADER.md).
 
-Next candidate is native ODT review for replacement of one item in a flat bulleted list. Start with an independent Writer witness and require both Accept and Reject to retain list order and neighboring items. [Compatibility inventory](COMPATIBILITY_INVENTORY.md).
 
 ## Published ODT cover numbering — 20261212-2036.371
 
