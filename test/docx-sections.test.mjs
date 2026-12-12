@@ -1,3 +1,5 @@
+import {exportHTMLDocument,readHTMLDocument} from '../src/html-documents.mjs';
+import {createWorkspaceBackup,readWorkspaceBackup} from '../src/workspace-backup.mjs';
 import {readFileSync} from 'node:fs';
 import {exportODT,importODTDocument} from '../src/odt.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {Packer} from 'docx';import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';import {getSchema} from '@tiptap/core';import StarterKit from '@tiptap/starter-kit';import {DOMParser as PMParser} from '@tiptap/pm/model';import createDOMPurify from 'dompurify';
@@ -14,3 +16,47 @@ test('section planning refuses excessive assignments before changing input XML',
 test('Word default eight-point paragraph spacing survives sanitization, editor reconstruction and native ODT',async()=>{const data=await bytes({type:'doc',content:[p('Eight points')]}),result=await read(data);assert.deepEqual(result.warnings,[]);assert.equal(result.dom.querySelector('p').style.marginBottom,'8pt');const model=parse(result.html);assert.equal(model.content[0].attrs.paragraphSpacing,'8pt');const odt=importODTDocument(exportODT(model,result.layout,'Spacing'),Parser);assert.deepEqual(odt.warnings,[]);assert.equal(parse(odt.html).content[0].attrs.paragraphSpacing,'8pt')});
 
 test('actual Writer loss of sequential setting remains authoritative while inactive furniture and eight-point spacing reopen',async()=>{for(const name of ['initial-input.docx','initial-writer-resaved.docx']){const result=await read(new Uint8Array(readFileSync(new URL('./fixtures/docx-section-flow/'+name,import.meta.url))));assert.deepEqual(result.warnings,[]);const sections=[...result.dom.querySelectorAll('section')];assert.deepEqual(sections.map(n=>attrs(n).columns),[2,3,2]);assert.ok(sections.every(n=>name==='initial-input.docx'?attrs(n).columnFlow==='sequential':!attrs(n).columnFlow));if(name==='initial-input.docx')assert.throws(()=>buildDocx(parse(result.html),result.layout,'Unreliable sequential Word'),/Sequential column flow/);assert.equal(result.layout.header,'Common header');assert.equal(result.layout.footer,'Common footer');assert.equal(result.layout.pageNumbers,true);assert.ok(result.dom.body.textContent.includes('Column layout preserves wrapped text.'));assert.equal(result.dom.body.textContent.includes('\uFFFC'),false)}});
+
+test('blank cover number survives repeated native exchanges, editable HTML and workspace backup',async()=>{
+ const report={type:'doc',content:[p('Cover page'),{...p('Report body'),attrs:{pageBreakBefore:true}}]};
+ const layout={pageNumbers:true,hideFirstPageNumber:true};
+ const original=structuredClone({content:report,layout});
+ let model=report,settings=layout;
+ for(let pass=0;pass<3;pass++){
+  const result=await read(await bytes(model,settings));
+  assert.deepEqual(result.warnings,[]);
+  assert.equal(result.layout.pageNumbers,true);
+  assert.equal(result.layout.hideFirstPageNumber,true);
+  model=parse(result.html);
+  settings=result.layout;
+  assert.equal(model.content[1].attrs.pageBreakBefore,true);
+  assert.equal(result.dom.body.textContent,'Cover pageReport body');
+  const reopened=readHTMLDocument(exportHTMLDocument(result.html,'Report',settings),value=>value,Parser);
+  assert.equal(reopened.layout.hideFirstPageNumber,true);
+ }
+ assert.deepEqual({content:report,layout},original);
+ const backup=createWorkspaceBackup({docs:[original],trash:[]});
+ assert.deepEqual(readWorkspaceBackup(backup).workspace.docs[0],original);
+ assert.throws(()=>buildDocx(report,{...layout,pageNumberStyle:'upperRoman'},'Report'),/one section with decimal/);
+ assert.throws(()=>buildDocx(source(),layout,'Report'),/one section with decimal/);
+ assert.throws(()=>exportODT(report,layout),/DOCX or editable HTML/);
+});
+
+test('active even furniture and nonempty first footer retain native import fallback',async()=>{
+ const report={type:'doc',content:[p('Cover'),{...p('Body'),attrs:{pageBreakBefore:true}}]};
+ const data=await bytes(report,{pageNumbers:true,hideFirstPageNumber:true});
+ const entries=unzipSync(data);
+ const xml=new Parser().parseFromString(strFromU8(entries['word/document.xml']),'application/xml');
+ const first=[...xml.getElementsByTagNameNS(W,'footerReference')].find(n=>n.getAttributeNS(W,'type')==='first');
+ const id=first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+ const rels=new Parser().parseFromString(strFromU8(entries['word/_rels/document.xml.rels']),'application/xml');
+ const path='word/'+[...rels.getElementsByTagNameNS('*','Relationship')].find(n=>n.getAttribute('Id')===id).getAttribute('Target');
+ const footer=strFromU8(entries[path]).replace('</w:ftr>','<w:p><w:r><w:t>Distinct footer</w:t></w:r></w:p></w:ftr>');
+ const complex=await read(zipSync({...entries,[path]:strToU8(footer)}));
+ assert.ok(complex.warnings.some(message=>message.includes('first-page furniture')));
+ assert.equal(complex.layout?.hideFirstPageNumber,undefined);
+ const settings=strFromU8(entries['word/settings.xml']).replace(/<w:evenAndOddHeaders[^>]*\/>/,'').replace('</w:settings>','<w:evenAndOddHeaders/></w:settings>');
+ const even=await read(zipSync({...entries,'word/settings.xml':strToU8(settings)}));
+ assert.ok(even.warnings.some(message=>message.includes('even-page furniture')));
+ assert.equal(even.layout?.hideFirstPageNumber,undefined);
+});

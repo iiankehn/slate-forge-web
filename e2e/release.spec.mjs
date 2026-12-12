@@ -775,3 +775,52 @@ for(const extension of ['png','jpg'])for(const alignment of ['left','center','ri
   }
  });
 });
+
+test('cover number stays hidden through measured preview, Word download and saved reload',async({page},testInfo)=>{
+ await start(page);
+ const file=testInfo.outputPath('cover-number.html');
+ await fs.writeFile(file,exportHTMLDocument('<p>Cover page</p><p data-break-before="true">Report body</p>','Report',{}));
+ await open(page,file);
+ const root=page.locator('#document-content');
+ await menu(page,'Layout','layout');
+ await page.locator('#pageNumbers').check();
+ await page.locator('#hideFirstPageNumber').check();
+ await page.locator('#applyLayout').click();
+ await page.locator('#closePanel').click();
+ await menu(page,'File','saveNow');
+ const original=await page.evaluate(()=>{
+  const state=JSON.parse(sessionStorage.getItem('document-studio.session.v1'));
+  return state.docs.find(doc=>doc.id===state.active);
+ });
+ const preview=async()=>{
+  await menu(page,'View','pagePreview');
+  await expect(page.locator('#printMeasuredPages')).toBeEnabled();
+  const pages=page.locator('.preview-page');
+  await expect(pages).toHaveCount(2);
+  await expect(pages.nth(0).locator('.preview-body')).toHaveText('Cover page');
+  await expect(pages.nth(0).locator('.preview-footer')).toBeEmpty();
+  await expect(pages.nth(1).locator('.preview-body')).toHaveText('Report body');
+  await expect(pages.nth(1).locator('.preview-page-number')).toHaveText('2');
+  await page.locator('#closeDialog').click();
+ };
+ await preview();
+ await menu(page,'File','export');
+ await page.locator('#docxExport').click();
+ const word=await download(page,testInfo,'docx');
+ await page.locator('#closeDialog').click();
+ await open(page,word);
+ await expect(root).toContainText('Report body');
+ await preview();
+ await menu(page,'File','saveNow');
+ await page.reload();
+ await enterEditor(page);
+ await preview();
+ const reopened=await page.evaluate(id=>{
+  const state=JSON.parse(sessionStorage.getItem('document-studio.session.v1'));
+  return {layout:state.docs.find(doc=>doc.id===state.active).layout,
+          original:state.docs.find(doc=>doc.id===id)};
+ },original.id);
+ expect(reopened.layout.hideFirstPageNumber).toBe(true);
+ expect(reopened.original.layout).toEqual(original.layout);
+ expect(reopened.original.content).toEqual(original.content);
+});
