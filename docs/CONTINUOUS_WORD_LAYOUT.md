@@ -42,6 +42,14 @@ Partial spans, consecutive headings without intervening data, merged final rows,
 
 [Published verification for 20261212-1213.344](RELEASE_2026_12_12_WORD_PARTIAL_SPAN.md).
 
-In matching continuous two-column Word sections, a three-cell table grid with automatic widths can now start with a cell spanning the first two columns beside an ordinary third cell. DOCX keeps that row with the following data row. Right-side and later partial spans, final-row merges, and combinations with other merges in the same table retain explicit refusal.
+In matching continuous two-column Word sections, a three-cell table grid with automatic widths can now start with a cell spanning the first two columns beside an ordinary third cell. DOCX keeps that row with the following data row. That release covered the left-side first-row placement.
 
 The independent [Writer control](https://github.com/iiankehn/slate-forge-web/actions/runs/48971569638) requires exact native spans, adjacent-cell text, one-page continuous parent restoration, and identical generated/resaved DOCX pixels at 144 DPI. Browser coverage checks the exact grid before and after native download, reopen and saved reload, the one-page measured preview, and preservation of the original. The Node regression checks three successive native exchanges and the original HTML and backup model.
+
+## Right-side and later partial spans
+
+A three-cell table grid with automatic widths in a matching continuous two-column Word section can now use one right-side two-cell span in its first row or one left-side two-cell span in a later row. The adjacent cell remains editable and the merged row stays with its following data row.
+
+Separate Writer controls cover the [right-side first row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974332475) and [left-side later row](https://github.com/iiankehn/slate-forge-web/actions/runs/48974500257). Each requires exact native spans, adjacent-cell text, one-page parent restoration, and identical generated and resaved DOCX pixels at 144 DPI. Node checks cover three native exchanges and HTML and backup preservation. Browser cases cover measured preview, download, reopen, saved reload, and original preservation.
+
+Right-side spans in later rows, final-row spans, combinations with other merges in the same table, and custom cell widths retain explicit refusal.

@@ -9,8 +9,8 @@ test('vertical merged cells survive three sanitized continuous Word exchanges',a
 test('invalid merged grids, overlapping spans, custom widths and embedded tables still refuse without mutation',()=>{const invalid=[
  {type:'table',content:[row(cell('Left'),cell('Right')),row(cell('Later',{colspan:2}))]},
  {type:'table',content:[row(cell('Wide',{colspan:4})),row(cell('A'),cell('B'),cell('C'),cell('D'))]},
- {type:'table',content:[row(cell('A'),cell('B'),cell('C')),row(cell('Partial',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
- {type:'table',content:[row(cell('A'),cell('Right span',{colspan:2})),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('A'),cell('B'),cell('C')),row(cell('A'),cell('Partial',{colspan:2})),row(cell('A'),cell('B'),cell('C'))]},
+ {type:'table',content:[row(cell('Left span',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C')),row(cell('Left span',{colspan:2}),cell('C')),row(cell('A'),cell('B'),cell('C'))]},
  {type:'table',content:[row(cell('Left span',{colspan:2}),cell('Tall',{rowspan:2})),row(cell('A'),cell('B'))]},
  {type:'table',content:[horizontal().content[0],...horizontal().content]},
  {type:'table',content:[row(cell('No data',{colspan:2}))]}
@@ -42,16 +42,21 @@ test('merged headings retain spans, parent restoration and the original HTML and
   row(cell('Span label',{colspan:2}),cell('Adjacent value')),
   row(cell('Left data'),cell('Middle data'),cell('Right data'))
  ]};
- for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial]){
+ const rightPartial=structuredClone(partial);
+ rightPartial.content[0].content.reverse();
+ const laterPartial=structuredClone(partial);
+ laterPartial.content.unshift(row(cell('Opening left'),cell('Opening middle'),cell('Opening right')));
+ for(const table of [horizontal(),combined,later,wide,laterWide,...multiple,partial,rightPartial,laterPartial]){
   const original=source([p('Column text'),table]);
   const before=structuredClone(original);
   const host=window.document.createElement('div');
   const serializer=DOMSerializer.fromSchema(schema);
   host.append(serializer.serializeFragment(schema.nodeFromJSON(original).content,{document:window.document}));
   const expected=spans(host);
-  const headingIndex=table.content.findIndex(row=>row.content[0].attrs.colspan>1);
-  const heading=table.content[headingIndex].content[0];
-  assert.deepEqual(expected[0][headingIndex][0],[1,heading.attrs.colspan,heading.content[0].content[0].text]);
+  const headingIndex=table.content.findIndex(row=>row.content.some(cell=>cell.attrs?.colspan>1));
+  const cellIndex=table.content[headingIndex].content.findIndex(cell=>cell.attrs?.colspan>1);
+  const heading=table.content[headingIndex].content[cellIndex];
+  assert.deepEqual(expected[0][headingIndex][cellIndex],[1,heading.attrs.colspan,heading.content[0].content[0].text]);
   assert.equal(host.querySelectorAll('section section').length,1);
   let current=original,settings=layout;
   for(let pass=0;pass<3;pass++){
@@ -59,7 +64,7 @@ test('merged headings retain spans, parent restoration and the original HTML and
    const xml=new Parser().parseFromString(strFromU8(unzipSync(bytes)['word/document.xml']),'application/xml');
    const rows=[...xml.getElementsByTagNameNS(W,'tr')];
    const keeps=rows.map(row=>[...row.getElementsByTagNameNS(W,'keepNext')].some(flag=>!['false','0'].includes(flag.getAttributeNS(W,'val'))));
-   assert.deepEqual(keeps,table.content.map(row=>row.content[0].attrs.colspan>1));
+   assert.deepEqual(keeps,table.content.map(row=>row.content.some(cell=>cell.attrs?.colspan>1)));
    const result=await reopen(bytes);
    assert.deepEqual(result.warnings,[]);
    assert.deepEqual(spans(result.host),expected);

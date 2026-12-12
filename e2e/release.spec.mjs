@@ -717,3 +717,28 @@ test('continuous Word partial first-row span preserves its adjacent cell after s
   }
  });
 });
+
+for(const placement of ['right first-row','left later-row']){
+ test('continuous Word '+placement+' span preserves its adjacent cell through saved reopen',async({page},testInfo)=>{
+  const right=placement==='right first-row';
+  const cells=right?[[1,1,'Adjacent value'],[1,2,'Span label']]:[[1,2,'Span label'],[1,1,'Adjacent value']];
+  const grid=[cells,[[1,1,'Left data'],[1,1,'Middle data'],[1,1,'Right data']]];
+  if(!right)grid.unshift([[1,1,'Opening left'],[1,1,'Opening middle'],[1,1,'Opening right']]);
+  const rows=grid.map(row=>'<tr>'+row.map(([,span,text])=>'<td colspan="'+span+'">'+text+'</td>').join('')+'</tr>').join('');
+  async function checkGrid(root){
+   const actual=await root.locator('table').evaluate(table=>[...table.rows].map(row=>
+    [...row.cells].map(cell=>[cell.rowSpan,cell.colSpan,cell.textContent])));
+   expect(actual).toEqual(grid);
+  }
+  await continuousLayoutExchange(page,testInfo,{
+   name:'Continuous '+placement+' span',
+   body:'<p>Column text</p><table><tbody>'+rows+'</tbody></table>',
+   current:checkGrid,preview:async page=>{
+    const preview=page.locator('.preview-page');
+    await expect(preview).toHaveCount(1);
+    await expect(preview).toContainText('Parent return');
+    await checkGrid(preview);
+   }
+  });
+ });
+}
