@@ -1,5 +1,9 @@
 # Slate Forge handoff — current published state
 
+## Published running header with cover numbering — 20261212-1818.366
+
+PR #93 preserves the same plain running header on every page of a single-section DOCX report with a hidden cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1818.366) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md).
+
 ## Published first-page numbering — 20261212-1737.363
 
 PR #92 hides the cover-page number and retains ongoing decimal numbering in a single-section DOCX report. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1737.363) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_NUMBERING.md).

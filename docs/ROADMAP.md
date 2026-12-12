@@ -1,10 +1,15 @@
 # Slate Forge development roadmap
 
+## Published running header with cover numbering — 20261212-1818.366
+
+PR #93 preserves the same plain running header on every page of a single-section DOCX report with a hidden cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1818.366) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md).
+
+Next candidate is native ODT first-page number suppression in a two-page report. Probe a first-page master followed by the normal master, with a blank cover number and a visible decimal 2. [Current scope](FIRST_PAGE_NUMBERING.md).
+
 ## Published first-page numbering — 20261212-1737.363
 
 PR #92 hides the cover-page number and retains ongoing decimal numbering in a single-section DOCX report. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1737.363) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_NUMBERING.md).
 
-Next candidate is a two-page report with the same plain running header on both pages, a hidden cover number and a visible page 2. Require both first and default header references to preserve their shared text through Writer. [Section furniture](SECTION_FURNITURE.md).
 
 ## Published Word later right-side partial span — 20261212-1649.358
 
