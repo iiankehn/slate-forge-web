@@ -22,6 +22,7 @@ if(spec.page_breaks&&JSON.stringify(sections.map(a=>a.pageBreak))!==JSON.stringi
 if(spec.table_shapes&&JSON.stringify([...doc.querySelectorAll('table')].map(table=>[...table.rows].map(row=>row.cells.length)))!==JSON.stringify(spec.table_shapes))throw Error('Native table shapes differ.');
 
 if(spec.picture_count!==undefined&&doc.querySelectorAll('img').length!==spec.picture_count)throw Error('Native picture count differs.');
+if(spec.inline_picture_width_percent!==undefined&&Number(doc.querySelector('img')?.getAttribute('data-image-width'))!==spec.inline_picture_width_percent)throw Error('Native inline picture width differs.');
 
 if(spec.table_spans&&JSON.stringify([...doc.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>[cell.rowSpan,cell.colSpan]))))!==JSON.stringify(spec.table_spans))throw Error('Native merged table spans differ.');
 for(const [marker,flags]of Object.entries(spec.paragraph_keeps||{})){const found=[...doc.querySelectorAll('p,h1,h2,h3,h4,h5,h6')].filter(p=>p.textContent===marker);if(found.length!==1||JSON.stringify(['data-keep-together','data-keep-next','data-break-before'].map(key=>found[0].getAttribute(key)==='true'))!==JSON.stringify(flags))throw Error('Native paragraph keep/break settings differ: '+marker);}

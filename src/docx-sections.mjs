@@ -1,10 +1,25 @@
 import {nativePageMargin} from './page-margins.mjs';
-import {paperFromDimensions} from './paper-sizes.mjs';
+import {paperFromDimensions,paperDimensions} from './paper-sizes.mjs';
 import {isPageNumberStyle} from './page-numbering.mjs';
 import {sectionAttrs,importedFurniture,importedGeometry,importedNumbering,nativePageStart} from './sections.mjs';
 import {normalizeLayout} from './document-model.mjs';
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const child=(n,name)=>[...(n?.children||[])].find(c=>c.namespaceURI===W&&c.localName===name),attr=(n,name)=>n?.getAttributeNS(W,name)||'',all=(n,name)=>[...(n?.getElementsByTagNameNS(W,name)||[])],on=n=>!!n&&!['false','0','off'].includes(attr(n,'val'));
+// Only infer a percentage when the physical extent identifies an authored
+// integer width to within half a twip. Do not pair pictures by media ID or order.
+function continuousPictureWidth(p,columnEMU){
+ const props=child(p,'pPr'),drawing=all(p,'drawing');
+ if(p.localName!=='p'||drawing.length!==1||drawing[0].parentElement?.parentElement!==p||
+    all(p,'t').some(t=>t.textContent.trim())||child(props,'numPr')||
+    !['','left','start'].includes(attr(child(props,'jc'),'val')))return;
+ const wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+ const inline=drawing[0].firstElementChild;
+ if(inline?.namespaceURI!==wp||inline.localName!=='inline')return;
+ const extent=inline.getElementsByTagNameNS(wp,'extent')[0],cx=Number(extent?.getAttribute('cx'));
+ const percent=Math.round(cx*100/columnEMU);
+ if(Number.isSafeInteger(cx)&&percent>=15&&percent<100&&
+    Math.abs(cx-Math.round(columnEMU*percent/100))<=317)return percent;
+}
 // A temporary marker travels through Mammoth's existing paragraph transform.
 // It is allocated from unused style IDs and removed before any HTML is returned.
 export function prepareWordSections(xml,files,Parser,warnings=[],hasHistory=false){
@@ -28,6 +43,25 @@ export function prepareWordSections(xml,files,Parser,warnings=[],hasHistory=fals
  const ids=new Set();const used=[...xml.getElementsByTagName('*')];if(files['word/styles.xml']){const styles=new Parser().parseFromString(new TextDecoder().decode(files['word/styles.xml']),'application/xml');for(const node of styles.getElementsByTagNameNS(W,'style'))used.push(node);}if(used.length>100000)throw Error('DOCX section content exceeds safety limits.');for(const n of used){if(n.hasAttributeNS(W,'val'))ids.add(attr(n,'val'));if(n.hasAttributeNS(W,'styleId'))ids.add(attr(n,'styleId'));}let nextMarker=0;const markers=new Map();
  for(const [index,d]of descriptors.entries()){if(!d.nodes.length)return fallback('empty sections are unsupported.');const attrs=sectionAttrs({...(d.pageStart!==undefined?{pageStart:d.pageStart}:{}),columns:d.columns,orientation:d.layout.orientation,...importedFurniture(d.layout,first.layout),...importedGeometry(d.layout,first.layout),...importedNumbering(d.layout,first.layout),pageBreak:d.pageStart!==undefined||d.pageBreak,columnFlow:sequential&&d.columns>1?'sequential':null});if(attrs.columnFlow==='sequential'&&index>0&&!attrs.pageBreak)return fallback('continuous sequential sections are unsupported.');do{d.marker='ForgeWordSection'+nextMarker++;}while(ids.has(d.marker));ids.add(d.marker);markers.set(d.marker,attrs);}
  for(const [index,d]of descriptors.entries()){const p=xml.createElementNS(W,'w:p'),props=xml.createElementNS(W,'w:pPr'),style=xml.createElementNS(W,'w:pStyle'),run=xml.createElementNS(W,'w:r'),text=xml.createElementNS(W,'w:t');style.setAttributeNS(W,'w:val',d.marker);props.append(style);text.textContent='\uFFFC';run.append(text);p.append(props,run);body.insertBefore(p,d.nodes[0]);}
- return {layout:first.layout,markers};
+ const pictures=new Map();
+ for(const [index,d] of descriptors.entries()){
+  if(!index||d.columns<2||d.pageBreak||sequential)continue;
+  const [w,h]=paperDimensions(d.layout.size);
+  const bodyEMU=((d.layout.orientation==='landscape'?h:w)-2*d.layout.margin)*36000;
+  const columnEMU=(bodyEMU-(d.columns-1)*360*635)/d.columns;
+  for(const p of d.nodes){
+   const percent=continuousPictureWidth(p,columnEMU);
+   if(!percent)continue;
+   let props=child(p,'pPr');
+   if(!props){props=xml.createElementNS(W,'w:pPr');p.prepend(props)}
+   let style=child(props,'pStyle');
+   if(!style){style=xml.createElementNS(W,'w:pStyle');props.prepend(style)}
+   let id;
+   do{id='ForgeInlinePicture'+nextMarker++}while(ids.has(id));
+   pictures.set(id,{percent,original:attr(style,'val')});
+   style.setAttributeNS(W,'w:val',id);
+  }
+ }
+ return {layout:first.layout,markers,pictures};
 }
 export function restoreWordSections(html,expected){if([...html.body.children].filter(n=>n.hasAttribute('data-forge-word-section')).length!==expected)throw Error('DOCX section boundaries could not be restored safely.');let content=null;for(const node of [...html.body.children]){if(node.hasAttribute('data-forge-word-section')){const section=html.createElement('section');section.setAttribute('data-forge-section',node.getAttribute('data-forge-word-section'));content=html.createElement('div');content.setAttribute('data-forge-section-content','');section.append(content);node.replaceWith(section);}else if(content)content.append(node);}}

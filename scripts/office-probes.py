@@ -78,7 +78,7 @@ def select_cases(manifest, choice):
             require(spec['page_field_values'] == expected and len(spec['pages']) == 3, 'Invalid page-field control.')
         require(isinstance(spec.get('normalize', False), bool), 'Invalid normalization policy.')
         require(spec.get('source_transform') in {None, 'furniture', 'geometry', 'one-inch', 'legal', 'custom-margin-min', 'custom-margin-max', 'nested-furniture', 'nested-restart', 'nested-roman-style', 'nested-roman-upper-style', 'nested-letter-style', 'nested-letter-upper-style', 'numbering', 'restart', 'roman-style', 'roman-upper-style', 'letter-style', 'letter-upper-style'}, 'Invalid source transform.')
-        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
+        require(spec.get('model_transform') in {None, 'nested-page-geometry', 'nested-continuous-columns', 'nested-continuous-table', 'nested-continuous-picture-width-png', 'nested-continuous-picture-width-jpeg', 'nested-continuous-picture-png', 'nested-continuous-picture-jpeg', 'nested-continuous-merged-later', 'nested-continuous-merged-three', 'nested-continuous-merged-later-three', 'nested-continuous-partial-span', 'nested-continuous-partial-span-right', 'nested-continuous-partial-span-later', 'nested-continuous-multiple-two', 'nested-continuous-multiple-three', 'nested-continuous-merged-combined', 'nested-continuous-merged-horizontal', 'nested-continuous-merged-vertical', 'nested-continuous-keeps', 'nested-continuous-page-breaks', 'nested-continuous-footnotes', 'nested-furniture', 'nested-page-styles', 'nested-restarts'} and
                 (not spec.get('model_transform') or spec.get('normalize') and spec.get('normalized_format') == 'docx'), 'Invalid model transform.')
         require(spec.get('normalized_format', 'odt') in {'odt', 'docx'} and
                 (spec.get('normalized_format', 'odt') == 'odt' or spec.get('normalize')), 'Invalid normalized format.')
@@ -153,6 +153,27 @@ def run_case(key, spec, output):
         (case_output / 'page-texts.json').write_text(json.dumps({str(index): [{'text': page.get_text(), 'sorted_text': page.get_text(sort=True), 'words': page.get_text('words')} for page in document] for index, document in enumerate(documents)}, indent=2) + '\n')
         native = json.loads(command(['node', str(ROOT / 'scripts/check-office-import.mjs'),
                                      str(case_output / 'resaved' / (key + '.' + exchange_format)), key]))
+        if 'inline_picture_width_percent' in spec:
+            wp = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
+            def inline_extent(path):
+                with zipfile.ZipFile(path) as archive:
+                    root = etree.fromstring(archive.read('word/document.xml'), etree.XMLParser(resolve_entities=False, no_network=True))
+                inline = root.findall('.//' + wp + 'inline')
+                require(len(inline) == 1 and not root.findall('.//' + wp + 'anchor'), 'Expected one inline picture.')
+                return tuple(int(inline[0].find(wp + 'extent').get(axis)) for axis in ('cx', 'cy'))
+            # Fixture uses A4 portrait, 22 mm margins, two columns and a 360-twip gutter.
+            expected_width = ((210 - 44) * 36000 - 360 * 635) / 2 * spec['inline_picture_width_percent'] / 100
+            expected = (round(expected_width), round(expected_width * 2 / 3))
+            generated = inline_extent(app_input)
+            resaved = inline_extent(case_output / 'resaved' / app_input.name)
+            print(f'Inline extents in EMU: expected {expected}, generated {generated}, resaved {resaved}.')
+            # Keep the physical target independent of the exporter. Only one
+            # integer twip per axis can satisfy the original half-twip bound.
+            require(generated == tuple(round(value / 635) * 635 for value in expected), 'Inline extent is off the twip grid.')
+            require(all(abs(a-b) <= 317 for a,b in zip(expected,generated)), 'Generated extent exceeds half a twip from authored size.')
+            require(resaved == generated, 'Writer changed the normalized native extent.')
+            require(all(abs(a-b) <= 317 for a,b in zip(expected,resaved)), 'Writer extent exceeds half a twip from authored size.')
+            require(all(abs(a-b) <= 317 for a,b in zip(generated,resaved)), 'Resaved inline picture extent differs beyond nearest-twip rounding.')
         for document in documents:
             require(['landscape' if page.rect.width > page.rect.height else 'portrait' for page in document] == spec['pages'],
                     'Office page count/orientations changed.')
