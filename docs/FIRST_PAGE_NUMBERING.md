@@ -4,7 +4,7 @@ In Page Design, turn on **Page numbers** and **Hide the first page number**. The
 
 Use a single section with decimal numbering and a number-only footer for DOCX. The default footer uses a native PAGE field, and the first-page footer is explicitly blank. The importer accepts that current native combination and ignores inactive even-footer references. Active even-page furniture, distinct first-page content, restarts and complex first-page variants retain the existing import fallback.
 
-The optional document layout setting is preserved by editable HTML and workspace backups. For ODT, use a single section of direct paragraphs, decimal numbering, no running header or footer text and no tracked changes.
+The optional document layout setting is preserved by editable HTML and workspace backups. For ODT, use a single section of direct paragraphs, decimal numbering, an optional shared plain running header, no footer text and no tracked changes.
 
 An independent native witness and the application-generated report both retained two portrait pages, printed a blank cover footer followed by 2, and rendered identical generated/resaved 144-DPI pixels. The application control also verified current-file native import for both DOCX files. [Independent Writer control](https://github.com/iiankehn/slate-forge-web/actions/runs/49002432250) · [Application Writer control](https://github.com/iiankehn/slate-forge-web/actions/runs/49002709144)
 
@@ -33,3 +33,9 @@ The first paragraph selects the cover master through its effective paragraph sty
 The original witness pair remains byte-for-byte in `test/fixtures/odt-cover-number`. The Writer control uses the same XML with the mimetype entry stored uncompressed for ODF packaging. The independent and application controls check the blank cover and visible 2, A4 geometry, body text, native reopen and identical 144-DPI pixels. Browser checks cover measured preview, download, reopen, saved reload and preservation of the original. Three native exchanges also check HTML and backups.
 
 [Published verification for 20261212-2036.371](RELEASE_2026_12_12_ODT_COVER_NUMBER.md).
+
+## Shared running header in ODT
+
+ODT writes the same plain header to the cover and normal masters. Native import requires matching text and paragraph style on both masters. A first-page-only header, distinct text, alternate headers or formatted runs use the existing fallback. Use a single line with ordinary spaces.
+
+The independent and application Writer controls require the header above the body on both A4 pages, exact body text, blank and 2 footers, native reopen and identical 144-DPI pixels. [Published verification for 20261212-2110.374](RELEASE_2026_12_12_ODT_COVER_HEADER.md).

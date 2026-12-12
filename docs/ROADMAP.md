@@ -1,10 +1,15 @@
 # Slate Forge development roadmap
 
+## Published ODT running header with cover numbering — 20261212-2110.374
+
+PR #95 preserves the same plain running header on both native ODT masters while hiding the cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2110.374) · [Evidence](RELEASE_2026_12_12_ODT_COVER_HEADER.md).
+
+Next candidate is native ODT review for replacement of one item in a flat bulleted list. Start with an independent Writer witness and require both Accept and Reject to retain list order and neighboring items. [Compatibility inventory](COMPATIBILITY_INVENTORY.md).
+
 ## Published ODT cover numbering — 20261212-2036.371
 
 PR #94 preserves a blank cover number and ongoing decimal numbering in a single-section ODT paragraph report without header or footer text. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2036.371) · [Evidence](RELEASE_2026_12_12_ODT_COVER_NUMBER.md).
 
-Next candidate is the same plain running header on both ODT masters. Require matching native text, blank and 2 footers and unchanged Writer rendering before extending support.
 
 ## Published running header with cover numbering — 20261212-1818.366
 
