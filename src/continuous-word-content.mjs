@@ -1,6 +1,6 @@
 // Keep continuous Word scopes within the representation verified by the
 // native/browser/Office controls. Never rewrite or discard source nodes.
-export function continuousWordContent(nodes){
+export function continuousWordContent(nodes,sectionColumns=2){
  const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
  function tableGrid(table){
   const rows=table.content||[],grid=rows.map(()=>[]);let columns=0,occupied=0;
@@ -13,7 +13,7 @@ export function continuousWordContent(nodes){
     if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>100||y+height>rows.length)return false;
     // Only the first, full-width cell of a two-column grid has a verified
     // horizontal representation. Vertical spans may start in later rows.
-    if(width>1&&(y!==0||width!==2||height!==1||rows.length<2||rows[y].content.length!==1))return false;
+    if(width>1&&(sectionColumns!==2||y!==0||width!==2||height!==1||rows.length<2||rows[y].content.length!==1))return false;
     for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){if(++occupied>100000||grid[y+dy][x+dx])return false;grid[y+dy][x+dx]=true}
     x+=width;
    }
