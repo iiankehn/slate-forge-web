@@ -4,7 +4,7 @@
 
 PR #93 preserves the same plain running header on every page of a single-section DOCX report with a hidden cover-page number. [Scope](FIRST_PAGE_NUMBERING.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1818.366) · [Evidence](RELEASE_2026_12_12_FIRST_PAGE_RUNNING_HEADER.md).
 
-Next candidate is native ODT first-page number suppression in a two-page report. Probe a first-page master followed by the normal master, with a blank cover number and a visible decimal 2. [Current scope](FIRST_PAGE_NUMBERING.md).
+The [ODT cover-number diagnostic](FIRST_PAGE_NUMBERING.md#odt-cover-number-diagnostic) preserved blank and 2 footers and identical Writer renders. Native reopen lost suppression because the current import fallback uses master definition order. Keep the ODT refusal. A future bounded import task can resolve the first paragraph’s explicit master and its successor using the retained files.
 
 ## Published first-page numbering — 20261212-1737.363
 
