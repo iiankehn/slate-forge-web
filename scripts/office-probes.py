@@ -219,6 +219,11 @@ def run_case(key, spec, output):
                 require(headers == [spec['running_header']] * len(spec['pages']), f'Running headers differ: {headers}.')
                 print(f'Running headers: {headers}.')
             if spec.get('hide_first_page_number'):
+                if exchange_format == 'odt':
+                    require(all(abs(page.rect.width - 595.30) < .1 and abs(page.rect.height - 841.89) < .1 for page in document),
+                            'ODT cover report differs from A4 portrait geometry.')
+                    require([' '.join(page.get_text().split()) for page in document] == ['Cover page', 'Report body 2'],
+                            'Unexpected ODT cover report text.')
                 footer = [' '.join(word[4] for word in page.get_text('words') if word[1] > page.rect.height * .85)
                           for page in document]
                 require(footer == ['', '2'], f'Expected blank first footer and page 2, found {footer}.')

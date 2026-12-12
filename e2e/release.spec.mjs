@@ -776,7 +776,7 @@ for(const extension of ['png','jpg'])for(const alignment of ['left','center','ri
  });
 });
 
-for(const header of ['','Quarterly report'])test('cover number '+(header?'with running header ':'')+'stays hidden through measured preview, Word download and saved reload',async({page},testInfo)=>{
+for(const [format,header] of [['docx',''],['docx','Quarterly report'],['odt','']])test('cover number '+(header?'with running header ':'')+'stays hidden through measured preview, '+format+' download and saved reload',async({page},testInfo)=>{
  await start(page);
  const file=testInfo.outputPath('cover-number.html');
  await fs.writeFile(file,exportHTMLDocument('<p>Cover page</p><p data-break-before="true">Report body</p>','Report',{}));
@@ -807,10 +807,10 @@ for(const header of ['','Quarterly report'])test('cover number '+(header?'with r
  };
  await preview();
  await menu(page,'File','export');
- await page.locator('#docxExport').click();
- const word=await download(page,testInfo,'docx');
+ await page.locator('#'+format+'Export').click();
+ const report=await download(page,testInfo,format);
  await page.locator('#closeDialog').click();
- await open(page,word);
+ await open(page,report);
  await expect(root).toContainText('Report body');
  await preview();
  await menu(page,'File','saveNow');
