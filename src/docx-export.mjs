@@ -76,15 +76,21 @@ function blocks(nodes,ctx,list={}){return (nodes||[]).flatMap(node=>{
       // Writer can push the parent return onto another page unless this
       // two-cell grid is fixed and its heading stays with the first data row.
       const firstRow=node.content?.[0]?.content;
-      const horizontal=ctx.continuousColumns&&(ctx.nestedPlan||firstRow?.[0]?.content?.some(p=>p.attrs?.keepWithNext))&&firstRow?.length===1&&
-        firstRow[0].attrs?.colspan===2&&node.content.length>1;
+      const mergedHeading=firstRow?.length===1&&firstRow[0].attrs?.colspan===2&&node.content.length>1;
+      const horizontal=ctx.continuousColumns&&mergedHeading&&
+        (ctx.nestedPlan||firstRow[0].content?.some(paragraph=>paragraph.attrs?.keepWithNext));
       const columnWidth=Math.floor(ctx.contentWidth*15/columns);
       const tableOptions=horizontal ? {
         layout:'fixed',columnWidths:Array(columns).fill(columnWidth),
         width:{size:columnWidth*columns,type:WidthType.DXA}
       } : {width:{size:100,type:WidthType.PERCENTAGE}};
       return [new Table({...tableOptions,borders,rows:(node.content||[]).map((row,index)=>new NativeRevisionRow({cantSplit:true,tableHeader:(row.content||[]).every(cell=>cell.type==='tableHeader'),children:(row.content||[]).map(cell=>{
-        const header=cell.type==='tableHeader',previousHeader=ctx.headerCell,previousHeaderColor=ctx.headerColor;ctx.headerCell=header;ctx.headerColor=palette.accent;const width=ctx.contentWidth;ctx.contentWidth=Math.max(20,width*(cell.attrs?.colspan||1)/columns-2*TABLE_PADDING[design.tableDensity]);const children=blocks(cell.content,horizontal&&index===0?{...ctx,mergeHeading:true}:ctx);ctx.contentWidth=width;ctx.headerCell=previousHeader;ctx.headerColor=previousHeaderColor;
+        const header=cell.type==='tableHeader',previousHeader=ctx.headerCell,previousHeaderColor=ctx.headerColor;ctx.headerCell=header;ctx.headerColor=palette.accent;const width=ctx.contentWidth;ctx.contentWidth=Math.max(20,width*(cell.attrs?.colspan||1)/columns-2*TABLE_PADDING[design.tableDensity]);
+        const previousMergeHeading=ctx.mergeHeading;
+        ctx.mergeHeading=horizontal&&index===0;
+        const children=blocks(cell.content,ctx);
+        ctx.mergeHeading=previousMergeHeading;
+        ctx.contentWidth=width;ctx.headerCell=previousHeader;ctx.headerColor=previousHeaderColor;
         let shade=header?palette.tint:design.tableStyle==='striped'&&index%2===1?palette.stripe:undefined;if(design.tableStyle==='minimal')shade=undefined;
         return new TableCell({width:horizontal?{size:columnWidth*(cell.attrs?.colspan||1),type:WidthType.DXA}:undefined,columnSpan:cell.attrs?.colspan||1,rowSpan:cell.attrs?.rowspan||1,children:children.length?children:[new Paragraph('')],margins:{top:padding,bottom:padding,left:padding,right:padding},shading:shade?{fill:shade}:undefined,borders:design.tableStyle==='minimal'?{top:none,left:none,right:none,bottom:header?{style:BorderStyle.SINGLE,size:12,color:palette.accent}:none}:undefined})
       })},row.attrs?.rowChange,ctx.referenceCounters))})];
