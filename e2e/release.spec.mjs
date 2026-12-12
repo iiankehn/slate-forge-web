@@ -868,3 +868,55 @@ test('native ODT middle bullet replacement survives download, save, accept, undo
   await expect(changes).toHaveText(['Review draft','Approve draft']);
  }
 });
+
+test('native ODT table-cell replacement survives download, save, accept, undo and reject',async({page},testInfo)=>{
+ await start(page);
+ const block=(kind,middle)=>{
+  const attrs=encodeURIComponent(JSON.stringify({id:'cell',kind,author:'Report editor',date:'2026-12-12T12:00:00.000Z'}));
+  return '<div data-forge-block-change="'+attrs+'"><p>'+middle+'</p></div>';
+ };
+ const html='<table><tbody><tr><td><p>Collect notes</p></td><td>'+
+  block('delete','Review draft')+block('insert','Approve draft')+
+  '</td></tr><tr><td><p>Check dates</p></td><td><p>Send report</p></td></tr></tbody></table>';
+ const file=testInfo.outputPath('cell-replacement.html');
+ await fs.writeFile(file,exportHTMLDocument(html,'Cell replacement',{}));
+ await open(page,file);
+ const root=page.locator('#document-content');
+ await expect(root.locator('[data-forge-block-change]')).toHaveCount(2);
+ const original=await root.evaluate(el=>el.editor.getJSON());
+ const preview=async()=>{
+  await menu(page,'View','pagePreview');
+  await expect(page.locator('#printMeasuredPages')).toBeEnabled();
+  await expect(page.locator('.preview-page')).toHaveCount(1);
+  await expect(page.locator('.preview-page table td')).toHaveText(['Collect notes','Approve draft','Check dates','Send report']);
+  await page.locator('#closeDialog').click();
+ };
+ await preview();
+ await menu(page,'File','export');
+ await expect(page.locator('#odtRetainReview')).not.toBeChecked();
+ await page.locator('#odtExport').click();
+ const odt=await download(page,testInfo,'odt');
+ const parts=unzipSync(new Uint8Array(await fs.readFile(odt)));
+ expect(parts['SlateForge/review.json']).toBeUndefined();
+ await page.locator('#closeDialog').click();
+ expect(await root.evaluate(el=>el.editor.getJSON())).toEqual(original);
+ await open(page,odt);
+ const changes=root.locator('[data-forge-change]');
+ await expect(changes).toHaveText(['Review draft','Approve draft']);
+ await menu(page,'File','saveNow');
+ await expect(page.locator('#saveState')).toHaveText('Saved on this device');
+ await page.reload();
+ await enterEditor(page);
+ await expect(changes).toHaveText(['Review draft','Approve draft']);
+ await preview();
+ for(const decision of ['accept','reject']){
+  await menu(page,'Review','reviewTools');
+  await page.locator('#'+decision+'AllChanges').click();
+  await page.locator('#confirmAllChanges').click();
+  await page.locator('#closeDialog').click();
+  await expect(root.locator('table td')).toHaveText(['Collect notes',decision==='accept'?'Approve draft':'Review draft','Check dates','Send report']);
+  await expect(changes).toHaveCount(0);
+  await root.press('ControlOrMeta+z');
+  await expect(changes).toHaveText(['Review draft','Approve draft']);
+ }
+});

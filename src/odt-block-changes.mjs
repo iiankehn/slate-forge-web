@@ -109,26 +109,67 @@ export function projectOdtListReplacement(doc){
     before.content.length<3||before.content.length>10000)return doc;
  const sameAttrs=(a,b)=>JSON.stringify(a.attrs||{})===JSON.stringify(b.attrs||{});
  if(!sameAttrs(before,after))return doc;
- function plainText(item){
-  if(item.type!=='listItem'||item.content?.length!==1)return null;
-  const p=item.content[0],text=p.content?.[0];
-  if(p.type!=='paragraph'||p.content?.length!==1||text.type!=='text'||text.marks?.length||
-     !text.text||text.text.trim()!==text.text||/[^\S ]| {2}/.test(text.text))return null;
-  if([item,p,text].some(n=>n.attrs?.paragraphChange||n.attrs?.paragraphBoundaryChange||n.attrs?.rowChange))return null;
-  return text;
- }
  let replacement;
  for(const [i,item] of before.content.entries()){
-  const next=after.content[i],oldText=plainText(item),newText=plainText(next);
-  if(!oldText||!newText||!sameAttrs(item,next)||!sameAttrs(item.content[0],next.content[0]))return doc;
+  const next=after.content[i],oldText=plainOdtText(item),newText=plainOdtText(next);
+  if(item.type!=='listItem'||next.type!=='listItem'||!oldText||!newText||!sameAttrs(item,next)||!sameAttrs(item.content[0],next.content[0]))return doc;
   if(oldText.text===newText.text)continue;
   if(replacement||i===0||i===before.content.length-1)return doc;
-  const marked=(text,revision)=>({...text,marks:[{type:'reviewChange',attrs:revision.attrs}]});
-  const p={...item.content[0],content:[marked(oldText,removed),marked(newText,added)]};
+  const p=odtReplacementParagraph(removed,added,item.content[0],oldText,newText);
   replacement={index:i,item:{...item,content:[p]}};
  }
  if(!replacement)return doc;
  const items=before.content.slice();
  items[replacement.index]=replacement.item;
  return {...doc,content:[{...before,content:items},...blocks.slice(2)]};
+}
+
+function plainOdtText(container){
+ if(container.content?.length!==1)return null;
+ const paragraph=container.content[0],text=paragraph.content?.[0];
+ if(paragraph.type!=='paragraph'||paragraph.content?.length!==1||text.type!=='text'||
+    text.marks?.length||!text.text||text.text.trim()!==text.text||/[^\S ]| {2}/.test(text.text))return null;
+ if([container,paragraph,text].some(n=>n.attrs?.paragraphChange||n.attrs?.paragraphBoundaryChange||n.attrs?.rowChange))return null;
+ return text;
+}
+
+function odtReplacementParagraph(removed,added,paragraph,oldText,newText){
+ const marked=(text,revision)=>({...text,marks:[{type:'reviewChange',attrs:revision.attrs}]});
+ return {...paragraph,content:[marked(oldText,removed),marked(newText,added)]};
+}
+
+// Keep the table and its neighboring cells in place. Only the paired plain
+// paragraphs in one ordinary cell become native inline suggestions.
+export function projectOdtCellReplacement(doc){
+ const [table,tail]=doc.content||[];
+ if(table?.type!=='table'||doc.content.length>2||
+    (tail&&(tail.type!=='paragraph'||tail.content?.length||tail.attrs?.paragraphChange||tail.attrs?.paragraphBoundaryChange)))return doc;
+ const rows=table.content||[],width=rows[0]?.content?.length;
+ if(!width||width>100||width*rows.length<2||width*rows.length>10000)return doc;
+ let changed=false;
+ const output=[];
+ for(const row of rows){
+  if(row.type!=='tableRow'||row.attrs?.rowChange||row.content?.length!==width)return doc;
+  const cells=[];
+  for(const cell of row.content){
+   const attrs=cell.attrs||{};
+   if(cell.type!=='tableCell'||(attrs.colspan??1)!==1||(attrs.rowspan??1)!==1||
+      attrs.colwidth?.length||attrs.rowChange)return doc;
+   if(plainOdtText(cell)){cells.push(cell);continue}
+   if(changed||cell.content?.length!==2)return doc;
+   const [removed,added]=cell.content;
+   if(removed.type!=='blockRevision'||added.type!=='blockRevision'||
+      removed.attrs?.kind!=='delete'||added.attrs?.kind!=='insert'||
+      !removed.attrs.id||removed.attrs.id!==added.attrs.id||
+      [removed,added].some(n=>n.attrs.operation==='move'||n.attrs.body||n.attrs.resolved))return doc;
+   const oldText=plainOdtText(removed),newText=plainOdtText(added);
+   if(!oldText||!newText||oldText.text===newText.text||
+      JSON.stringify(removed.content[0].attrs||{})!==JSON.stringify(added.content[0].attrs||{}))return doc;
+   const paragraph=odtReplacementParagraph(removed,added,removed.content[0],oldText,newText);
+   cells.push({...cell,content:[paragraph]});
+   changed=true;
+  }
+  output.push({...row,content:cells});
+ }
+ return changed?{...doc,content:[{...table,content:output},...doc.content.slice(1)]}:doc;
 }

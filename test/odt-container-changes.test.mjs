@@ -31,3 +31,71 @@ test('permanently hidden logical table columns refuse after the observed Writer 
 test('adjacent independently reviewed deletions refuse after Writer merged their histories and inserted a blank',()=>{assert.throws(()=>exportODT(doc(p('Before'),r('delete',[list()],'a'),r('delete',[table()],'b'),p('After'))),/separate paragraph anchor/)});
 
 test('container note metadata and unsupported list starts/continuation refuse without losing the pending decision',()=>{const noted=cases['insert-bullet'];assert.throws(()=>exportODT({...noted,content:noted.content.map(n=>n.type==='blockRevision'?{...n,attrs:{...n.attrs,body:'Native change note'}}:n)}),/notes/);assert.throws(()=>exportODT(doc(p('Before'),r('insert',[list(true,101)]),p('After'))),/start values/);const bytes=exportODT(cases['insert-numbered']);assert.throws(()=>read(modify(bytes,xml=>{const item=xml.getElementsByTagNameNS(TEXT,'list-item')[0];item.setAttributeNS(TEXT,'text:start-value','101')})),/start values/);assert.throws(()=>read(modify(bytes,xml=>{const list=xml.getElementsByTagNameNS(TEXT,'list')[0];list.setAttributeNS(TEXT,'text:continue-numbering','true');list.firstElementChild.removeAttributeNS(TEXT,'start-value')})),/explicit start/)});
+
+import {DOMParser as PMParser} from '@tiptap/pm/model';
+import {decideAllChanges} from '../src/review.mjs';
+import {createWorkspaceBackup,readWorkspaceBackup} from '../src/workspace-backup.mjs';
+import {exportHTMLDocument,readHTMLDocument} from '../src/html-documents.mjs';
+
+const cellSource=()=>doc({type:'table',content:[
+ row(cell('Collect notes'),{type:'tableCell',content:[
+  r('delete',[p('Review draft')],'cell'),r('insert',[p('Approve draft')],'cell')
+ ]}),
+ row(cell('Check dates'),cell('Send report'))
+]});
+
+function readInlineCell(bytes){
+ const result=importODTDocument(bytes,Parser);
+ const host=w.document.createElement('div');
+ host.innerHTML=odtEditorContent(result,schema,createSanitizer(createDOMPurify(w)),w.document);
+ const document=PMParser.fromSchema(schema).parse(host);
+ document.check();
+ return {...result,document};
+}
+
+test('native cell replacement preserves the editable grid, current history and original document',()=>{
+ const model=cellSource(),original=structuredClone(model),exported=exportODT(model,{trackChanges:true});
+ assert.equal(unzipSync(exported)['SlateForge/review.json'],undefined);
+ for(const input of [exported,...['cell','resaved'].map(name=>readFileSync('test/fixtures/odt-cell/'+name+'.odt'))]){
+  let data=input;
+  for(let pass=0;pass<3;pass++){
+   const {document,html,warnings}=readInlineCell(data);
+   assert.deepEqual(warnings,[]);
+   assert.equal(reviewItems(document,'reviewChange').length,input===exported?1:2);
+   assert.equal(blockReviewItems(document).length,0);
+   for(const accept of [true,false]){
+    const state=EditorState.create({schema,doc:document});
+    const result=state.apply(decideAllChanges(state,accept)).doc;
+    result.check();
+    assert.equal(result.firstChild.type.name,'table');
+    assert.deepEqual(result.firstChild.content.content.map(row=>row.content.content.map(cell=>
+     [cell.attrs.colspan,cell.attrs.rowspan,cell.textContent])),
+     [[[1,1,'Collect notes'],[1,1,accept?'Approve draft':'Review draft']],[[1,1,'Check dates'],[1,1,'Send report']]]);
+   }
+   assert.match(readHTMLDocument(exportHTMLDocument(html,'Cell review',{}),value=>value,Parser).content,/data-forge-change/);
+   data=exportODT(document.toJSON());
+  }
+ }
+ const edited=modify(exported,xml=>{
+  xml.getElementsByTagNameNS(TEXT,'deletion')[0].getElementsByTagNameNS(TEXT,'p')[0].textContent='Revised original';
+ });
+ const state=EditorState.create({schema,doc:readInlineCell(edited).document});
+ assert.equal(state.apply(decideAllChanges(state,false)).doc.firstChild.firstChild.child(1).textContent,'Revised original');
+ assert.deepEqual(model,original);
+ assert.deepEqual(readWorkspaceBackup(createWorkspaceBackup({docs:[{content:model}],trash:[]})).workspace.docs[0].content,original);
+});
+
+test('cell projection keeps merged, fixed-width, conflicting and multiple decision histories outside its scope',()=>{
+ for(const change of [
+  rows=>{rows[0].content[0].attrs={colspan:2}},
+  rows=>{rows[0].content[0].attrs={colwidth:[120]}},
+  rows=>{rows[0].content[1].content[1].attrs.id='unrelated'},
+  rows=>{rows[1].content[1]=structuredClone(rows[0].content[1])},
+  rows=>{rows[0].content[1].content[1].content[0].attrs={indent:1}},
+  rows=>{rows[1].attrs={rowChange:{kind:'insert'}}}
+ ]){
+  const model=cellSource();
+  change(model.content[0].content);
+  assert.throws(()=>exportODT(model),/ODT|structural|anchor/);
+ }
+});
