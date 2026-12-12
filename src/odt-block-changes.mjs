@@ -90,3 +90,45 @@ export function prepareOdtBlockChanges(root,records,styles,esc,bounded){
  for(const {key,list}of plans){records.delete(key);for(const marker of list)marker.remove()}
  const render=(node,value)=>(before.get(node)||'')+(drop.has(node)?'':value)+(after.get(node)||'');render.count=plans.length;return render;
 }
+
+// A list-only replacement has no paragraph anchors for whole-container history.
+// When a single item's plain text is the only difference, keep one native list
+// and let the ordinary inline revision writer own both ranges and their metadata.
+export function projectOdtListReplacement(doc){
+ const blocks=doc.content||[];
+ if(blocks.length!==2&&blocks.length!==3)return doc;
+ const [removed,added,tail]=blocks;
+ if(removed?.type!=='blockRevision'||added?.type!=='blockRevision'||
+    removed.attrs?.kind!=='delete'||added.attrs?.kind!=='insert'||
+    !removed.attrs.id||removed.attrs.id!==added.attrs.id||
+    (tail&&(tail.type!=='paragraph'||tail.content?.length||tail.attrs?.paragraphBoundaryChange||tail.attrs?.paragraphChange)))return doc;
+ if([removed,added].some(n=>n.content?.length!==1||n.content[0].type!=='bulletList'||
+    n.attrs.operation==='move'||n.attrs.body||n.attrs.resolved))return doc;
+ const before=removed.content[0],after=added.content[0];
+ if(!before.content?.length||before.content.length!==after.content?.length||
+    before.content.length<3||before.content.length>10000)return doc;
+ const sameAttrs=(a,b)=>JSON.stringify(a.attrs||{})===JSON.stringify(b.attrs||{});
+ if(!sameAttrs(before,after))return doc;
+ function plainText(item){
+  if(item.type!=='listItem'||item.content?.length!==1)return null;
+  const p=item.content[0],text=p.content?.[0];
+  if(p.type!=='paragraph'||p.content?.length!==1||text.type!=='text'||text.marks?.length||
+     !text.text||text.text.trim()!==text.text||/[^\S ]| {2}/.test(text.text))return null;
+  if([item,p,text].some(n=>n.attrs?.paragraphChange||n.attrs?.paragraphBoundaryChange||n.attrs?.rowChange))return null;
+  return text;
+ }
+ let replacement;
+ for(const [i,item] of before.content.entries()){
+  const next=after.content[i],oldText=plainText(item),newText=plainText(next);
+  if(!oldText||!newText||!sameAttrs(item,next)||!sameAttrs(item.content[0],next.content[0]))return doc;
+  if(oldText.text===newText.text)continue;
+  if(replacement||i===0||i===before.content.length-1)return doc;
+  const marked=(text,revision)=>({...text,marks:[{type:'reviewChange',attrs:revision.attrs}]});
+  const p={...item.content[0],content:[marked(oldText,removed),marked(newText,added)]};
+  replacement={index:i,item:{...item,content:[p]}};
+ }
+ if(!replacement)return doc;
+ const items=before.content.slice();
+ items[replacement.index]=replacement.item;
+ return {...doc,content:[{...before,content:items},...blocks.slice(2)]};
+}

@@ -50,8 +50,10 @@ def exercise(desktop,dispatch,source,out):
                     p.String='Edited tail'
                     records[action]['editable']=p.String=='Edited tail'
             finally:
-                del changes,paragraphs,p
+                changes=paragraphs=p=None
                 doc.close(True)
+            current=path if action=='pending' else out/(path.stem+'-'+action+'.odt')
+            subprocess.run(['node','scripts/odt-item-control.mjs',current,action],check=True)
     comparisons={}
     for action in results['source']:
         left,right=[fitz.open(out/(key+'-'+action+'.pdf')) for key in results]
@@ -66,6 +68,9 @@ def exercise(desktop,dispatch,source,out):
             expected=['Collect notes','Approve draft' if action.startswith('Accept') else 'Review draft','Send report']
             assert check['after']==0 and check['editable'] and [p[0] for p in check['items']]==expected
             assert all(level==0 and style for _,level,style in check['items'])
+    for action,comparison in comparisons.items():
+        middle={'pending':'Review draftApprove draft','AcceptAllTrackedChanges':'Approve draft','RejectAllTrackedChanges':'Review draft'}[action]
+        assert comparison['text'][0].splitlines()==['•Collect notes','•'+middle,'•Send report']
     assert all(c['identical'] and c['text'][0]==c['text'][1] for c in comparisons.values())
 
 with tempfile.TemporaryDirectory() as tmp:
