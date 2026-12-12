@@ -24,6 +24,14 @@ In a matching two-column continuous child, a table with automatic widths can sta
 
 A table with automatic widths in a matching continuous two-column Word section can have one full-width group heading spanning two or three grid columns. The heading can appear first or later and must have a following row. DOCX export gives the heading “Keep with next” to preserve the parent return. That property can appear on native reopen. The original nested model retains its authored attributes.
 
-Partial spans, multiple horizontal merges in one table, merged final rows, spans across more than three columns, simultaneous horizontal and vertical spans on the same cell, and custom cell widths remain refused.
+That release covered one full-width heading per table.
 
 Writer controls cover a [later two-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965333472), a [first three-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965450997) and a [later three-cell heading](https://github.com/iiankehn/slate-forge-web/actions/runs/48965627260). Each requires a single portrait page, continuous 1/2/1 section restoration, exact native spans, matching text and identical generated/resaved DOCX pixels at 144 DPI. Browser tests cover measured preview, download, reopen, saved reload and preservation of the original. Node checks cover three exchanges and the original HTML and backup structure.
+
+## Multiple group headings in one table
+
+Matching continuous two-column Word sections can export multiple full-width group headings within one table with automatic widths. Each heading spans a two- or three-cell grid and is followed by a data row. Data rows can contain vertical merges. DOCX export keeps each heading with its next row.
+
+The independent Writer controls exercise [two-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968530777) and [three-cell grids](https://github.com/iiankehn/slate-forge-web/actions/runs/48968648548). Both require two group headings, vertical data merges, exact native spans and text, continuous parent restoration on one page, and exact generated/resaved DOCX pixels at 144 DPI. Browser tests exercise measured preview, native download, reopen, saved reload, and original preservation. Node coverage includes three successive DOCX exchanges, original HTML and backup preservation, and rejection of consecutive headings.
+
+Partial spans, consecutive headings without intervening data, merged final rows, simultaneous row and column spans in one cell, and custom widths remain outside the supported representation.

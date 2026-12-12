@@ -667,3 +667,34 @@ for(const [width,later] of [[2,true],[3,false],[3,true]]){
   });
  });
 }
+
+for(const width of [2,3]){
+ const name='Continuous '+width+'-cell table with two merged group headings';
+ test(name+' survives measured preview and saved DOCX reopen',async({page},testInfo)=>{
+  const groups=['Alpha','Beta'];
+  const top=width===3?'<td>Extra top</td>':'';
+  const bottom=width===3?'<td>Extra bottom</td>':'';
+  const table=groups.map(label=>'<tr><td colspan="'+width+'">Group '+label+'</td></tr>'+
+   '<tr><td rowspan="2">'+label+' tall</td><td>'+label+' top</td>'+top+'</tr>'+
+   '<tr><td>'+label+' bottom</td>'+bottom+'</tr>').join('');
+  const expected=groups.flatMap(label=>[
+   [[1,width,'Group '+label]],
+   [[2,1,label+' tall'],[1,1,label+' top'],...(width===3?[[1,1,'Extra top']]:[])],
+   [[1,1,label+' bottom'],...(width===3?[[1,1,'Extra bottom']]:[])]
+  ]);
+  async function checkGrid(root){
+   const grid=await root.locator('table').evaluate(table=>[...table.rows].map(row=>
+    [...row.cells].map(cell=>[cell.rowSpan,cell.colSpan,cell.textContent])));
+   expect(grid).toEqual(expected);
+  }
+  await continuousLayoutExchange(page,testInfo,{
+   name,body:'<p>Column text</p><table><tbody>'+table+'</tbody></table>',
+   current:checkGrid,preview:async page=>{
+    const preview=page.locator('.preview-page');
+    await expect(preview).toHaveCount(1);
+    await expect(preview).toContainText('Parent return');
+    await checkGrid(preview);
+   }
+  });
+ });
+}
