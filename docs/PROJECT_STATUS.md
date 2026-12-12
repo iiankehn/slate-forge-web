@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current compatibility batch: [multiple Word table group headings](RELEASE_2026_12_12_MULTIPLE_WORD_GROUP_HEADINGS.md), published as 20261212-1142.341.
+Current compatibility batch: [Word table partial span](RELEASE_2026_12_12_WORD_PARTIAL_SPAN.md), published as 20261212-1213.344.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 

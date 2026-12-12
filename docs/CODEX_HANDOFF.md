@@ -1,5 +1,9 @@
 # Slate Forge handoff — current published state
 
+## Published Word table partial span — 20261212-1213.344
+
+PR #87 supports a left two-cell span in the first row of a three-cell grid with automatic widths in matching continuous two-column Word sections. [Scope](CONTINUOUS_WORD_LAYOUT.md#left-two-cell-span-in-a-three-cell-grid) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1213.344) · [Evidence](RELEASE_2026_12_12_WORD_PARTIAL_SPAN.md).
+
 ## Published multiple Word table group headings — 20261212-1142.341
 
 PR #86 supports multiple full-width group headings in a single matching continuous Word table, including vertical data merges below each heading. [Scope](CONTINUOUS_WORD_LAYOUT.md#multiple-group-headings-in-one-table) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-1142.341) · [Evidence](RELEASE_2026_12_12_MULTIPLE_WORD_GROUP_HEADINGS.md).
