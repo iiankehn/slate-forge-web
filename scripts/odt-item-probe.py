@@ -1,4 +1,4 @@
-"""Check current native redlines and both Writer decisions on a flat bulleted list."""
+"""Check current native redlines and both Writer decisions in a flat bulleted list or ordinary table cell."""
 from pathlib import Path
 import json,subprocess,sys,time,tempfile,shutil
 import fitz,uno
@@ -17,6 +17,7 @@ def url(path):
 
 def exercise(desktop,dispatch,source,out):
     results={}
+    cell = len(sys.argv)>3 and sys.argv[3]=="cell"
     out.mkdir(parents=True)
     original=out/'source.odt'
     shutil.copyfile(source,original)
@@ -40,27 +41,39 @@ def exercise(desktop,dispatch,source,out):
                     doc.storeToURL(url(saved),(prop('FilterName','writer8'),))
                 if action!='pending':
                     dispatch.executeDispatch(doc.CurrentController.Frame,'.uno:'+action,'',0,())
-                paragraphs=doc.Text.createEnumeration()
-                items=[]
-                middle=None
-                while paragraphs.hasMoreElements():
-                    p=paragraphs.nextElement()
-                    if len(items)==1:
-                        middle=p
-                    items.append([p.String,p.NumberingLevel,p.NumberingStyleName])
+                if cell:
+                    assert doc.TextTables.Count == 1
+                    table=doc.TextTables.getByIndex(0)
+                    assert table.Rows.Count == table.Columns.Count == 2
+                    assert table.CellNames == ('A1','B1','A2','B2')
+                    items=[table.getCellByName(name).String for name in table.CellNames]
+                else:
+                    paragraphs=doc.Text.createEnumeration()
+                    items=[]
+                    middle=None
+                    while paragraphs.hasMoreElements():
+                        p=paragraphs.nextElement()
+                        if len(items)==1:
+                            middle=p
+                        items.append([p.String,p.NumberingLevel,p.NumberingStyleName])
                 records[action]=dict(before=before,after=changes.Count,items=items)
                 print(path,action,records[action],flush=True)
                 doc.storeToURL(url(out/(path.stem+'-'+action+'.pdf')),(prop('FilterName','writer_pdf_Export'),))
                 if action!='pending':
                     doc.storeToURL(url(out/(path.stem+'-'+action+'.odt')),(prop('FilterName','writer8'),))
                     doc.RecordChanges=False
-                    middle.String='Edited item'
-                    records[action]['editable']=middle.String=='Edited item'
+                    if cell:
+                        for name in table.CellNames:
+                            table.getCellByName(name).String='Edited '+name
+                        records[action]['editable']=all(table.getCellByName(name).String=='Edited '+name for name in table.CellNames)
+                    else:
+                        middle.String='Edited item'
+                        records[action]['editable']=middle.String=='Edited item'
             finally:
-                changes=paragraphs=middle=p=None
+                changes=paragraphs=middle=p=table=None
                 doc.close(True)
             current=path if action=='pending' else out/(path.stem+'-'+action+'.odt')
-            subprocess.run(['node','scripts/odt-item-control.mjs',current,action],check=True)
+            subprocess.run(['node','scripts/odt-item-control.mjs',current,action,*(['cell'] if cell else [])],check=True)
     comparisons={}
     for action in results['source']:
         left,right=[fitz.open(out/(key+'-'+action+'.pdf')) for key in results]
@@ -73,11 +86,16 @@ def exercise(desktop,dispatch,source,out):
             assert sorted(check['before'])==['deletion','insertion']
             if action=='pending':continue
             expected=['Collect notes','Approve draft' if action.startswith('Accept') else 'Review draft','Send report']
-            assert check['after']==0 and check['editable'] and [p[0] for p in check['items']]==expected
-            assert all(level==0 and style for _,level,style in check['items'])
+            assert check['after']==0 and check['editable']
+            if cell:
+                assert check['items']==expected[:2]+['Check dates',expected[2]]
+            else:
+                assert [p[0] for p in check['items']]==expected
+                assert all(level==0 and style for _,level,style in check['items'])
     for action,comparison in comparisons.items():
         middle={'pending':'Review draftApprove draft','AcceptAllTrackedChanges':'Approve draft','RejectAllTrackedChanges':'Review draft'}[action]
-        assert comparison['text'][0].splitlines()==['•Collect notes','•'+middle,'•Send report']
+        expected=['Collect notes',middle,'Check dates','Send report'] if cell else ['•Collect notes','•'+middle,'•Send report']
+        assert comparison['text'][0].splitlines()==expected
     assert all(c['identical'] and c['text'][0]==c['text'][1] for c in comparisons.values())
 
 with tempfile.TemporaryDirectory() as tmp:
