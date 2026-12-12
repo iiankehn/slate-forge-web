@@ -3,7 +3,7 @@
 export function continuousWordContent(nodes,sectionColumns=2){
  const allowed=new Set(['paragraph','heading','text','hardBreak','bulletList','orderedList','listItem','table','tableRow','tableCell','tableHeader']);
  function tableGrid(table){
-  const rows=table.content||[],grid=rows.map(()=>[]);let columns=0,occupied=0,headingWidth=0;
+  const rows=table.content||[],grid=rows.map(()=>[]);let columns=0,occupied=0,headingWidth=0,partialHeading=false,verticalSpan=false;
   if(!rows.length)return false;
   for(let y=0;y<rows.length;y++){
    if(rows[y].type!=='tableRow')return false;let x=0;
@@ -11,19 +11,24 @@ export function continuousWordContent(nodes,sectionColumns=2){
     while(grid[y][x])x++;
     const width=cell.attrs?.colspan??1,height=cell.attrs?.rowspan??1;
     if(!['tableCell','tableHeader'].includes(cell.type)||cell.attrs?.colwidth||!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>100||height<1||height>100||y+height>rows.length)return false;
+    verticalSpan ||= height>1;
     if(width>1){
+     const adjacent=rows[y].content[1];
+     const partial=y===0&&x===0&&width===2&&rows[y].content.length===2&&
+       (adjacent.attrs?.colspan??1)===1&&(adjacent.attrs?.rowspan??1)===1;
      // Each full-width group heading must be followed by data.
-     if(sectionColumns!==2||(headingWidth&&headingWidth!==width)||width>3||height!==1||
-        rows[y].content.length!==1||!rows[y+1]?.content?.length||
+     if(sectionColumns!==2||(headingWidth&&(partialHeading||headingWidth!==width))||width>3||height!==1||
+        (!partial&&rows[y].content.length!==1)||!rows[y+1]?.content?.length||
         rows[y+1].content.some(cell=>(cell.attrs?.colspan??1)>1))return false;
-     headingWidth=width;
+     partialHeading ||= partial;
+     headingWidth=partial?3:width;
     }
     for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){if(++occupied>100000||grid[y+dy][x+dx])return false;grid[y+dy][x+dx]=true}
     x+=width;
    }
    columns=Math.max(columns,grid[y].length);
   }
-  if(!columns||(headingWidth&&headingWidth!==columns))return false;
+  if(!columns||(headingWidth&&headingWidth!==columns)||(partialHeading&&verticalSpan))return false;
   return grid.every(row=>row.length===columns&&Array.from({length:columns},(_,x)=>row[x]===true).every(Boolean));
  }
  function writing(node,inTable=false,depth=0,parent=''){
