@@ -21,7 +21,7 @@ class PromotionTests(unittest.TestCase):
                     'workflow_id': 34, 'event': 'push', 'head_branch': 'main', 'head_sha': SHA,
                     'status': 'completed', 'conclusion': 'success'}
         self.workflow = {'id': 34}
-        self.jobs = {'jobs': [{'name': 'verify', 'status': 'completed', 'conclusion': 'success'}]}
+        self.jobs = self.evidence('full')
         self.comparison = {'status': 'ahead'}
         self.artifact = {'id': 56, 'name': 'static-site', 'expired': False, 'size_in_bytes': 100,
                          'digest': 'sha256:' + 'b' * 64, 'workflow_run': {'id': 12, 'head_sha': SHA}}
@@ -29,6 +29,38 @@ class PromotionTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+
+    def evidence(self, lane):
+        names = ['verify', 'plan', 'build', 'node', 'tooling', 'browser (desktop-chromium)',
+                 'browser (phone-webkit)', 'browser (phone-chromium)']
+        names += ['office / exchange', 'browser (desktop-webkit)', 'browser (desktop-firefox)'] if lane == 'full' else ['office']
+        jobs = [dict(name=name, status='completed', conclusion='skipped' if name == 'office' else 'success') for name in names]
+        jobs[0]['steps'] = [dict(name='Require every planned check (' + lane + ')', status='completed', conclusion='success')]
+        return {'total_count': len(jobs), 'jobs': jobs}
+
+    def test_lane_evidence_is_mandatory_even_with_a_real_artifact(self):
+        for lane in ['ui', 'full']:
+            self.jobs = self.evidence(lane)
+            self.assertEqual(self.selected()['id'], 56)
+            for job in self.jobs['jobs']:
+                original = job['conclusion']
+                for wrong in ['skipped' if original == 'success' else 'success', 'failure', 'cancelled', None]:
+                    job['conclusion'] = wrong
+                    with self.subTest(lane=lane, job=job['name'], result=wrong), self.assertRaises(ValueError):
+                        self.selected()
+                job['conclusion'] = original
+            self.jobs['jobs'].pop()
+            self.jobs['total_count'] -= 1
+            with self.assertRaises(ValueError):
+                self.selected()
+        for lane in ['docs', 'manual', 'unknown']:
+            self.jobs = self.evidence(lane)
+            with self.assertRaises(ValueError):
+                self.selected()
+        self.jobs = self.evidence('ui')
+        self.jobs['jobs'][0]['steps'][0]['name'] = 'Require every planned check (full)'
+        with self.assertRaises(ValueError):
+            self.selected()
 
     def selected(self):
         return promotion.select_artifact(REPO, self.run, self.workflow, self.jobs, self.comparison, self.artifacts)

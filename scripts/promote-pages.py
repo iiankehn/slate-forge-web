@@ -21,6 +21,33 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def verified_lane(jobs):
+    records = jobs.get('jobs', [])
+    by_name = {job.get('name'): job for job in records}
+    require(len(by_name) == len(records) == jobs.get('total_count'), 'Incomplete or duplicate job evidence.')
+    steps = by_name.get('verify', {}).get('steps', [])
+    markers = [step.get('name') for step in steps if step.get('status') == 'completed'
+               and step.get('conclusion') == 'success' and step.get('name', '').startswith('Require every planned check')]
+    if markers == ['Require every planned check (ui)']:
+        lane = 'ui'
+    else:
+        # Earlier full runs carried the unsuffixed step. Demand the full job set.
+        require(markers in [['Require every planned check (full)'], ['Require every planned check']],
+                'No promotable verification lane.')
+        lane = 'full'
+    profiles = ['desktop-chromium', 'phone-chromium', 'phone-webkit']
+    if lane == 'full':
+        profiles.extend(['desktop-firefox', 'desktop-webkit'])
+    expected = {'plan', 'verify', 'build', 'node', 'tooling', 'office / exchange' if lane == 'full' else 'office'}
+    expected.update('browser (' + profile + ')' for profile in profiles)
+    require(set(by_name) == expected, 'Unexpected job set for ' + lane + ' verification.')
+    for name, job in by_name.items():
+        conclusion = 'skipped' if name == 'office' else 'success'
+        require(job.get('status') == 'completed' and job.get('conclusion') == conclusion,
+                name + ' did not complete as required for promotion.')
+    return lane
+
+
 def select_artifact(repo, run, workflow, jobs, comparison, artifacts):
     require((run.get('repository') or {}).get('full_name') == repo and
             (run.get('head_repository') or {}).get('full_name') == repo, 'Verification must belong to this repository.')
@@ -28,9 +55,7 @@ def select_artifact(repo, run, workflow, jobs, comparison, artifacts):
     require(run.get('event') == 'push' and run.get('head_branch') == 'main', 'Only main push verification may be promoted.')
     require(run.get('status') == 'completed' and run.get('conclusion') == 'success', 'Verification has not completed successfully.')
     require(re.fullmatch(r'[a-f0-9]{40}', (run.get('head_sha') or '')), 'Invalid verified source SHA.')
-    verify = [job for job in jobs.get('jobs', []) if job.get('name') == 'verify']
-    require(len(verify) == 1 and verify[0].get('status') == 'completed' and verify[0].get('conclusion') == 'success',
-            'The main verification job must pass; skipped or missing jobs are not verification.')
+    verified_lane(jobs)
     require(comparison.get('status') in {'ahead', 'identical'}, 'Verified source is not an ancestor of current main.')
     require(artifacts.get('total_count', 0) <= 100, 'Artifact listing is ambiguous.')
     matches = [a for a in artifacts.get('artifacts', []) if a.get('name') == 'static-site']

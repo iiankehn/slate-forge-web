@@ -17,20 +17,92 @@ def documentation_only(paths):
     return bool(paths) and all(documentation(name) for name in paths)
 
 
-def requires_runtime(paths, event, reliable=True):
-    return not reliable or event == 'workflow_dispatch' or not documentation_only(paths)
+# Only existing declarations on these exact, single-line chrome rules qualify.
+# Compare both blobs without normalizing whitespace or trusting a diff hunk.
+UI_SELECTORS = {
+    '.ribbon-workspace', '.ribbon-tabs', '.ribbon-tabs .app-menu-trigger',
+    '.ribbon-controls', '.ribbon-controls #menuToggle', '#ribbonMode',
+    '.forge-ribbon .ribbon-workspace', '.forge-ribbon .ribbon-tabs',
+    '.settings-nav', '.settings-nav button', '.settings-preview',
+    '#firstVisit .setup-top', '#firstVisit .setup-top button',
+    '.home-section', '.home-section-heading', '.home-section-heading h2',
+    '.home-start,.home-recent-grid,.home-template-grid,.home-saved-grid',
+    '.backstage-library #search', '.backstage-library #documents',
+    '.backstage-library #documents .doc',
+}
+LENGTHS = {'gap': (2, 24), 'padding': (0, 24), 'margin': (0, 32),
+           'margin-right': (0, 24), 'margin-bottom': (0, 32),
+           'border-radius': (0, 24), 'font-size': (12, 22)}
+
+
+def safe_declaration(before, after):
+    if before == after:
+        return True
+    key, _, value = before.partition(':')
+    other, _, replacement = after.partition(':')
+    if key != other or key not in LENGTHS:
+        return False
+    low, high = LENGTHS[key]
+    def valid(token):
+        return (token == '0' and low == 0) or (
+            re.fullmatch(r'[1-9][0-9]?px', token) and low <= int(token[:-2]) <= high)
+    return (len(value.split(' ')) == len(replacement.split(' ')) and
+            all(valid(token) for token in (value + ' ' + replacement).split(' ')))
+
+
+def presentation_only(before, after):
+    if before == after:
+        return False
+    old, new = before.split('\n'), after.split('\n')
+    if len(old) != len(new):
+        return False
+    for a, b in zip(old, new):
+        if a == b:
+            continue
+        left, right = [re.fullmatch(r'( *[^{}]+)\{([^{}]+)\}', line) for line in (a, b)]
+        if not left or not right or left[1] != right[1] or left[1].lstrip(' ') not in UI_SELECTORS:
+            return False
+        props, replacements = left[2].split(';'), right[2].split(';')
+        if len(props) != len(replacements) or not all(map(safe_declaration, props, replacements)):
+            return False
+    return True
+
+
+def classify(base, event):
+    if event not in {'push', 'pull_request'} or not base:
+        return 'full'
+    if subprocess.run(['git', 'merge-base', '--is-ancestor', base, 'HEAD']).returncode:
+        return 'full'
+    # Turn renames into D+A. A deletion, type/mode change or non-regular file
+    # forces full even if its destination looks like documentation.
+    raw = subprocess.check_output(['git', 'diff', '--raw', '--no-renames', '-z', base, 'HEAD', '--'])
+    fields = raw.split(b'\0')[:-1]
+    paths = []
+    for header, name in zip(fields[::2], fields[1::2], strict=True):
+        old, new, _, _, status = header.split()
+        if new != b'100644' or (old, status) not in {(b':000000', b'A'), (b':100644', b'M')}:
+            return 'full'
+        paths.append(os.fsdecode(name))
+    if documentation_only(paths):
+        return 'docs'
+    if paths == ['dist/app.css'] and status == b'M':
+        blobs = [subprocess.check_output(['git', 'show', ref + ':dist/app.css']).decode('utf8', 'surrogateescape')
+                 for ref in (base, 'HEAD')]
+        if presentation_only(*blobs):
+            return 'ui'
+    return 'full'
 
 
 def gate(needs):
     plan = needs.get('plan', {})
-    runtime = plan.get('outputs', {}).get('runtime')
-    if plan.get('result') != 'success' or runtime not in {'true', 'false'}:
+    lane = plan.get('outputs', {}).get('lane')
+    if plan.get('result') != 'success' or lane not in {'full', 'ui', 'docs'}:
         raise ValueError('Check planning did not complete; verification is blocked.')
-    expected = 'success' if runtime == 'true' else 'skipped'
     for name in ['build', 'node', 'tooling', 'browser', 'office']:
-        if needs.get(name, {}).get('result') != expected:
+        skip = lane == 'docs' or (lane == 'ui' and name == 'office')
+        if needs.get(name, {}).get('result') != ('skipped' if skip else 'success'):
             raise ValueError(name + ' did not complete as required; verification is blocked.')
-    return runtime == 'true'
+    return lane
 
 
 def summary(text):
@@ -44,22 +116,19 @@ def summary(text):
 def plan(base, event):
     valid = bool(re.fullmatch(r'[a-f0-9]{40}', base or '') and set(base) != {'0'})
     reliable = valid and subprocess.run(['git', 'cat-file', '-e', base + '^{commit}'], capture_output=True).returncode == 0
+    lane = classify(base if reliable else None, event)
     if not reliable:
         base = 'HEAD^'
         if subprocess.run(['git', 'cat-file', '-e', base], capture_output=True).returncode:
             base = None
     if base:
-        paths = subprocess.check_output(['git', 'diff', '--name-only', '-z', base, 'HEAD', '--']).decode().split('\0')
         whitespace = ['git', 'diff', '--check', base, 'HEAD', '--', '.', ':!dist/*.js', ':!dist/chunks/*', ':!test/fixtures/office-probes/OpenDocument-v1.3-schema.rng']
     else:
-        paths = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
         whitespace = ['git', 'show', '--check', '--format=', 'HEAD', '--', '.', ':!dist/*.js', ':!dist/chunks/*', ':!test/fixtures/office-probes/OpenDocument-v1.3-schema.rng']
-    paths = [name for name in paths if name]
     subprocess.run(whitespace, check=True)
-    runtime = requires_runtime(paths, event, reliable)
     with open(os.environ['GITHUB_OUTPUT'], 'a') as file:
-        file.write('runtime=' + str(runtime).lower() + '\n')
-    summary('Runtime checks required: **' + str(runtime).lower() + '**. Changed paths: ' + str(len(paths)) + '. Source whitespace passed.')
+        file.write('lane=' + lane + '\n')
+    summary('Verification lane: **' + lane + '**. Source whitespace passed.')
 
 
 def main():
@@ -71,8 +140,8 @@ def main():
     if args.command == 'plan':
         plan(args.base, args.event)
     else:
-        runtime = gate(json.loads(os.environ['NEEDS_JSON']))
-        summary('## Verification passed\n\n' + ('Build, Node regressions, tooling policy, Office exchange and every requested browser profile passed. Retry-only browser passes remain failures.' if runtime else 'Documentation-only change: source whitespace passed; runtime checks were explicitly skipped. No promotable runtime artifact was created.'))
+        lane = gate(json.loads(os.environ['NEEDS_JSON']))
+        summary('## Verification passed: ' + lane + '\n\nAll required jobs and intentional skips matched the plan.')
 
 
 if __name__ == '__main__':
