@@ -1140,3 +1140,32 @@ test('File Home and the full Documents library keep separate roles and restore f
  await page.keyboard.press('ControlOrMeta+f');await expect(query).toBeFocused();
  await page.keyboard.press('Escape');await expect(file).toBeFocused();
 });
+
+test('phone portrait File aligns with the mode and layout controls while writing',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await menu(page,'File','appearance');
+ await page.locator('#uiTheme').selectOption('midnight');
+ await page.locator('#closeBackstage').click();
+ const file=page.locator('#backstageToggle'),mode=page.locator('#ribbonMode');
+ const editor=page.locator('#document-content');
+ await editor.fill('Keep writing after opening File.');
+ await page.getByRole('button',{name:'Compact ribbon',exact:true}).click();
+ for(const [width,height,scope] of [[390,844,'essentials'],[320,480,'expanded'],[390,520,'essentials']]){
+  await page.setViewportSize({width,height});await mode.selectOption(scope);
+  if(height<600)await editor.focus();
+  else await page.locator('#title').blur();
+  const controls=await Promise.all([file,mode,page.locator('.ribbon-density'),page.locator('#menuToggle')].map(control=>control.boundingBox()));
+  expect(controls.every(box=>box&&box.height>=44&&box.x>=0&&box.x+box.width<=width)).toBe(true);
+  expect(controls[0].width).toBeGreaterThanOrEqual(44);
+  expect(Math.abs(controls[0].y-controls[1].y)).toBeLessThanOrEqual(1);
+  expect(controls[1].x-controls[0].x-controls[0].width).toBeLessThanOrEqual(10);
+  if(testInfo.project.use.hasTouch){
+   await page.screenshot({path:testInfo.outputPath('backstage-ribbon-'+width+'-'+height+'.png')});
+   await file.tap();
+  }else await file.click();
+  await expect(page.locator('#workspaceHomeTitle')).toHaveText('Home');
+  await page.locator('#closeBackstage').click();
+  await expect(editor).toHaveText('Keep writing after opening File.');
+ }
+});

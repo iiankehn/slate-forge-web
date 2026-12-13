@@ -687,3 +687,8 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .backstage-library .library-filters{grid-template-columns:auto minmax(0,1fr)}
 }
 #workspaceHome #homeDocumentList{max-height:none;overflow:visible}
+@media(max-width:600px) and (orientation:portrait){
+ .forge-ribbon .ribbon-workspace{display:grid;place-items:center;min-width:44px;min-height:44px;margin-right:6px;padding:4px 8px;border-radius:7px;background:var(--surface);color:var(--ink);font-size:12px}
+ .forge-ribbon .ribbon-workspace:hover{background:var(--hover)}
+ .forge-ribbon .ribbon-controls{justify-content:flex-start;margin-left:0}
+}
