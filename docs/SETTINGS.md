@@ -4,7 +4,7 @@ File → Settings is the canonical Backstage view. Use the category list on a wi
 
 | Surface | Ownership and entry points |
 | --- | --- |
-| Appearance | Theme, preset or custom accent, display-only dark paper in dark themes default editing view and ribbon mode. Appearance changes update the interface and sample page immediately. Default editing view applies on next launch. |
+| Appearance | Theme, preset or custom accent, display-only dark paper in dark themes, default editing view and ribbon mode. Appearance changes update the interface and sample page immediately. Default editing view applies on next launch. |
 | Device storage and Encrypted recovery | Capacity, persistent storage permission, manual device save, local workspace switching, recovery setup, unlock and confirmed replacement. Keep code acknowledgement and replacement consent explicit. |
 | Offline access, App status and Install app | Prepare or cancel downloads, inspect save and offline state, check updates, use the browser install prompt when offered or show instructions. The connection indicator and Saving details open App status. |
 | Keyboard shortcuts and Help & setup | Command reference, guides and intentional replay of setup. The shortcut indicator opens the same reference. |
@@ -33,8 +33,8 @@ Home gives direct access to a blank document, file import, up to four recent doc
 
 Documents embeds the existing paginated library with search by text, title or tags, scope, sorting and recently deleted. Ctrl or Cmd + F from Home opens Documents and focuses search. Close and Escape return focus to the File or Documents entry point. Export and print, Backups and Settings retain separate destinations. The Settings save notice follows the preference panel so save status changes do not shift the controls. At the narrow portrait breakpoint, File uses a 44-pixel touch target immediately before Home in the tabs row. The ribbon mode, Compact and collapse controls occupy a separate row.
 
-## Next bounded batch
+## Acceptance
 
-Review the shipped Settings, ribbon modes, first run and Backstage together against the approved redesign. Prioritize actual user paths on desktop and phone, known keyboard and visual issues, and concrete regressions with reproducible evidence.
+The focused live review covered Settings, ribbon modes, first run and Backstage. The subsequent #102 repair put File immediately before Home in the same phone portrait row. Iian confirmed the corrected placement on his iPhone. Separate browser coverage is recorded in the [#102 release evidence](RELEASE_2026_12_13_PHONE_FILE.md).
 
-Two minor acceptance observations remain for separate polish. The welcome illustration shows specialist commands beside an Essentials badge. The Letter thumbnail joins the sender name and address.
+Two minor observations are deferred. The welcome illustration shows specialist commands beside an Essentials badge. The Letter thumbnail joins the sender name and address.
