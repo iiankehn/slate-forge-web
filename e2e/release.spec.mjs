@@ -351,7 +351,7 @@ test('saved templates create independent documents and persist automatically',as
  await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await enterEditor(page);
  await page.locator('#backstageToggle').click();await page.locator('#homeSavedTemplates').getByRole('button',{name:'Letter template',exact:true}).click();await expect(page.locator('#document-content')).toHaveText('Reusable letter text.');await page.locator('#document-content').fill('Changed copy.');await expect(page.locator('#saveState')).toHaveText('Saved on this device');
  await menu(page,'Home','new');await page.locator('#savedTemplates').getByRole('button',{name:'Letter template',exact:true}).click();await expect(page.locator('#document-content')).toHaveText('Reusable letter text.');
- await page.locator('#backstageToggle').click();await page.locator('#documents .doc').filter({hasText:'Original letter'}).click();await expect(page.locator('#document-content')).toHaveText('Reusable letter text.');
+ await page.locator('#backstageToggle').click();await page.locator('#homeDocumentList').getByRole('button',{name:/Original letter/}).click();await expect(page.locator('#document-content')).toHaveText('Reusable letter text.');
  await menu(page,'Home','new');await page.getByRole('button',{name:'Delete template Letter template',exact:true}).click();await expect(page.locator('#savedTemplates')).toHaveText('No saved templates yet.');await page.locator('#closeDialog').click();await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await enterEditor(page);await menu(page,'Home','new');await expect(page.locator('#savedTemplates')).toHaveText('No saved templates yet.');
 });
 
