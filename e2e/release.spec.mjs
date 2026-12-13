@@ -948,6 +948,7 @@ test('File Settings previews, persists, and routes status and search without edi
  const settings=page.locator('[data-home-page=Settings]');
  await expect(settings).toBeInViewport({ratio:0.99});await settings.click();
  await expect(heading).toHaveText('Appearance');await expect(page.locator('#dialog')).toBeHidden();
+ expect(await page.locator('#homeContent').evaluate(panel=>panel.nextElementSibling.matches('.home-save-notice'))).toBe(true);
  await page.locator('#uiTheme').selectOption('white');await capture('light');
  await page.locator('#uiTheme').selectOption('midnight');
  await page.getByRole('button',{name:'Violet accent'}).click();

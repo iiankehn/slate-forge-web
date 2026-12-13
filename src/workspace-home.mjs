@@ -25,6 +25,7 @@ export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onTemplate
  const pages={Home:'Home',Documents:'Documents',Print:'Export and print',Settings:'Settings',Session:'Backups'};
  function render(category){
   disposePanel?.();disposePanel=null;
+  const saveNotice='<section class="home-save-notice" aria-label="Workspace saving"><div role="status"><strong data-home-save-label></strong><p data-home-save-detail></p></div><button type="button" data-home-save-help>Saving details</button></section>';
   home.innerHTML=`<div class="workspace-home-layout">
    <aside class="home-sidebar"><div class="home-brand">${wordmark}</div>
     <nav aria-label="Workspace">${Object.entries(pages).map(([key,label])=>`<button type="button" data-home-page="${key}" aria-current="${page===key?'page':'false'}">${label}</button>`).join('')}</nav>
@@ -36,8 +37,9 @@ export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onTemplate
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
      </button>
     </header>
-    <section class="home-save-notice" aria-label="Workspace saving"><div role="status"><strong data-home-save-label></strong><p data-home-save-detail></p></div><button type="button" data-home-save-help>Saving details</button></section>
+    ${page==='Settings'?'':saveNotice}
     <div id="homeContent"></div>
+    ${page==='Settings'?saveNotice:''}
     <footer class="home-footnote">Your documents stay in this browser. Keep a backup before clearing site data or switching devices.</footer>
    </section></div>`;
   refreshSaveStatus();
