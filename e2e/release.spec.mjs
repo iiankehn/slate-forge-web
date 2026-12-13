@@ -41,6 +41,64 @@ async function expectDocumentSelection(page,expected){
 test.beforeEach(async({page,context})=>{const errors=[],external=[];page.on('pageerror',error=>errors.push(error.stack||error.message));context.on('request',request=>{const url=new URL(request.url());if(['http:','https:'].includes(url.protocol)&&url.origin!=='http://127.0.0.1:4173')external.push(url.origin)});page.__releaseErrors=errors;page.__externalRequests=external});
 test.afterEach(async({page})=>{expect(page.__releaseErrors).toEqual([]);expect(page.__externalRequests).toEqual([])});
 
+test('phone portrait File precedes Home on the tabs row with separate mode controls',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await menu(page,'File','appearance');
+ await page.locator('#uiTheme').selectOption('midnight');
+ await page.locator('#closeBackstage').click();
+ const file=page.getByRole('button',{name:'File',exact:true}),mode=page.locator('#ribbonMode');
+ const home=page.getByRole('tab',{name:'Home',exact:true}),tools=page.getByRole('tab',{name:'Tools',exact:true});
+ const editor=page.locator('#document-content');
+ const box=async control=>{const bounds=await control.boundingBox();expect(bounds).not.toBeNull();return bounds};
+ const centerY=b=>b.y+b.height/2;
+ const viewportFits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+ await editor.fill('Keep writing after opening File.');
+ await page.getByRole('button',{name:'Compact ribbon',exact:true}).click();
+ await expect(file).toHaveAttribute('aria-haspopup','dialog');
+
+ for(const [width,height,scope] of [[390,844,'essentials'],[320,480,'expanded'],[390,520,'essentials']]){
+  await page.setViewportSize({width,height});await mode.selectOption(scope);
+  if(height<600)await editor.focus();
+  const [fileBox,homeBox,modeBox,compactBox,collapseBox]=await Promise.all(
+   [file,home,mode,page.locator('.ribbon-density'),page.locator('#menuToggle')].map(box));
+  expect(fileBox.width).toBeGreaterThanOrEqual(44);
+  expect(fileBox.height).toBeGreaterThanOrEqual(44);
+  expect(Math.abs(centerY(fileBox)-centerY(homeBox))).toBeLessThanOrEqual(3);
+  const gap=homeBox.x-fileBox.x-fileBox.width;
+  expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(10);
+  for(const control of [modeBox,compactBox,collapseBox])expect(control.y+control.height).toBeLessThanOrEqual(fileBox.y+1);
+  await viewportFits();
+  if(testInfo.project.use.hasTouch){
+   await page.screenshot({path:testInfo.outputPath('file-row-phone-'+width+'-'+height+'.png')});
+   await file.tap();
+  }else await file.press('Enter');
+  await expect(page.locator('#workspaceHomeTitle')).toHaveText('Home');
+  await page.locator('#closeBackstage').click();
+  await expect(file).toBeFocused();
+  await expect(editor).toHaveText('Keep writing after opening File.');
+ }
+ await home.press('End');await expect(tools).toBeFocused();
+ await expect(tools).toBeInViewport({ratio:.99});
+ await tools.press('Home');await expect(home).toBeFocused();
+ await home.press('ArrowRight');await expect(page.getByRole('tab',{name:'Insert',exact:true})).toBeFocused();
+ await page.getByRole('tab',{name:'Insert',exact:true}).press('Home');
+
+ // The shipped tablet layout uses one row with File, tabs, then the mode controls.
+ await page.setViewportSize({width:800,height:1024});
+ const [tabletFile,tabletHome,tabletMode]=await Promise.all([file,home,mode].map(box));
+ expect(Math.abs(centerY(tabletFile)-centerY(tabletHome))).toBeLessThanOrEqual(5);
+ expect(Math.abs(centerY(tabletMode)-centerY(tabletHome))).toBeLessThanOrEqual(5);
+ expect(tabletFile.x+tabletFile.width).toBeLessThan(tabletHome.x);
+ expect(tabletHome.x+tabletHome.width).toBeLessThan(tabletMode.x);
+ await viewportFits();
+ await page.screenshot({path:testInfo.outputPath('file-row-tablet-ribbon.png')});
+ await file.press('Enter');await expect(page.locator('#workspaceHomeTitle')).toHaveText('Home');
+ await page.screenshot({path:testInfo.outputPath('file-row-tablet-backstage.png')});
+ await page.keyboard.press('Escape');await expect(file).toBeFocused();
+});
+
+
 test('write, reload, download HTML and reopen the exact downloaded file',async({page},testInfo)=>{
  await start(page);await write(page);await page.reload();await expect(page.locator('#title')).toHaveValue('Release smoke document');await expect(page.locator('#document-content')).toContainText('An independent backup keeps this document safe.');
  await menu(page,'File','export');await page.locator('#htmlExport').click();const file=await download(page,testInfo,'html');expect(await fs.readFile(file,'utf8')).toContain('An independent backup keeps this document safe.');await page.locator('#closeDialog').click();await open(page,file);await expect(page.locator('#docCount')).toHaveText('2');await expect(page.locator('#document-content')).toContainText('An independent backup keeps this document safe.');
@@ -1140,62 +1198,5 @@ test('File Home and the full Documents library keep separate roles and restore f
  await expect(file).toBeFocused();await expect(content).toHaveText('Benchmark apricot!');
  await openFile();
  await page.keyboard.press('ControlOrMeta+f');await expect(query).toBeFocused();
- await page.keyboard.press('Escape');await expect(file).toBeFocused();
-});
-
-test('phone portrait File precedes Home on the tabs row with separate mode controls',async({page},testInfo)=>{
- await page.setViewportSize({width:390,height:844});
- await start(page);
- await menu(page,'File','appearance');
- await page.locator('#uiTheme').selectOption('midnight');
- await page.locator('#closeBackstage').click();
- const file=page.getByRole('button',{name:'File',exact:true}),mode=page.locator('#ribbonMode');
- const home=page.getByRole('tab',{name:'Home',exact:true}),tools=page.getByRole('tab',{name:'Tools',exact:true});
- const editor=page.locator('#document-content');
- const box=async control=>{const bounds=await control.boundingBox();expect(bounds).not.toBeNull();return bounds};
- const centerY=b=>b.y+b.height/2;
- const viewportFits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
- await editor.fill('Keep writing after opening File.');
- await page.getByRole('button',{name:'Compact ribbon',exact:true}).click();
- await expect(file).toHaveAttribute('aria-haspopup','dialog');
-
- for(const [width,height,scope] of [[390,844,'essentials'],[320,480,'expanded'],[390,520,'essentials']]){
-  await page.setViewportSize({width,height});await mode.selectOption(scope);
-  if(height<600)await editor.focus();
-  const [fileBox,homeBox,modeBox,compactBox,collapseBox]=await Promise.all(
-   [file,home,mode,page.locator('.ribbon-density'),page.locator('#menuToggle')].map(box));
-  expect(fileBox.width).toBeGreaterThanOrEqual(44);
-  expect(fileBox.height).toBeGreaterThanOrEqual(44);
-  expect(Math.abs(centerY(fileBox)-centerY(homeBox))).toBeLessThanOrEqual(3);
-  const gap=homeBox.x-fileBox.x-fileBox.width;
-  expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(10);
-  for(const control of [modeBox,compactBox,collapseBox])expect(control.y+control.height).toBeLessThanOrEqual(fileBox.y+1);
-  await viewportFits();
-  if(testInfo.project.use.hasTouch){
-   await page.screenshot({path:testInfo.outputPath('file-row-phone-'+width+'-'+height+'.png')});
-   await file.tap();
-  }else await file.press('Enter');
-  await expect(page.locator('#workspaceHomeTitle')).toHaveText('Home');
-  await page.locator('#closeBackstage').click();
-  await expect(file).toBeFocused();
-  await expect(editor).toHaveText('Keep writing after opening File.');
- }
- await home.press('End');await expect(tools).toBeFocused();
- await expect(tools).toBeInViewport({ratio:.99});
- await tools.press('Home');await expect(home).toBeFocused();
- await home.press('ArrowRight');await expect(page.getByRole('tab',{name:'Insert',exact:true})).toBeFocused();
- await page.getByRole('tab',{name:'Insert',exact:true}).press('Home');
-
- // The shipped tablet layout uses one row with File, tabs, then the mode controls.
- await page.setViewportSize({width:800,height:1024});
- const [tabletFile,tabletHome,tabletMode]=await Promise.all([file,home,mode].map(box));
- expect(Math.abs(centerY(tabletFile)-centerY(tabletHome))).toBeLessThanOrEqual(5);
- expect(Math.abs(centerY(tabletMode)-centerY(tabletHome))).toBeLessThanOrEqual(5);
- expect(tabletFile.x+tabletFile.width).toBeLessThan(tabletHome.x);
- expect(tabletHome.x+tabletHome.width).toBeLessThan(tabletMode.x);
- await viewportFits();
- await page.screenshot({path:testInfo.outputPath('file-row-tablet-ribbon.png')});
- await file.press('Enter');await expect(page.locator('#workspaceHomeTitle')).toHaveText('Home');
- await page.screenshot({path:testInfo.outputPath('file-row-tablet-backstage.png')});
  await page.keyboard.press('Escape');await expect(file).toBeFocused();
 });
