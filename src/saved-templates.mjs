@@ -1,13 +1,16 @@
+import {savedTemplatePreview} from './workspace-cards.mjs';
+
 // Both File and New document use this list. Template data keeps its legacy shape.
-export function renderSavedTemplates(container,{templates,onCreate,onRename,onDelete}){
+export function renderSavedTemplates(container,{templates,onCreate,onRename,onDelete,cards=false}){
  const document=container.ownerDocument;
  container.classList.add('saved-template-list');
+ if(cards)container.classList.add('home-saved-grid');
  function render(focusIndex=null){
   container.replaceChildren();const items=templates();
-  if(!items.length){const empty=document.createElement('p');empty.textContent='No saved templates yet.';container.append(empty);if(focusIndex!==null){empty.tabIndex=-1;empty.focus({preventScroll:true})}return}
+  if(!items.length){const empty=document.createElement('p');empty.textContent=cards?'Save a document as a template to reuse its content and layout.':'No saved templates yet.';container.append(empty);if(focusIndex!==null){empty.tabIndex=-1;empty.focus({preventScroll:true})}return}
   items.forEach((template,index)=>{
    const row=document.createElement('div');row.className='saved-template-row';
-   const create=document.createElement('button');create.type='button';create.className='saved-template-use';create.textContent=template.title;create.onclick=()=>onCreate(template);
+   const create=document.createElement('button');create.type='button';create.className='saved-template-use';create.textContent=template.title;if(cards)create.prepend(savedTemplatePreview(document,template));create.onclick=()=>onCreate(template);
    const rename=document.createElement('button');rename.type='button';rename.textContent='Rename';rename.setAttribute('aria-label','Rename template '+template.title);
    const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.setAttribute('aria-label','Delete template '+template.title);remove.onclick=()=>{if(onDelete(template)!==false)render(Math.min(index,templates().length-1))};
    rename.onclick=()=>{
