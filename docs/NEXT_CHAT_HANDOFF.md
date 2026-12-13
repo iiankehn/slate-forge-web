@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published File Settings — 20261213-0012.386
+
+PR #98 centralizes app preferences and device tools in Backstage. [Ownership map](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0012.386) · [Evidence](RELEASE_2026_12_13_SETTINGS.md).
+
 ## Published native ODT table cell replacement — 20261212-2229.381
 
 PR #97 preserves one plain-text replacement in an ordinary unmerged table cell as native ODT review. [Scope](ODT_CONTAINER_REVISIONS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2229.381) · [Evidence](RELEASE_2026_12_12_ODT_TABLE_CELL.md).

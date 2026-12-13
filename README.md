@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261212-2229.381](https://github.com/iiankehn/slate-forge-web/releases/tag/20261212-2229.381)** — Native ODT table cell replacement. [Evidence](docs/RELEASE_2026_12_12_ODT_TABLE_CELL.md).
+**Current web build: [20261213-0012.386](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0012.386)** — File Settings and personalization. [Evidence](docs/RELEASE_2026_12_13_SETTINGS.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 
