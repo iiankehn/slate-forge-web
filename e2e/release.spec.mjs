@@ -142,9 +142,9 @@ test('page-positioned two-sided image flow preserves editable text and downloade
 });
 
 test('first visit chooses a palette, completes the tour and returns to a searchable workspace',async({page},testInfo)=>{
- await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await expect(page.locator('#onboardingTitle')).toContainText('Create and edit documents');await expect(page.locator('#onboardingTitle')).toHaveCSS('font-family',/sans-serif/);await expect(page.locator('.setup-top img.forge-mark')).toHaveJSProperty('naturalWidth',16);
- await page.screenshot({path:testInfo.outputPath('onboarding.png')});await page.locator('[data-next]').click();await page.locator('[data-palette=midnight]').click();await expect(page.locator('body')).toHaveAttribute('data-ui-theme','dark');await expect(page.locator('body')).toHaveAttribute('data-ui-palette','midnight');
- await page.locator('[data-next]').click();await expect(page.locator('.setup-description')).toContainText('Clearing browser data');await page.locator('[data-start-tour]').click();await expect(page.locator('#workspaceTour')).toBeVisible();
+ await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await expect(page.locator('#onboardingTitle')).toContainText('Welcome to Slate Forge');await expect(page.locator('#onboardingTitle')).toHaveCSS('font-family',/sans-serif/);await expect(page.locator('.setup-top img.forge-mark')).toHaveJSProperty('naturalWidth',16);
+ await expect(page.locator('.setup-storage-note')).toBeVisible();await expect(page.locator('.setup-storage-note')).toContainText('clearing browser data');await page.screenshot({path:testInfo.outputPath('setup-welcome-light.png')});await page.locator('[data-next]').click();await page.locator('#setup-uiTheme').selectOption('midnight');await expect(page.locator('body')).toHaveAttribute('data-ui-theme','dark');await expect(page.locator('body')).toHaveAttribute('data-ui-palette','midnight');
+ await page.locator('[data-next]').click();await expect(page.locator('#onboardingTitle')).toHaveText('Ready to write');await expect(page.locator('#workspaceTour')).toBeHidden();await page.locator('[data-start-tour]').click();await expect(page.locator('#workspaceTour')).toBeVisible();
  for(let step=0;step<4;step++)await page.locator('[data-tour-next]').click();await expect(page.locator('#workspaceTour')).not.toBeVisible();await expect(page.locator('.tour-target')).toHaveCount(0);await expect(page.locator('#document-content')).toHaveCSS('font-family',/Arial/);
  await page.locator('#title').fill('My first letter');await page.locator('#document-content').fill('This text must survive interface changes.');await menu(page,'File','saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');
  await page.locator('#backstageToggle').click();await expect(page.locator('#workspaceHome')).toBeVisible();await page.screenshot({path:testInfo.outputPath('workspace-dark.png')});await page.locator('#homeSearch').fill('first letter');await expect(page.locator('.home-document')).toHaveCount(1);await page.locator('.home-document').click();await expect(page.locator('#document-content')).toHaveText('This text must survive interface changes.');
@@ -183,7 +183,7 @@ test('ribbon keyboard access, preferences, templates and end-session cancellatio
 
 test('workspace and editor meet automated accessibility checks in light and dark palettes',async({page},testInfo)=>{
  test.setTimeout(180000);const findings=[];const audit=async name=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();await testInfo.attach(name+'.json',{body:JSON.stringify(result.violations,null,2),contentType:'application/json'});if(result.violations.length)findings.push({screen:name,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))})};
- await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await audit('first-visit');await page.locator('[data-next]').click();await audit('palette-setup');await page.locator('[data-skip]').click();await page.locator('#backstageToggle').click();await audit('workspace-light');await page.locator('#continueWriting').click();
+ await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await audit('first-visit');await page.locator('[data-next]').click();await audit('personalization-light');await page.locator('#setup-uiTheme').selectOption('midnight');await audit('personalization-midnight');await page.locator('#setup-uiTheme').selectOption('white');await page.locator('[data-skip]').click();await page.locator('#backstageToggle').click();await audit('workspace-light');await page.locator('#continueWriting').click();
  for(const theme of ['white','linen','mist','sage','grey','colored','dark','midnight','plum','forest','system']){await menu(page,'File','appearance');if(theme==='white')await audit('preferences');await page.locator('#uiTheme').selectOption(theme);await page.locator('#continueWriting').click();await audit('editor-'+theme)}
  await page.locator('#backstageToggle').click();await audit('workspace-final');expect(findings).toEqual([]);
 });
@@ -1024,4 +1024,67 @@ test('ribbon modes keep everyday commands, keyboard access and specialist routes
  await page.reload();await enterEditor(page);
  await expect(mode).toHaveValue('expanded');await expect(collapse).toHaveAttribute('aria-expanded','false');
  await expect(editor).toHaveText('Keep these words when switching modes.');
+});
+
+test('first run previews shared preferences, starts writing and replays from Settings',async({page},testInfo)=>{
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ await page.goto('./');
+ const setup=page.locator('#firstVisit'),title=setup.locator('h1');
+ const capture=async name=>{
+  await expect.poll(()=>setup.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await setup.evaluate(el=>{el.scrollTop=0});
+  await page.screenshot({path:testInfo.outputPath('setup-'+name+'.png')});
+ };
+ await expect(title).toBeFocused();
+ await expect(setup.locator('.setup-storage-note')).toBeVisible();
+ await expect(setup.locator('.setup-storage-note')).toContainText('does not sync');
+ await expect(setup.locator('.setup-storage-note')).toContainText('offline');
+ await setup.getByRole('button',{name:'Personalize',exact:true}).press('Enter');
+ await expect(title).toHaveText('Make it yours');await expect(title).toBeFocused();
+ const mode=setup.getByRole('combobox',{name:'Ribbon mode'});
+ const theme=setup.getByRole('combobox',{name:'Interface theme'});
+ const preview=setup.locator('[data-interface-preview]');
+ await expect(mode).toHaveValue('essentials');
+ await expect(setup.locator('#setup-defaultEditorView')).toBeHidden();
+ await capture('personalize-light');
+ await theme.selectOption('midnight');
+ await mode.selectOption('expanded');
+ await expect(preview).toHaveAttribute('data-preview-mode','expanded');
+ await expect(preview.locator('.preview-tools')).toContainText('PDF & forms');
+ await setup.getByRole('button',{name:'Violet accent'}).click();
+ await expect(setup.locator('#setup-uiAccent')).toHaveValue('#8550ca');
+ await setup.getByText('More personalization',{exact:true}).click();
+ await setup.getByRole('checkbox',{name:'Dark document page in dark themes'}).check();
+ await setup.getByRole('combobox',{name:'Default editing view'}).selectOption('paged');
+ await expect(preview).toHaveAttribute('data-preview-view','paged');
+ await expect(preview.locator('.preview-paper')).toHaveCSS('background-color','rgb(34, 41, 38)');
+ await capture('personalize-midnight');
+ await setup.getByRole('button',{name:'Continue'}).click();
+ await expect(title).toHaveText('Ready to write');await expect(page.locator('#workspaceTour')).toBeHidden();
+ await expect(setup.locator('.setup-summary')).toContainText('Expanded');
+ await capture('ready-midnight');
+ await setup.getByRole('button',{name:'Back',exact:true}).click();
+ await expect(theme).toHaveValue('midnight');await expect(mode).toHaveValue('expanded');
+ await setup.getByRole('button',{name:'Continue'}).click();
+ await setup.getByRole('button',{name:'Start writing'}).press('Enter');
+ await expect(setup).toBeHidden();await expect(page.locator('#workspaceTour')).toBeHidden();
+ await expect(page.locator('#ribbonMode')).toHaveValue('expanded');
+ await page.getByRole('tab',{name:'View',exact:true}).click();
+ await expect(page.locator('[data-menu-action=pagedEditing]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#document-content').fill('This document survives setup replay.');
+ await menu(page,'File','saveNow');
+ await page.reload();await enterEditor(page);await expect(setup).toBeHidden();
+ await menu(page,'File','appearance');
+ await expect(page.locator('#uiTheme')).toHaveValue('midnight');
+ await expect(page.locator('#uiAccent')).toHaveValue('#8550ca');
+ await expect(page.locator('#darkPageView')).toBeChecked();
+ await expect(page.locator('#defaultEditorView')).toHaveValue('paged');
+ await settingsCategory(page,'gettingStarted');
+ const replay=page.getByRole('button',{name:'Replay first-time setup'});
+ await replay.focus();await replay.press('Enter');await expect(title).toHaveText('Welcome to Slate Forge');
+ await setup.getByRole('button',{name:'Personalize',exact:true}).click();
+ await expect(mode).toHaveValue('expanded');
+ await page.keyboard.press('Escape');await expect(setup).toBeHidden();await expect(replay).toBeFocused();
+ await page.locator('#continueWriting').click();
+ await expect(page.locator('#document-content')).toHaveText('This document survives setup replay.');
 });
