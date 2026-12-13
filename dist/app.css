@@ -625,3 +625,4 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
 @media(max-width:640px){
  #firstVisit .setup-navigation{position:sticky;bottom:-16px;z-index:1;margin-inline:-4px;padding:6px 4px 5px;background:var(--surface);border-top:1px solid var(--line)}
 }
+#firstVisit .primary:hover{background:var(--accent);filter:none;box-shadow:inset 0 0 0 1px var(--accent-contrast)}

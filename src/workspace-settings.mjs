@@ -49,7 +49,7 @@ export function mountAppearance(host,model,{setup=false}={}){
  const more=`<label class="check"><input type="checkbox" id="${id('darkPageView')}"> Dark document page in dark themes</label>
  <p>Screen only. Printed pages, exported files and image colors keep their original appearance.</p>
  ${field('defaultEditorView','Default editing view',{continuous:'Continuous',paged:'Paged'})}
- <p>${setup?'Preview the page below. Switch views while writing from the View ribbon.':'Applies when you next open the app. Switch the current view on the View ribbon.'}</p>`;
+ <p>${setup?'The preview shows the selected view. Switch views while writing from the View ribbon.':'Applies when you next open the app. Switch the current view on the View ribbon.'}</p>`;
  host.innerHTML=`<div class="settings-design">
   <div class="settings-controls">
    ${field('uiTheme','Interface theme',Object.fromEntries(Object.entries(THEME_PRESETS).map(([value,preset])=>[value,preset.label])))}
