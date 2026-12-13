@@ -21,6 +21,12 @@ File → Settings is the canonical Backstage view. Use the category list on a wi
 
 Essentials keeps the existing formatting toolbar and common commands for writing, inserting, layout, reviewing and navigation. Tools provides command search. Expanded also shows contents, footnotes, sections and columns, comparison, redaction, PDF forms, OCR, drawing, snippets and design templates. Command search includes these commands in both modes. File → Export and print also keeps the redaction routes. The Slate Forge mark is static and File opens Backstage.
 
+## First-run setup
+
+`src/workspace-onboarding.mjs` coordinates Welcome, Personalize and Ready. It uses the shared Appearance controls, preview and preference model. More personalization reveals screen-only dark paper and the default editing view. Initial completion applies the chosen view to the open editor. Replay updates the saved default for the next launch. Skip and Escape dismiss initial setup. In replay they return to the initiating settings control.
+
+`slate-forge.onboarding.v1` still controls completion. Direct launch actions bypass first run. Start writing returns to the editor. Take a quick tour is a separate action on Ready. Help & setup retains the replay entry point.
+
 ## Next bounded batch
 
-Reuse the shared mode and appearance preference model in skippable illustrated first run. Cover writing and templates, design and PDF, local storage, offline use and backups. Follow with live personalization and a Ready step with Start writing and an optional tour. Preserve `slate-forge.onboarding.v1` for existing users. Keep Backstage Home and template cards for the following batch.
+Consolidate the Backstage Home and template discovery surfaces. Use readable document and template cards while preserving search, recent documents, the saved library, file import and all existing Backup and Settings routes. Use Close as the Backstage exit and preserve keyboard focus and phone safe areas.

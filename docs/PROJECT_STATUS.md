@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current web release: [Essentials and Expanded ribbon modes](RELEASE_2026_12_13_RIBBON_MODES.md), published as 20261213-0148.389.
+Current web release: [First-run setup and live personalization](RELEASE_2026_12_13_FIRST_RUN.md), published as 20261213-0244.394.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 

@@ -1,5 +1,9 @@
 # Next-session handoff — Slate Forge Web
 
+## Published first-run setup — 20261213-0244.394
+
+PR #100 introduces a skippable welcome, live preferences and an optional tour. [Ownership and next batch](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0244.394) · [Evidence](RELEASE_2026_12_13_FIRST_RUN.md).
+
 ## Published Essentials and Expanded ribbon modes — 20261213-0148.389
 
 PR #99 adds a live ribbon mode selector and the same preference in File Settings. [Command and preference ownership](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0148.389) · [Evidence](RELEASE_2026_12_13_RIBBON_MODES.md).

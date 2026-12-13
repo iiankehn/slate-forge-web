@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261213-0148.389](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0148.389)** — Essentials and Expanded ribbon modes. [Evidence](docs/RELEASE_2026_12_13_RIBBON_MODES.md).
+**Current web build: [20261213-0244.394](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0244.394)** — First-run setup and live personalization. [Evidence](docs/RELEASE_2026_12_13_FIRST_RUN.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 
