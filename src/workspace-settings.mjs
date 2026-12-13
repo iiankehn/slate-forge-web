@@ -1,3 +1,4 @@
+import {commandLabel} from './command-labels.mjs';
 import {RIBBON_MODES,THEME_PRESETS} from './appearance.mjs';
 
 const categories={
@@ -41,33 +42,33 @@ export function mountSettings(host,initial,appearance,renderPanel,replay){
  return ()=>{dispose?.();host.replaceChildren()};
 }
 
-function mountAppearance(host,model){
- host.innerHTML=`<p>Personalize Slate Forge on this browser.</p>
- <div class="settings-design">
+export function mountAppearance(host,model,{setup=false}={}){
+ const id=name=>setup?'setup-'+name:name;
+ const field=(key,label,options)=>`<label for="${id(key)}">${label}</label>
+  <select id="${id(key)}">${Object.entries(options).map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select>`;
+ const more=`<label class="check"><input type="checkbox" id="${id('darkPageView')}"> Dark document page in dark themes</label>
+ <p>Screen only. Printed pages, exported files and image colors keep their original appearance.</p>
+ ${field('defaultEditorView','Default editing view',{continuous:'Continuous',paged:'Paged'})}
+ <p>${setup?'Preview the page below. Switch views while writing from the View ribbon.':'Applies when you next open the app. Switch the current view on the View ribbon.'}</p>`;
+ host.innerHTML=`<div class="settings-design">
   <div class="settings-controls">
-   <label for="uiTheme">Interface theme</label>
-   <select id="uiTheme">${Object.entries(THEME_PRESETS).map(([id,preset])=>`<option value="${id}">${preset.label}</option>`).join('')}</select>
-   <div class="settings-accent"><label for="uiAccent">Accent color</label><input type="color" id="uiAccent"></div>
+   ${field('uiTheme','Interface theme',Object.fromEntries(Object.entries(THEME_PRESETS).map(([value,preset])=>[value,preset.label])))}
+   ${field('settingsRibbonMode','Ribbon mode',RIBBON_MODES)}
+   <p>Essentials shows everyday commands. Expanded adds tools for PDFs, scanning, drawing and more.</p>
+   <div class="settings-accent"><label for="${id('uiAccent')}">Accent color</label><input type="color" id="${id('uiAccent')}"></div>
    <div class="accent-options">${Object.entries(accents).map(([name,color])=>
     `<button type="button" aria-label="${name} accent" data-accent="${color}" style="background:${color}"></button>`).join('')}</div>
+   ${setup?`<details class="setup-more"><summary>More personalization</summary>${more}</details>`:''}
   </div>
-  <div class="settings-preview" aria-hidden="true">
-   <div class="sample-bar"><i></i><i></i><i></i></div>
-   <div class="sample-sheet"><small>FIELD NOTES</small><strong>Early spring</strong><i></i><i></i><i></i></div>
-  </div>
+  <div data-interface-preview></div>
  </div>
- <label class="check"><input type="checkbox" id="darkPageView"> Dark document page in dark themes</label>
- <p>Screen only. Printed pages, exported files and image colors keep their original appearance.</p>
- <label for="settingsRibbonMode">Ribbon mode</label>
- <select id="settingsRibbonMode">${Object.entries(RIBBON_MODES).map(([mode,label])=>`<option value="${mode}">${label}</option>`).join('')}</select>
- <p>Essentials shows everyday commands. Expanded adds specialist tools.</p>
- <label for="defaultEditorView">Default editing view</label>
- <select id="defaultEditorView"><option value="continuous">Continuous</option><option value="paged">Paged</option></select>
- <p>Applies when you next open the app. Switch the current view on the View ribbon.</p>
- <p id="appearanceStatus" role="status"></p>`;
- const get=id=>host.querySelector('#'+id);
+ ${setup?'':more}
+ <p id="${id('appearanceStatus')}" role="status"></p>`;
+ const preview=mountInterfacePreview(host.querySelector('[data-interface-preview]'),model);
+ const get=key=>host.querySelector('#'+id(key));
  function sync(){
   const options=model.options();
+  preview();
   get('uiTheme').value=model.get();
   get('uiAccent').value=options.accent;
   get('darkPageView').checked=options.darkPage;
@@ -78,7 +79,7 @@ function mountAppearance(host,model){
   get('appearanceStatus').textContent=options.saved?'':'Changes apply for now. Browser storage is unavailable.';
  }
  function report(saved){
-  if(saved)get('appearanceStatus').textContent='Preferences saved on this browser.';
+  if(saved&&model.options().saved)get('appearanceStatus').textContent='Preferences saved on this browser.';
  }
  get('uiTheme').onchange=e=>report(model.set(e.target.value));
  get('uiAccent').oninput=e=>report(model.setAccent(e.target.value));
@@ -88,4 +89,34 @@ function mountAppearance(host,model){
  for(const button of host.querySelectorAll('[data-accent]'))button.onclick=()=>report(model.setAccent(button.dataset.accent));
  sync();
  return model.subscribe(sync);
+}
+
+export function mountInterfacePreview(host,model,{welcome=false}={}){
+ host.classList.add('interface-preview');
+ host.setAttribute('aria-hidden','true');
+ host.innerHTML=`<div class="preview-chrome"><img class="forge-mark" src="brand/sf-symbol-small.svg" alt="" width="20" height="20"><b>Field notes</b><span>Saved on this device</span></div>
+  <div class="preview-ribbon"><strong>File</strong><span class="preview-tab">Home</span><span>Insert</span><span>Layout</span><span class="preview-mode"></span></div>
+  <div class="preview-tools"></div>
+  <div class="preview-desk"><article class="preview-paper"><small>GARDEN JOURNAL</small><strong>What grows in spring</strong>
+   <div class="preview-lines"><i></i><i></i><i></i></div>
+   <p>Start with a short list, add notes as you go, and leave room for what surprises you.</p>
+  </article></div>`;
+ const tools=host.querySelector('.preview-tools'),mode=host.querySelector('.preview-mode');
+ function sync(){
+  const options=model.options();
+  host.dataset.previewView=options.defaultView;
+  const ribbonMode=options.ribbonMode;
+  if(host.dataset.previewMode===ribbonMode)return;
+  host.dataset.previewMode=ribbonMode;
+  mode.textContent=RIBBON_MODES[ribbonMode];
+  const items=[['New','new'],['Image','insert:image'],['Table','insert:table']];
+  if(welcome||ribbonMode==='expanded')items.push(['Drawing','designCanvas'],['PDF & forms','pdfTools']);
+  tools.replaceChildren(...items.map(([label,action])=>{
+   const item=host.ownerDocument.createElement('span');
+   commandLabel(item,label,action);
+   return item;
+  }));
+ }
+ sync();
+ return sync;
 }

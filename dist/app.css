@@ -544,3 +544,79 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .ribbon-controls :is(#ribbonMode,#menuToggle,.ribbon-density){min-height:44px}
  .ribbon-controls #menuToggle{min-width:44px}
 }
+
+/* First run and the shared live preview in Appearance. */
+#firstVisit{width:920px;padding:clamp(20px,3.5vw,44px);border-radius:22px}
+#firstVisit .setup-top{gap:12px;margin-bottom:22px}
+#firstVisit .setup-top .forge-mark{margin:0;width:36px;height:36px}
+#firstVisit .setup-top button{font-size:12px;min-height:44px;flex:none;padding:4px 8px}
+.setup-steps{display:flex;gap:clamp(8px,2vw,24px);align-items:center;list-style:none;padding:0;margin:0;color:var(--muted);font-size:12px;font-weight:550}
+.setup-steps [aria-current=step]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px;font-weight:700}
+#firstVisit h1{margin:0 0 12px;font-size:clamp(28px,4vw,44px)}
+#firstVisit .setup-description{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6}
+.setup-story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(14px,3.5vw,42px);align-items:center}
+.setup-capabilities dl{margin:16px 0 0}
+.setup-capabilities dt,.setup-summary dt{font-size:13px;font-weight:700}
+.setup-capabilities dd{margin:4px 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+#firstVisit .setup-storage-note{margin-top:18px;padding:14px 16px;border-inline-start:3px solid var(--accent)}
+#firstVisit .setup-storage-note p{margin:4px 0 0;line-height:1.5}
+#firstVisit .setup-navigation{margin-top:16px;justify-content:flex-end}
+#firstVisit .setup-navigation>button{margin-right:auto}
+#firstVisit .setup-navigation button{font-size:13px;min-height:44px}
+#firstVisit button:focus-visible,#firstVisit :is(select,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setup-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.setup-summary div{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.setup-summary dd{margin:5px 0 0;color:var(--muted);overflow-wrap:anywhere;font-size:13px}
+.setup-ready-note{color:var(--muted);font-size:13px}
+.setup-personalization .settings-design{margin:14px 0 0;align-items:start}
+.setup-personalization label,.setup-more summary{font-size:13px;font-weight:650}
+.setup-personalization select{display:block;width:100%;margin:4px 0 10px;padding:8px;min-height:40px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+.setup-personalization input[type=color]{width:46px;height:36px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}
+.setup-personalization .settings-accent{margin-top:8px}
+.setup-personalization p{margin:5px 0 8px;font-size:12px;line-height:1.55;color:var(--muted)}
+.setup-personalization .setup-more{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.setup-more summary{cursor:pointer;padding:8px 0}
+.setup-more .check{display:flex;align-items:center;gap:6px}
+.setup-personalization input[type=checkbox]{accent-color:var(--accent)}
+.setup-personalization [role=status]:empty{display:none}
+
+.interface-preview{min-width:0;overflow:hidden;background:var(--bg);border:1px solid var(--line);border-radius:13px;color:var(--ink);font-size:11px;box-shadow:0 8px 20px #0001}
+.preview-chrome,.preview-ribbon,.preview-tools{display:flex;align-items:center;gap:7px;padding:6px 9px;background:var(--surface);border-bottom:1px solid var(--line);line-height:1.3;flex-wrap:wrap}
+.preview-chrome img.forge-mark{margin:0;width:20px;height:20px}
+.preview-chrome>span{margin-left:auto;font-size:9px;color:var(--muted)}
+.preview-ribbon>strong{border:1px solid var(--line);border-radius:4px;padding:2px 4px}
+.preview-tab{border-bottom:2px solid var(--accent)}
+.preview-mode{margin-left:auto;padding:2px 5px;background:var(--accent);color:var(--accent-contrast);font-size:9px;border-radius:4px}
+.preview-tools>span{display:inline-flex;align-items:center;gap:3px;color:var(--muted);font-size:9px}
+.preview-tools svg.command-icon{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5}
+.preview-desk{padding:12px 14px;background:var(--panel)}
+.preview-paper{width:84%;margin:0 auto;padding:14px 13px;border-inline-start:3px solid var(--chosen-accent);background:#fff;color:#24342f;border-radius:2px;box-shadow:0 2px 8px #0002}
+[data-dark-page=true] .preview-paper{background:#222926;color:#e6eeeb}
+[data-preview-view=paged] .preview-paper{width:66%;min-height:124px;outline:1px solid var(--line)}
+.preview-paper small{display:block;font-size:8px;font-weight:700;letter-spacing:1px}
+.preview-paper strong{display:block;margin:5px 0;font:normal 18px/1.2 Georgia,serif}
+.preview-paper .preview-lines i{display:block;width:78%;height:2px;margin:5px 0;background:currentColor;opacity:.22}
+.preview-paper .preview-lines i:last-child{width:55%}
+.preview-paper p,#settingsPanel .preview-paper p{color:inherit;font:normal 10px/1.5 Georgia,serif;margin:5px 0 0}
+@media(max-width:640px){
+ #firstVisit{padding:16px}
+ #firstVisit .setup-top{margin-bottom:13px;gap:7px}
+ #firstVisit .setup-top .forge-mark{width:26px;height:26px}
+ .setup-steps{gap:7px;font-size:10px}
+ #firstVisit .setup-top button{font-size:11px;padding:4px}
+ #firstVisit .setup-description{font-size:13px}
+ .setup-story{grid-template-columns:1fr;gap:8px}
+ .setup-story .interface-preview,.setup-personalization [data-interface-preview]{grid-row:1}
+ .setup-personalization .settings-design{display:grid;grid-template-columns:1fr}
+ .setup-story dl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px}
+ .setup-story dt{grid-row:1}
+ .setup-story dd{grid-row:2;margin-bottom:0}
+ .setup-story .preview-paper p,.setup-personalization .preview-paper p{display:none}
+ .setup-story .preview-desk,.setup-personalization .preview-desk{padding:6px 10px}
+ .setup-story .preview-paper,.setup-personalization .preview-paper{padding:6px 10px;min-height:0}
+ .setup-personalization [data-preview-view=paged] .preview-paper{min-height:80px}
+ .setup-summary{gap:6px}
+ .setup-summary div{padding:8px}
+ #firstVisit .setup-navigation{gap:4px}
+ #firstVisit .setup-navigation button{font-size:12px;padding:7px 9px}
+}
