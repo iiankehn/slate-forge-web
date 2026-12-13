@@ -29,4 +29,6 @@ Slate Forge is a static web application built with Node.js tooling and hosted on
 - [Verification and release process](docs/GITHUB_VERIFICATION.md)
 - [Compatibility inventory](docs/COMPATIBILITY_INVENTORY.md)
 
+Project-owned software uses the [ISC License](LICENSE.md). Separately licensed components and assets are listed in the [published notices](https://slate-web.iiankehn.com/THIRD-PARTY-NOTICES.txt).
+
 Slate Forge is a CORE project.
