@@ -526,7 +526,7 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  #workspaceHome .home-sidebar nav button{min-width:0;padding:6px 3px;min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere}
 }
 
-.ribbon-controls{grid-row:1;grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:8px}
+.ribbon-controls{grid-row:1;grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:8px}
 .ribbon-controls .ribbon-density{margin:0}
 #ribbonMode{width:auto;min-height:36px;padding:4px 6px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12px}
 .ribbon-controls #menuToggle{display:grid;place-items:center;border-radius:7px;min-width:36px;min-height:36px;order:initial}
