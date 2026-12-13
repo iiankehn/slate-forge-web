@@ -28,6 +28,15 @@ Updated PRs cancel their obsolete checks. Main push checks remain separate becau
 
 [Draft control #103](https://github.com/iiankehn/slate-forge-web/pull/103) changed only the ribbon controls gap from 6px to 8px against the pipeline branch. It was closed without merging. [GitHub run 49076430100](https://github.com/iiankehn/slate-forge-web/actions/runs/49076430100) selected UI, passed build, static checks, 56 Node tests, 22 policy tests and 30 browser cases, skipped Office and passed verify. The PR event independently disqualifies that temporary artifact from publication.
 
+| Run | Elapsed including queue | Sum of successful job durations | Result |
+| --- | ---: | ---: | --- |
+| [UI control](https://github.com/iiankehn/slate-forge-web/actions/runs/49076430100) | 3m00s | 7m36s | 56 Node, 22 policy, 30 browser |
+| [Pipeline PR #104](https://github.com/iiankehn/slate-forge-web/actions/runs/49076724801) | 16m07s | 62m48s | 906 Node, 22 policy, 615 browser, full Office |
+| [Merged pipeline on main](https://github.com/iiankehn/slate-forge-web/actions/runs/49078118521) | 13m53s | 60m42s | Same full coverage |
+| [Documentation on main after #105](https://github.com/iiankehn/slate-forge-web/actions/runs/49078382125) | 11m04s | 14s | Waited behind full main, then plan and verify only, zero artifacts |
+
+GitHub timestamps show 55m12s less summed job time for the UI control than the full PR. These are single observations across different diffs, not billing or guaranteed savings. Main checks remain serialized. [Merge 0d02d84](https://github.com/iiankehn/slate-forge-web/commit/0d02d84abf26722a6f9debf995b05b0c829349a9) changed verification only. Promotion was policy-tested without dispatching Pages or replacing the published editor.
+
 ## Office probe development
 
 Add a case to `test/fixtures/office-probes/manifest.json` and extend the committed checker when a new feature needs different geometry/content assertions. Author new fixture generators as committed workflow steps and execute them in Actions before promoting accepted outputs into the regression corpus. The manifest explicitly declares input, expected pages/sections/text and render policy. The reusable workflow can also be dispatched for one accepted case. Keep failed representations as evidence and name their limits; do not silently relax a render policy to turn a failure green.
