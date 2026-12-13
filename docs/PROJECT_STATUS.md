@@ -10,6 +10,6 @@ The post-GA Settings, Essentials and Expanded ribbon, first run and Backstage wo
 | Capacity | Keep the current 200 active and 200 deleted document limits and existing PDF/storage safeguards. Revisit capacity by request. |
 | App icon and Windows recovery | The icon redesign was cancelled. The existing icon remains the approved asset. DEV/Windows boot recovery is outside the current hosted work. |
 | Platform QA | [Device QA](DEVICE_QA.md) records physical-device, assistive-technology, printing and storage-pressure limits. Clipboard permissions, native dictionaries and installation vary by platform. |
-| License clarification | `package.json` declares ISC and the repository has no root LICENSE. Clarification belongs to the repository owner. |
+| License disclosures | Project-owned software uses the [ISC License](../LICENSE.md). The [distribution audit](LICENSE_DISCLOSURE.md) records third-party notices and open provenance questions. |
 
 The [prior status register](https://github.com/iiankehn/slate-forge-web/blob/24da613398bccee2d89e44ea3e58290681a9e65f/docs/PROJECT_STATUS.md) retains former milestones and detailed evidence links. The [historical batch index](RELEASE_BATCH.md) provides the release chronology.
