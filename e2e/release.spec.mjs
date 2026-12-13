@@ -1048,6 +1048,7 @@ test('first run previews shared preferences, starts writing and replays from Set
  await expect(setup.locator('#setup-defaultEditorView')).toBeHidden();
  await capture('personalize-light');
  await theme.selectOption('midnight');
+ await expect(preview.locator('.preview-paper p')).toHaveCSS('color','rgb(36, 52, 47)');
  await mode.selectOption('expanded');
  await expect(preview).toHaveAttribute('data-preview-mode','expanded');
  await expect(preview.locator('.preview-tools')).toContainText('PDF & forms');

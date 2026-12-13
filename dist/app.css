@@ -692,3 +692,4 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .forge-ribbon .ribbon-workspace:hover{background:var(--hover)}
  .forge-ribbon .ribbon-controls{justify-content:flex-start;margin-left:0}
 }
+#firstVisit .preview-paper p{color:inherit}
