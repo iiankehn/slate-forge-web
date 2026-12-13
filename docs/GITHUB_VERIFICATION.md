@@ -4,17 +4,29 @@ Public web release identifiers use the user-selected UTC `YYYYMMDD-HHMM.<build n
 
 The November 15 user instruction moves repeatable testing and build execution out of Codex. Codex develops code, writes tests/probes, reviews source and diagnoses failures. GitHub Actions runs the checks and retains their evidence. This supersedes older local-validation instructions in the repository and skill defaults. Local test/build/editor execution requires a specific user request for diagnosis.
 
-## Release checks
+## Automatic release checks
 
-- `plan` compares the actual changed paths and checks source whitespace. Only known documentation changes skip runtime execution. Changed fixtures, workflows, tools or unknown paths trigger full verification. The unmodified upstream ODF schema is the single vendored whitespace exemption.
-- `build` installs the locked dependencies, builds and checks static packaging once, then uploads `static-site`.
-- `node` downloads that same build and runs the full existing Node regression suite, retaining its log and summary.
-- `tooling` runs every Python policy test, including promotion rules, planning/gate behavior, live verification and Office manifest checks. The separate promotion-checks workflow is now manual diagnosis only.
-- `browser` downloads the same build into five independent runners: desktop Chromium, Firefox and WebKit, plus phone Chromium and WebKit. Each runner retains JSON, HTML, screenshots and traces under its profile-specific artifact. Test assertions, profile coverage and retry-only failure policy are preserved. Matrix fail-fast is off, so one profile failure does not erase the others' evidence.
-- `office` invokes the reusable Office workflow. Fresh isolated LibreOffice profiles resave/render the committed accepted probes; Node reimports the actual results, input XML validates against the vendored ODF 1.3 schema, and declared page/text/render expectations must pass. The runner records its actual editor version. These fresh checks supplement earlier LibreOfficeDev fixtures; they do not claim Microsoft Word or physical-device certification.
-- `verify` is the stable final gate. Missing, failed, cancelled or unexpectedly skipped runtime stages fail it. Docs-only handling must be explicitly planned and successful. A docs-only run creates no runtime artifact and cannot be promoted.
+GitHub plans from the PR base to the checked-out merge or the push's previous SHA to the merged main commit. Both run source whitespace checks. No label, branch name or user input selects a faster release path.
+
+| Lane | Complete diff required | Jobs after planning | Eligible main artifact |
+| --- | --- | --- | --- |
+| docs | Only additions or edits to regular allowlisted root Markdown, Markdown under docs outside fixtures, or supported docs/ui images | verify confirms every runtime job skipped | None |
+| ui | Only dist/app.css, with every changed line passing the narrow rules below | Production build and static packaging check, all tooling policy tests, scoped Node and three browser profiles, verify. Office must skip | Yes |
+| full | Everything else, including pipeline changes | Same build and tooling, full Node, all five browser profiles, Office exchange, verify | Yes on main push only |
+
+The UI comparison reads both Git blobs. It permits only existing, single-line interface rules in `UI_SELECTORS` in [ci_plan.py](../scripts/ci_plan.py) for the ribbon, setup, Settings and Backstage. Selector, declaration order, property names, number of values and every other byte must stay fixed. Only bounded pixel lengths for listed gaps, padding, margins, radii and font sizes may change. This deliberately misses some safe changes. Keep selectors exclusive to app chrome and review this list if styling ownership changes.
+
+Any added or removed rule, other selector, shared styling, print or document layout change takes full verification. So do mixed UI and docs, JavaScript, editor/model, storage/recovery, security, import/export, dependencies, build tools, tests, fixtures, unknown paths, deletions, renames, mode changes, empty diffs and absent or unrelated baselines. Planner errors block verification. Manual runs are diagnostic only, including the WebKit redaction subset.
+
+Both runtime lanes build once and retain the exact static-site artifact for 14 days. Node and browsers download that build. The UI lane checks app syntax and nine Node files covering menus, startup, appearance, workspace, templates and keyboard navigation. Each of desktop Chromium, phone Chromium and phone WebKit must pass ten release scenarios covering editing, saved reload and HTML exchange, File placement, first visit and replay, safe areas, keyboard commands, automated accessibility, Settings, modes, Home and library focus. Missing cases, skips and retry-only passes fail the smoke count. Full runs retain desktop Firefox and desktop WebKit and the entire suite on every profile. Browser reports and traces stay profile-specific and matrix fail-fast stays off.
+
+Tooling runs every Python policy test. Full verification also invokes the reusable Office workflow with all probes and isolated LibreOffice profiles. See the probe requirements below. The stable `verify` job runs even after failures and requires successful planning plus the exact success/skip pattern above. Missing, cancelled, failed or unexpectedly skipped jobs block the gate.
 
 Updated PRs cancel their obsolete checks. Main push checks remain separate because they validate the merged commit. Diagnostic manual runs remain ineligible for Pages promotion. Parallel runners reduce sequential browser wait time; they do not guarantee a particular duration or amount of hosted-runner usage.
+
+## Routing evidence — 2026-12-13
+
+[Draft control #103](https://github.com/iiankehn/slate-forge-web/pull/103) changed only the ribbon controls gap from 6px to 8px against the pipeline branch. It was closed without merging. [GitHub run 49076430100](https://github.com/iiankehn/slate-forge-web/actions/runs/49076430100) selected UI, passed build, static checks, 56 Node tests, 22 policy tests and 30 browser cases, skipped Office and passed verify. The PR event independently disqualifies that temporary artifact from publication.
 
 ## Office probe development
 

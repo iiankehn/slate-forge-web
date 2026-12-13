@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      runtime: ${{ steps.plan.outputs.runtime }}
+      lane: ${{ steps.plan.outputs.lane }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +33,7 @@ jobs:
         run: python3 scripts/ci_plan.py plan --base "$BASE_SHA" --event "$EVENT_NAME"
   build:
     needs: plan
-    if: needs.plan.outputs.runtime == 'true'
+    if: contains(fromJSON('["ui","full"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
@@ -59,7 +59,7 @@ jobs:
           retention-days: 14
   node:
     needs: [plan, build]
-    if: needs.plan.outputs.runtime == 'true'
+    if: contains(fromJSON('["ui","full"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
@@ -81,7 +81,12 @@ jobs:
         with:
           name: static-site
           path: dist/
-      - run: npm test 2>&1 | tee node-tests.log
+      - if: needs.plan.outputs.lane == 'ui'
+        run: |
+          node --check app.mjs
+          node --test test/{app-menus,app-startup,ios-appearance,workspace-home,workspace-discovery,saved-templates,find-keyboard,inspector-keyboard,outline-keyboard}.test.mjs 2>&1 | tee node-tests.log
+      - if: needs.plan.outputs.lane == 'full'
+        run: npm test 2>&1 | tee node-tests.log
       - name: Node summary
         if: always()
         run: node scripts/ci-report.mjs node node-tests.log
@@ -93,7 +98,7 @@ jobs:
           retention-days: 14
   tooling:
     needs: plan
-    if: needs.plan.outputs.runtime == 'true'
+    if: contains(fromJSON('["ui","full"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -103,13 +108,13 @@ jobs:
       - run: python3 scripts/check-tooling.py
   browser:
     needs: [plan, build]
-    if: needs.plan.outputs.runtime == 'true'
+    if: contains(fromJSON('["ui","full"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.browser_scope == 'redaction-webkit' && '["desktop-webkit","phone-webkit"]' || '["desktop-chromium","desktop-firefox","desktop-webkit","phone-chromium","phone-webkit"]') }}
+        project: ${{ fromJSON(needs.plan.outputs.lane == 'ui' && '["desktop-chromium","phone-chromium","phone-webkit"]' || github.event_name == 'workflow_dispatch' && inputs.browser_scope == 'redaction-webkit' && '["desktop-webkit","phone-webkit"]' || '["desktop-chromium","desktop-firefox","desktop-webkit","phone-chromium","phone-webkit"]') }}
     container:
       image: mcr.microsoft.com/playwright@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea # v1.64.1-noble
       options: --ipc=host
@@ -131,8 +136,13 @@ jobs:
           path: dist/
       - name: Match browser profile directory ownership
         run: chown "$(id -u):$(id -g)" "$HOME"
+      - name: UI smoke
+        if: needs.plan.outputs.lane == 'ui'
+        run: |
+          npm run test:browser -- e2e/release.spec.mjs --project="$BROWSER_PROJECT" --max-failures=1 --reporter=list,html,json --grep 'phone portrait File|write, reload, download HTML|first visit chooses|mobile chrome stays|ribbon keyboard access|workspace and editor meet automated accessibility|File Settings previews|ribbon modes keep|first run previews|File Home and the full Documents'
+          node -e 'const s=require("./playwright-results.json").stats; if(s.expected!==10 || s.skipped || s.flaky || s.unexpected) throw Error(JSON.stringify(s))'
       - name: Full profile
-        if: github.event_name != 'workflow_dispatch' || inputs.browser_scope != 'redaction-webkit'
+        if: needs.plan.outputs.lane == 'full' && (github.event_name != 'workflow_dispatch' || inputs.browser_scope != 'redaction-webkit')
         run: npm run test:browser -- --project="$BROWSER_PROJECT" --max-failures=1 --reporter=list,html,json
       - name: Redaction diagnosis
         if: github.event_name == 'workflow_dispatch' && inputs.browser_scope == 'redaction-webkit'
@@ -152,7 +162,7 @@ jobs:
           retention-days: 14
   office:
     needs: plan
-    if: needs.plan.outputs.runtime == 'true'
+    if: needs.plan.outputs.lane == 'full'
     uses: ./.github/workflows/office-probes.yml
     with:
       probe_case: all
@@ -165,7 +175,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Require every planned check
+      - name: Require every planned check (${{ needs.plan.outputs.lane }})
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: python3 scripts/ci_plan.py gate
