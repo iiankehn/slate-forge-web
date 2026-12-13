@@ -75,7 +75,25 @@ export function initAppMenus({appearance,onAction,isAvailable=()=>true,isPressed
  nav.append(controls,status);
  const categories=[];
  function refresh(){nav.querySelectorAll('[data-menu-action]').forEach(button=>{const action=button.dataset.menuAction;button.disabled=!isAvailable(action);const pressed=isPressed(action);if(typeof pressed==='boolean')button.setAttribute('aria-pressed',String(pressed));else button.removeAttribute('aria-pressed')})}
- function select(name,focus=false){active=name;collapsed=false;for(const entry of categories){const selected=entry.name===name;entry.trigger.setAttribute('aria-selected',String(selected));entry.trigger.tabIndex=selected?0:-1;entry.panel.hidden=!selected;if(selected&&focus)entry.trigger.focus()}refresh();apply();remember()}
+ function select(name,focus=false){
+  active=name;
+  collapsed=false;
+  let selectedTab;
+  for(const entry of categories){
+   const selected=entry.name===name;
+   entry.trigger.setAttribute('aria-selected',String(selected));
+   entry.trigger.tabIndex=selected?0:-1;
+   entry.panel.hidden=!selected;
+   if(selected)selectedTab=entry.trigger;
+  }
+  refresh();apply();remember();
+  if(focus&&selectedTab){
+   selectedTab.focus({preventScroll:true});
+   const strip=tabs.getBoundingClientRect(),tab=selectedTab.getBoundingClientRect();
+   if(tab.left<strip.left+3)tabs.scrollLeft-=Math.ceil(strip.left+3-tab.left);
+   else if(tab.right>strip.right-3)tabs.scrollLeft+=Math.ceil(tab.right-strip.right+3);
+  }
+ }
  for(const [index,[name,groups]]of RIBBON_TABS.entries()){
   const trigger=document.createElement('button');trigger.type='button';trigger.className='app-menu-trigger';trigger.id='ribbon-tab-'+index;trigger.textContent=name;trigger.setAttribute('role','tab');trigger.setAttribute('aria-controls','ribbon-panel-'+index);trigger.onmousedown=event=>{if(event.button===0)event.preventDefault()};trigger.onclick=()=>select(name);
   const panel=document.createElement('div');panel.className='ribbon-panel';panel.id='ribbon-panel-'+index;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',trigger.id);
