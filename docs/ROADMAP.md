@@ -1,10 +1,14 @@
 # Slate Forge development roadmap
 
+## Published Essentials and Expanded ribbon modes — 20261213-0148.389
+
+PR #99 adds a live ribbon mode selector and the same preference in File Settings. [Command and preference ownership](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0148.389) · [Evidence](RELEASE_2026_12_13_RIBBON_MODES.md).
+
+Next UI batch covers the skippable first-run redesign using the shared personalization model.
+
 ## Published File Settings — 20261213-0012.386
 
 PR #98 centralizes app preferences and device tools in Backstage. [Ownership map](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0012.386) · [Evidence](RELEASE_2026_12_13_SETTINGS.md).
-
-Next UI batch covers live Essentials and Expanded ribbon modes. Reuse that preference model in skippable first run afterward. Keep existing setup completion and all document data intact.
 
 ## Published native ODT table cell replacement — 20261212-2229.381
 

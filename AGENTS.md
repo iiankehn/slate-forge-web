@@ -1,5 +1,9 @@
 # Slate Forge web development
 
+## Published Essentials and Expanded ribbon modes — 20261213-0148.389
+
+PR #99 adds a live ribbon mode selector and the same preference in File Settings. [Command and preference ownership](docs/SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0148.389) · [Evidence](docs/RELEASE_2026_12_13_RIBBON_MODES.md).
+
 ## Published File Settings — 20261213-0012.386
 
 PR #98 centralizes app preferences and device tools in Backstage. [Ownership map](docs/SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0012.386) · [Evidence](docs/RELEASE_2026_12_13_SETTINGS.md).

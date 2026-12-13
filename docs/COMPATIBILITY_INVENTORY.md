@@ -1,4 +1,4 @@
-> Current batch: [File Settings and personalization](RELEASE_2026_12_13_SETTINGS.md), published as 20261213-0012.386.
+> Current batch: [Essentials and Expanded ribbon modes](RELEASE_2026_12_13_RIBBON_MODES.md), published as 20261213-0148.389.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 
