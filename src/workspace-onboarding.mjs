@@ -66,11 +66,11 @@ export function initOnboarding(appearance,onFinish){
      </div>
      <div data-intro-preview></div>
     </div>
-    <aside class="setup-storage-note">
+    <section class="setup-storage-note" aria-label="Local saving and backups">
      <strong>Your work saves on this device</strong>
      <p>Slate Forge saves automatically in this browser and can work offline after the first online visit. Prepare PDF and OCR tools in Settings before going offline. Your work does not sync through the cloud.</p>
      <p>Export files to share or move them. Keep a workspace backup because clearing browser data can remove local documents.</p>
-    </aside>`;
+    </section>`;
    mountInterfacePreview(content.querySelector('[data-intro-preview]'),appearance,{welcome:true});
   }else if(step===1){
    content.innerHTML='<p class="setup-description">See each choice as you make it. You can change these preferences later in File → Settings.</p><div class="setup-personalization"></div>';

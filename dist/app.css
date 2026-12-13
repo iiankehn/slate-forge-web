@@ -620,3 +620,8 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  #firstVisit .setup-navigation{gap:4px}
  #firstVisit .setup-navigation button{font-size:12px;padding:7px 9px}
 }
+/* The step heading receives programmatic focus for announcements. */
+#firstVisit h1:focus{outline:none}
+@media(max-width:640px){
+ #firstVisit .setup-navigation{position:sticky;bottom:-16px;z-index:1;margin-inline:-4px;padding:6px 4px 5px;background:var(--surface);border-top:1px solid var(--line)}
+}

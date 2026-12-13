@@ -143,7 +143,7 @@ test('page-positioned two-sided image flow preserves editable text and downloade
 
 test('first visit chooses a palette, completes the tour and returns to a searchable workspace',async({page},testInfo)=>{
  await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await expect(page.locator('#onboardingTitle')).toContainText('Welcome to Slate Forge');await expect(page.locator('#onboardingTitle')).toHaveCSS('font-family',/sans-serif/);await expect(page.locator('.setup-top img.forge-mark')).toHaveJSProperty('naturalWidth',16);
- await expect(page.locator('.setup-storage-note')).toContainText('clearing browser data');await page.screenshot({path:testInfo.outputPath('setup-welcome-light.png')});await page.locator('[data-next]').click();await page.locator('#setup-uiTheme').selectOption('midnight');await expect(page.locator('body')).toHaveAttribute('data-ui-theme','dark');await expect(page.locator('body')).toHaveAttribute('data-ui-palette','midnight');
+ await expect(page.locator('.setup-storage-note')).toBeVisible();await expect(page.locator('.setup-storage-note')).toContainText('clearing browser data');await page.screenshot({path:testInfo.outputPath('setup-welcome-light.png')});await page.locator('[data-next]').click();await page.locator('#setup-uiTheme').selectOption('midnight');await expect(page.locator('body')).toHaveAttribute('data-ui-theme','dark');await expect(page.locator('body')).toHaveAttribute('data-ui-palette','midnight');
  await page.locator('[data-next]').click();await expect(page.locator('#onboardingTitle')).toHaveText('Ready to write');await expect(page.locator('#workspaceTour')).toBeHidden();await page.locator('[data-start-tour]').click();await expect(page.locator('#workspaceTour')).toBeVisible();
  for(let step=0;step<4;step++)await page.locator('[data-tour-next]').click();await expect(page.locator('#workspaceTour')).not.toBeVisible();await expect(page.locator('.tour-target')).toHaveCount(0);await expect(page.locator('#document-content')).toHaveCSS('font-family',/Arial/);
  await page.locator('#title').fill('My first letter');await page.locator('#document-content').fill('This text must survive interface changes.');await menu(page,'File','saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');
@@ -1036,6 +1036,7 @@ test('first run previews shared preferences, starts writing and replays from Set
   await page.screenshot({path:testInfo.outputPath('setup-'+name+'.png')});
  };
  await expect(title).toBeFocused();
+ await expect(setup.locator('.setup-storage-note')).toBeVisible();
  await expect(setup.locator('.setup-storage-note')).toContainText('does not sync');
  await expect(setup.locator('.setup-storage-note')).toContainText('offline');
  await setup.getByRole('button',{name:'Personalize',exact:true}).press('Enter');

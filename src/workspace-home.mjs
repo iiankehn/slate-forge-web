@@ -3,7 +3,6 @@ import {initOnboarding} from './workspace-onboarding.mjs';
 const TOUR_KEY='slate-forge.tour.v1';
 const wordmark='<img class="forge-mark" src="brand/sf-symbol-small.svg" width="40" height="40" alt="Slate Forge">';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const read=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const remember=key=>{try{localStorage.setItem(key,'1');return true}catch{return false}};
 export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onAction,appearance,onInitialSetup=()=>{},onFocus,selectRibbon,renderSettings,renderTemplates,saveStatus=()=>({label:'Save status unavailable',detail:'Return to the document to check saving.',failed:false,pending:false})}){
  const home=document.createElement('dialog');home.id='workspaceHome';home.setAttribute('aria-labelledby','workspaceHomeTitle');document.body.append(home);
