@@ -1,4 +1,4 @@
-> Current batch: [Backstage Home and Documents](RELEASE_2026_12_13_BACKSTAGE_HOME.md), published as 20261213-0408.401.
+> Current batch: [Phone ribbon File placement](RELEASE_2026_12_13_PHONE_FILE.md), published as 20261213-0507.406.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 

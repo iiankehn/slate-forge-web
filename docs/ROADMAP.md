@@ -1,5 +1,9 @@
 # Slate Forge development roadmap
 
+## Published phone File placement — 20261213-0507.406
+
+PR #102 places File immediately before Home in the phone portrait tabs row. [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0507.406) · [Evidence](RELEASE_2026_12_13_PHONE_FILE.md).
+
 ## Published Backstage Home — 20261213-0408.401
 
 PR #101 brings templates and recent documents into Home and embeds the full library in Documents. [Ownership and next batch](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0408.401) · [Evidence](RELEASE_2026_12_13_BACKSTAGE_HOME.md).

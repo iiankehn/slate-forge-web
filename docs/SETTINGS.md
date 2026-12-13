@@ -31,8 +31,10 @@ Essentials keeps the existing formatting toolbar and common commands for writing
 
 Home gives direct access to a blank document, file import, up to four recent documents and the built-in and saved template cards. Built-in previews show the source starter text. Recent and saved cards show plain-text excerpts when available. Opening a template creates an independent document. Saved templates can be named, renamed, used and deleted from the established template workflow.
 
-Documents embeds the existing paginated library with search by text, title or tags, scope, sorting and recently deleted. Ctrl or Cmd + F from Home opens Documents and focuses search. Close and Escape return focus to the File or Documents entry point. Export and print, Backups and Settings retain separate destinations. The Settings save notice follows the preference panel so save status changes do not shift the controls. At the narrow portrait breakpoint, File sits beside the mode, Compact and collapse controls with a 44-pixel touch target.
+Documents embeds the existing paginated library with search by text, title or tags, scope, sorting and recently deleted. Ctrl or Cmd + F from Home opens Documents and focuses search. Close and Escape return focus to the File or Documents entry point. Export and print, Backups and Settings retain separate destinations. The Settings save notice follows the preference panel so save status changes do not shift the controls. At the narrow portrait breakpoint, File uses a 44-pixel touch target immediately before Home in the tabs row. The ribbon mode, Compact and collapse controls occupy a separate row.
 
 ## Next bounded batch
 
 Review the shipped Settings, ribbon modes, first run and Backstage together against the approved redesign. Prioritize actual user paths on desktop and phone, known keyboard and visual issues, and concrete regressions with reproducible evidence.
+
+Two minor acceptance observations remain for separate polish. The welcome illustration shows specialist commands beside an Essentials badge. The Letter thumbnail joins the sender name and address.

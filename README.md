@@ -1,6 +1,6 @@
 # Slate Forge
 
-**Current web build: [20261213-0408.401](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0408.401)** — Backstage Home and Documents. [Evidence](docs/RELEASE_2026_12_13_BACKSTAGE_HOME.md).
+**Current web build: [20261213-0507.406](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0507.406)** — Phone ribbon File placement. [Evidence](docs/RELEASE_2026_12_13_PHONE_FILE.md).
 
 **Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
 

@@ -1,6 +1,6 @@
 # Project status and remaining work — December 12, 2026
 
-Current web release: [Backstage Home and Documents](RELEASE_2026_12_13_BACKSTAGE_HOME.md), published as 20261213-0408.401.
+Current web release: [Phone ribbon File placement](RELEASE_2026_12_13_PHONE_FILE.md), published as 20261213-0507.406.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Earlier delivered batches and remaining compatibility limits are listed below.
 
