@@ -27,6 +27,12 @@ Essentials keeps the existing formatting toolbar and common commands for writing
 
 `slate-forge.onboarding.v1` still controls completion. Direct launch actions bypass first run. Start writing returns to the editor. Take a quick tour is a separate action on Ready. Help & setup retains the replay entry point.
 
+## Backstage Home and Documents
+
+Home gives direct access to a blank document, file import, up to four recent documents and the built-in and saved template cards. Built-in previews show the source starter text. Recent and saved cards show plain-text excerpts when available. Opening a template creates an independent document. Saved templates can be named, renamed, used and deleted from the established template workflow.
+
+Documents embeds the existing paginated library with search by text, title or tags, scope, sorting and recently deleted. Ctrl or Cmd + F from Home opens Documents and focuses search. Close and Escape return focus to the File or Documents entry point. Export and print, Backups and Settings retain separate destinations. The Settings save notice follows the preference panel so save status changes do not shift the controls. At the narrow portrait breakpoint, File sits beside the mode, Compact and collapse controls with a 44-pixel touch target.
+
 ## Next bounded batch
 
-Consolidate the Backstage Home and template discovery surfaces. Use readable document and template cards while preserving search, recent documents, the saved library, file import and all existing Backup and Settings routes. Use Close as the Backstage exit and preserve keyboard focus and phone safe areas.
+Review the shipped Settings, ribbon modes, first run and Backstage together against the approved redesign. Prioritize actual user paths on desktop and phone, known keyboard and visual issues, and concrete regressions with reproducible evidence.

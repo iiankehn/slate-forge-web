@@ -1,5 +1,9 @@
 # Slate Forge Web — DEV remote-computer handoff
 
+## Published Backstage Home — 20261213-0408.401
+
+PR #101 brings templates and recent documents into Home and embeds the full library in Documents. [Ownership and next batch](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0408.401) · [Evidence](RELEASE_2026_12_13_BACKSTAGE_HOME.md).
+
 ## Published first-run setup — 20261213-0244.394
 
 PR #100 introduces a skippable welcome, live preferences and an optional tour. [Ownership and next batch](SETTINGS.md) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0244.394) · [Evidence](RELEASE_2026_12_13_FIRST_RUN.md).

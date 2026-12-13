@@ -1,4 +1,4 @@
-> Current batch: [First-run setup and live personalization](RELEASE_2026_12_13_FIRST_RUN.md), published as 20261213-0244.394.
+> Current batch: [Backstage Home and Documents](RELEASE_2026_12_13_BACKSTAGE_HOME.md), published as 20261213-0408.401.
 
 Earlier batch — [continuous Word layout](CONTINUOUS_WORD_LAYOUT.md), published as [20261212-0553.331](RELEASE_2026_12_12_CONTINUOUS_WORD_LAYOUT.md). Other limits remain.
 
