@@ -1,4 +1,6 @@
-# First public beta
+# First public beta (historical)
+
+> This document records the original public beta and its verification at the time. Slate Forge subsequently reached general availability on December 10, 2026. For the current release and supported workflows, see the [README](../README.md), [feature overview](FEATURES.md), and [GA support matrix](GA_SUPPORT_MATRIX.md).
 
 The public beta is live at https://slate-web.iiankehn.com/ . Current runtime `95fc8402f0b879dd59457222647a5222e279175a` corrects mobile safe-area clipping of the title/header and fullscreen Workspace controls while retaining the prior Word/ODT compatibility release. [main CI](https://github.com/iiankehn/slate-forge-web/actions/runs/41772922302) and [Pages](https://github.com/iiankehn/slate-forge-web/actions/runs/41772922806) passed 502 Node tests, production/static checks and all 115 browser scenarios without retries. Live files are verified; see MOBILE_SAFE_AREAS.md for reviewed simulated captures, user confirmation of the reported header fix and remaining manual QA.
 

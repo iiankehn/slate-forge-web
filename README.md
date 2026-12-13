@@ -1,198 +1,32 @@
 # Slate Forge
 
-**Current web build: [20261213-0507.406](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0507.406)** — Phone ribbon File placement. [Evidence](docs/RELEASE_2026_12_13_PHONE_FILE.md).
+Slate Forge is a free, local-first web application for writing, document design and PDF work. Create and edit documents in your browser, personalize your workspace, and keep your files on your own device. No account or subscription is required.
 
-**Earlier web build: [20261210-0212.271](https://github.com/iiankehn/slate-forge-web/releases/tag/20261210-0212.271)** · [Build naming policy](docs/BUILD_IDENTIFIERS.md). Earlier semantic-version entries below are preserved release history.
+[Open Slate Forge](https://slate-web.iiankehn.com/) · [Product website](https://slate.iiankehn.com/) · [User guide](https://slate-web.iiankehn.com/help.html)
 
-**Maintenance 1.0.1 — December 10, 2026.** [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.1) fixes rejected legacy backup imports leaking snippets into later saves. [Verified publication](docs/RELEASE_2026_12_10_LEGACY_BACKUP_FIX.md). GA support scope remains unchanged.
+## Release status
 
-**GA 1.0.0 — December 10, 2026.** [Open Slate Forge](https://slate-web.iiankehn.com/) · [Release](https://github.com/iiankehn/slate-forge-web/releases/tag/v1.0.0) · [Supported workflows](docs/GA_SUPPORT_MATRIX.md) · [Acceptance and verified publication](docs/GA_ACCEPTANCE.md). The January 1 deadline is met early; known format limits remain explicit.
+Slate Forge reached general availability on December 10, 2026. The latest published build is [20261213-0507.406](https://github.com/iiankehn/slate-forge-web/releases/tag/20261213-0507.406).
 
-Historical candidate verification — December 10, 2026: [support matrix](docs/GA_SUPPORT_MATRIX.md), [candidate acceptance](docs/GA_ACCEPTANCE.md) and [exact-artifact publication](docs/RELEASE_2026_12_10_GA_CANDIDATE.md). The scope was subsequently confirmed as matrix-only and GA 1.0.0 was released.
+- [Release history](https://github.com/iiankehn/slate-forge-web/releases)
+- [Supported workflows and known limits](docs/GA_SUPPORT_MATRIX.md)
+- [Current development status](docs/PROJECT_STATUS.md)
 
-Published December 9, 2026: [bounded custom uniform margins](docs/CUSTOM_UNIFORM_MARGINS.md) preserve ordinary nonpreset margins across editing, saving and native exchange. [Release evidence](docs/RELEASE_2026_12_09_CUSTOM_MARGINS.md).
+## What you can do
 
-Published December 9, 2026: [US Legal document and section paper](docs/LEGAL_PAPER.md) retains native dimensions across editing, preview, print and ODT/Word exchange. [Release evidence](docs/RELEASE_2026_12_09_LEGAL_PAPER.md).
+Write and format documents, use templates, design pages, work with PDFs and forms, review changes, and import and export supported document formats. Choose a streamlined Essentials ribbon or an Expanded ribbon with specialist tools.
 
-Published December 9, 2026: [one-inch document and section margins](docs/ONE_INCH_MARGINS.md) retain geometry through native ODT/Word exchange and saved editing. [Release evidence](docs/RELEASE_2026_12_09_ONE_INCH_MARGINS.md).
+Slate Forge saves work in your browser profile. You can also download independent backups, enable encrypted local recovery, or prepare the app for offline use. Keep separate backups of important work: clearing browser data or losing your device can remove locally saved documents.
 
-Published December 9, 2026: [Go to page validation](docs/UI_WORKSPACE_CLEANUP.md#go-to-page-validation-continuation), with inline errors, Enter submission and safe current-document navigation. [Release evidence](docs/RELEASE_2026_12_09_PAGE_ENTRY.md) records verified publication.
+Read the [feature overview](docs/FEATURES.md) for more information.
 
-Published December 9, 2026: [Outline keyboard navigation](docs/UI_WORKSPACE_CLEANUP.md#outline-keyboard-continuation), with heading search focus, navigation keys and safe current-heading activation. [Release evidence](docs/RELEASE_2026_12_09_OUTLINE_KEYBOARD.md) records verified publication.
+## Development
 
-Published December 8, 2026: [page/paragraph Apply protection](docs/UI_WORKSPACE_CLEANUP.md#design-panel-apply-protection-continuation), with stable selection targets and inline stale-context feedback. [Release evidence](docs/RELEASE_2026_12_08_PANEL_APPLY_GUARDS.md) records verified publication.
+Slate Forge is a static web application built with Node.js tooling and hosted on GitHub Pages. The deployed editor does not require a Node.js server.
 
-Published December 7, 2026: [design-panel keyboard dismissal and writing focus return](docs/UI_WORKSPACE_CLEANUP.md#design-panel-dismissal-continuation). [Release evidence](docs/RELEASE_2026_12_07_PANEL_DISMISSAL.md) records verified publication.
+- [Technology and architecture](docs/TECHNOLOGY.md)
+- [Development handoff](docs/DEV_HANDOFF.md)
+- [Verification and release process](docs/GITHUB_VERIFICATION.md)
+- [Compatibility inventory](docs/COMPATIBILITY_INVENTORY.md)
 
-Published December 6: [Word count goal controls](docs/UI_WORKSPACE_CLEANUP.md#word-count-and-goal-continuation), including Enter submission, inline validation and stale-document protection. [Release evidence](docs/RELEASE_2026_12_06_WORD_GOAL.md) records verified publication.
-
-Published December 6: [text-color state and automatic reset](docs/UI_WORKSPACE_CLEANUP.md#text-color-state-continuation), including inherited/mixed colors and reset without clearing other formatting. [Release evidence](docs/RELEASE_2026_12_06_TEXT_COLOR.md) records verified publication.
-
-Published December 6: [effective font-family display](docs/UI_WORKSPACE_CLEANUP.md#effective-font-family-continuation), including inherited headings, mixed selections and typing marks. [Release evidence](docs/RELEASE_2026_12_06_FONT_FAMILY.md) records verified publication.
-
-Scope update, December 6: the existing app icon stays. Icon redesign is cancelled; remaining UI work is the final usability/command audit and resulting fixes. See [project status](docs/PROJECT_STATUS.md).
-
-Published December 6: [alignment buttons and effective font-size display](docs/UI_WORKSPACE_CLEANUP.md#alignment-and-effective-size-continuation). [Release evidence](docs/RELEASE_2026_12_06_ALIGNMENT_SIZE.md) records PR/main checks and verified publication. [Project status](docs/PROJECT_STATUS.md) separates remaining UI and compatibility work.
-
-Published December 6: [Font settings keyboard submission, inline validation and stale-document protection](docs/UI_WORKSPACE_CLEANUP.md#font-dialog-continuation). [Release evidence](docs/RELEASE_2026_12_06_FONT_DIALOG.md) records separate PR/main checks and verified publication.
-
-Published December 5: [keyboard navigation and cancellation in Find](docs/UI_WORKSPACE_CLEANUP.md#find-keyboard-continuation). [Release evidence](docs/RELEASE_2026_12_05_FIND_KEYBOARD.md) records separate PR/main checks and verified publication.
-
-Published December 5: [keyboard controls for links, templates and comments](docs/UI_WORKSPACE_CLEANUP.md#dialog-keyboard-continuation). [Release evidence](docs/RELEASE_2026_12_05_DIALOG_KEYBOARD.md) records separate PR/main checks and verified publication.
-
-Published December 5: [existing-link editing and writing-selection fixes](docs/UI_WORKSPACE_CLEANUP.md#link-editing-and-review-action-continuation). [Release evidence](docs/RELEASE_2026_12_05_LINK_SELECTION.md) records accepted checks, retained failures and verified publication.
-
-Published December 5: [live ribbon view/page state and Focus Escape repair](docs/UI_WORKSPACE_CLEANUP.md#ribbon-state-audit-continuation). [Release evidence](docs/RELEASE_2026_12_05_RIBBON_STATE.md) records accepted checks, the retained failure and verified publication.
-
-Published December 5: [live saving status in File and current help instructions](docs/UI_WORKSPACE_CLEANUP.md#saving-status-and-help-continuation). [Release evidence](docs/RELEASE_2026_12_05_SAVING_STATUS.md) records accepted checks and live publication.
-
-Published December 5: [File output and backup navigation](docs/UI_WORKSPACE_CLEANUP.md#output-and-backup-navigation-continuation), with one Export and print destination and separate backup/removal sections. [Release evidence](docs/RELEASE_2026_12_05_BACKSTAGE_OUTPUT.md) records accepted checks and live publication.
-
-Published December 5: [saved template library](docs/UI_WORKSPACE_CLEANUP.md#template-library-continuation) in File, with inline rename and direct template saving. [Release evidence](docs/RELEASE_2026_12_05_TEMPLATE_LIBRARY.md) records PR/main checks and verified Pages publication.
-
-Published December 4: [workspace interface cleanup](docs/UI_WORKSPACE_CLEANUP.md), including ribbon icons, native spelling menus and saved template management. [Release evidence](docs/RELEASE_2026_12_04_WORKSPACE_UI.md) records PR/main checks and verified Pages publication.
-
-Published December 4: [Roman and Word-compatible repeated-letter page-number styles](docs/PAGE_NUMBER_STYLES.md) for documents and sections. [Release evidence](docs/RELEASE_2026_12_04_PAGE_NUMBER_STYLES.md) records accepted PR/main checks and exact-artifact Pages publication.
-
-Published November 17: [bounded section page-number restarts](docs/SECTION_RESTARTS.md), including a hidden restart at 7 followed by visible 8. [Release verification](docs/RELEASE_2026_11_17_SECTION_RESTARTS.md) records the accepted PR/main checks and exact-artifact Pages publication.
-
-> **Development continuation:** Start with [docs/DEV_HANDOFF.md](docs/DEV_HANDOFF.md) and [AGENTS.md](AGENTS.md). The DEV handoff includes tool installation, the published release, remaining compatibility work and the GitHub-owned build/test/release workflow. Older release/test-count notes below are historical; current evidence is in [docs/ROADMAP.md](docs/ROADMAP.md).
-
-The account-free, local-first web edition of Slate Forge. This is a working development build, not a production-certified release. No paid services, application accounts, cloud document backend, analytics or external account providers are configured. The public beta is hosted at https://slate-web.iiankehn.com/. The original private Site remains separate.
-
-## Public beta
-
-The current release target is dependable everyday editing, device saving and independent backup/restore. See [public-beta scope](docs/PUBLIC_BETA.md), the [user guide](dist/help.html) and [GitHub Pages hosting](docs/GITHUB_PAGES.md). The requested interface and stability roadmap is complete. Further features require a separate scope decision.
-
-## Build
-
-Use Node 24 (`.nvmrc`). Run `npm ci`, `npm run build`, `npm test` and `npm run check:dist`. Serve `dist/` over HTTPS. Node/npm are development and build tools; the deployed application is static and needs no Node server. Dependencies are pinned in package-lock.json and bundled without a CDN. Build generates third-party notices and a versioned service worker.
-
-Editor: Tiptap/ProseMirror. DOCX export: docx. DOCX content import: Mammoth. HTML sanitization: DOMPurify with a restricted formatting and URL policy. Archive preflight: fflate. Build: esbuild. Tests use Node, jsdom and fake-indexeddb.
-
-## Editing and design
-
-Rich text, headings, selected fonts/sizes, colors/highlighting, links, lists, embedded images with accessibility descriptions, contextual tables, paragraph spacing/indentation, find/replace, document outline, statistics/writing goals, focus mode, templates, duplication, Recently Deleted and version history.
-
-Document styles Forge, Editorial and Classic coordinate body fonts and heading typography. Reports, letters, proposals and creative briefs create separate editable documents. Explicit text formatting overrides document defaults. Page settings include A4/Letter, orientation, margins, headers/footers and page breaks.
-
-View → Paged editing adds editable page boundaries, automatic line flow, headings kept with following content, whole table row groups (including vertically merged cells), repeated table headings, flowing endnotes and page-sized wrapped-image groups and long paragraphs whose full-width tails continue after the float ends. Continuous editing remains the default; the view preference persists on this browser. Live pagination is capped at 100 pages and falls back to continuous editing for mixed sections, nested wrapped images, wrapped images beside tables or crossing explicit breaks, and oversized objects, wrapped text groups, row groups or individual notes. View → Fit page width or the footer Fit button scales paged sheets to the available editing area and follows window/panel changes. The fit/manual view preference and manual 10–200% zoom persist on this browser. Fit never enlarges beyond 100%; Continuous editing uses responsive width at 100% while Fit is selected. Manual zoom can require horizontal scrolling. These are screen settings and do not alter document or export sizes. Paged editing also shows a current-page counter; click it or use View → Go to page, Previous page or Next page. A jump places the cursor on the chosen text page, or focuses a note control on an endnote-only page. Navigation is unavailable in Continuous editing. Temporary page decorations are excluded from saved content and undo history. View → Page preview and File → Print / Save as PDF provide measured output pages with repeating headers/footers, page numbers, text splitting, table-header repetition and section orientation. Preview remains read-only and may differ from the editing page count. Use the app print action, 100% browser print scale and disable browser-added headers/footers. Plain HTML remains continuous. DOCX retains native sections and page fields.
-
-The sans-serif interface includes a grouped ribbon, Workspace start screen, first-visit setup and a replayable tour. Appearance offers Porcelain, Soft accent, Graphite light, Charcoal, Linen, Mist, Sage, Midnight, Dusk, Evergreen and Match system. Theme, custom accent color and dark-page viewing preferences are saved in localStorage separately from documents. The accent works across all themes; very light/dark choices adapt for readable controls. System follows the OS light/dark setting. An optional dark page follows Dark or System-dark mode. It uses screen-only color adaptation and compensates images to retain their colors. Printing and exported files retain original document colors; this viewing preference is never written into document content/layout.
-
-Images support custom polygon contours with 3–32 numeric percentage points, alongside rectangle/oval/diamond masks, continuous 15–100% width, alignment, left/right text wrapping and a 0–48 px text-flow gap, retained in HTML/JSON/DOCX. Drag an image near a paragraph's left/right edge to anchor it there; a center drop removes wrapping. Move-earlier/later buttons provide an alternative to dragging. Wrapped images need space for text; narrow the image when necessary. This is paragraph-anchored flow, not arbitrary page x/y positioning or text wrapping on both sides. HTML/JSON preserve wrapping; DOCX exports square-wrapped paragraph anchors. Rendering varies between DOCX applications.
-
-Tables support grid, striped and minimal styles; sage/ink/warm palettes; cell padding; header toggles; and merge/split commands. Merge/split require a suitable cell selection. Shared normalized style rules drive editor/HTML output and DOCX formatting.
-
-## Files
-
-The Open dialog accepts DOCX, HTML, text, complete workspace ZIP backups and legacy JSON backups through a native file input. Files are read on the device. DOCX/text imports are limited to 5 MB, HTML to 20 MB JSON backups to 50 MB and ZIP backups to 120 MB. ZIP preflight caps expansion at 120 MB and 205 entries, with 50 MB text content and 40 MB PDF originals. DOCX preflight rejects missing core parts, over 1000 entries, an expanded entry over 20 MB or total over 30 MB. This is defensive preflight, not a malware scanner. Image pickers accept supported source photos up to 1 GB and optimize large images locally before embedding; the stored data URL is bounded to 1.5 million characters. HEIC/HEIF requires browser decoding support.
-
-DOCX import is content-focused; complex layout, wrapping, headers/footers, comments, tracked revisions and typography may change. Export supports common formatting, paragraph settings, lists, links, embedded raster images, tables, page breaks and page settings. Images are converted to PNG for DOCX. HTML preserves normalized page metadata and does not reimport page furniture as body content.
-
-Exports prepare an explicit Save link, with native Share/Save to Files where supported. The default ZIP backup contains documents, trash, snippets, custom templates, version snapshots, PDF originals and editable PDF annotation/form state. Legacy JSON backups remain readable. PDF records restore atomically with new identifiers after document/PDF validation. A text-only emergency JSON export is available if complete backup cannot be created; its PDF exclusion is explicit. Exports remain on the device after End session.
-
-## Sessions and device recovery
-
-The working workspace, including documents, history and trash, saves automatically in plaintext IndexedDB (document-studio-device), independently of encrypted recovery. A plaintext sessionStorage snapshot under document-studio.session.v1 provides tab continuity. Closing and reopening restores the most recently saved workspace; Device storage lists other saved workspaces. Opening a workspace that responds as active in another tab is blocked. Revision checks reject stale writes even when the live-tab probe fails. Live duplicated tabs use a BroadcastChannel probe to start empty when another active tab responds with the same random workspace identifier. This is best-effort workspace separation, not authentication. Suspended/restored tabs may retain copies, and anyone using this browser profile can open ordinary device-saved work. Device saving is browser-profile storage, not per-user authorization.
-
-Device recovery is optional and requires HTTPS, Web Crypto and IndexedDB. Enable it from Device recovery and save the generated recovery code privately. Workspace copies are AES-256-GCM encrypted with a fresh nonce per save; the code/key is held only in memory and is not saved automatically. IndexedDB stores encrypted content, an opaque identifier, revision and timestamp. No documents or recovery codes are uploaded to a backend. Anyone with the code and access to this browser profile can unlock the copy. A lost code cannot be reset.
-
-Recovery saves are debounced, serialized and revision-checked to prevent silent concurrent overwrites. Save failures show a persistent warning. Save recovery now explicitly flushes the latest state. Visibility/page-exit events attempt a save, but shutdown saves cannot be guaranteed; wait for saved status or export a backup before leaving. On reload, enter the code to unlock recovery while retaining the tab's latest work. Replacing a workspace with the saved copy requires an explicit checkbox.
-
-Recovery is limited to the original browser/profile. Browser clearing, private browsing, quota limits and eviction can remove data. The independent Device storage dialog can request persistent storage, with recovery either on or off; browser approval is not guaranteed and does not prevent manual clearing. Keep exported backups and the recovery code separately. Device recovery is not cloud sync or a substitute for independent backups.
-
-End session first attempts to save active recovery, drains pending ordinary device writes, removes the ordinary workspace content, then clears tab documents, trash, undo history, inspectors and generated file links, and discards the recovery key. An opaque ended-workspace tombstone blocks suspended writers from recreating the removed copy. Other saved workspaces and appearance settings remain. The encrypted device copy remains locked for later recovery. On save failure, the UI offers backup or explicitly ending without the latest save. Storage removal failures are reported. Browser restoration and downloaded exports are outside the app's control; this is not forensic erasure. Shared-device users must end their session.
-
-Session storage failures preserve the last saved record and show an export warning. Up to 30 active documents are supported; browser storage can fill sooner, especially with images/history.
-
-## PWA
-
-The manifest provides standalone installation, local icons, and New/Open/Saved workspaces launch shortcuts. On compatible installed desktop browsers, DOCX/HTML/text files can open through the OS file-handler interface; these use the same import checks as manual files. Pending launches stop when the workspace changes. Feature availability varies by browser/platform; ordinary file inputs remain available. On HTTPS, a service worker caches only versioned application-shell assets. It excludes document/API requests and sign-in screens; an online sign-in response is honored rather than bypassed by cache. Offline access requires a previously successful shell cache and may depend on hosting/browser behavior. UI reports availability instead of promising it before installation succeeds.
-
-Online launches check for releases automatically and apply them silently, without an Update button. See [automatic updates](docs/AUTOMATIC_UPDATES.md) for rollout behavior and limits. Reloads wait for device and recovery saves; pending PDF/OCR work, open tool dialogs, composition and save failures defer a reload and retry automatically. Returning online or reopening the app checks again. Offline or unreachable launches keep the cached version usable. App status retains optional diagnostic checks, storage estimates, persistence status, mode and offline readiness. A header status button stays available beside the document title. Browser online/offline signals do not guarantee network reachability. The shell caches third-party notices too, and a noncached offline navigation returns setup guidance rather than a generic browser failure. Installing/opening in a different browser or device may use different storage; export before switching. Install affordances and platform instructions are feature-detected.
-
-## Verification and remaining release work
-
-All 171 automated tests pass. Coverage includes document styles/templates, safe HTML round trips, DOCX XML/image export, search, statistics, session quota failures, image movement/wrapping, AES-GCM encryption/tamper rejection, recovery reopening/concurrent revisions and PWA shell/sign-in cache rules. The production dependency audit found zero known vulnerabilities at this check.
-
-Desktop browser QA verified close/reopen restoring ordinary documents without a recovery code, accent selection across all five themes, retained accent/dark-page preferences after closure, active-tab workspace protection and reopening a saved workspace after its original tab closes. Previous checks covered native image dragging, left/right wrapping, movement buttons, reload continuity and session reset with cleared undo. Earlier QA covered editing, templates/styles, outline/goals, native imports, tables and trash/history. Full HTTPS recovery UI and installed/offline PWA behavior remain unverified in a real browser; local preview lacks the required secure context. Crypto, IndexedDB and service-worker behavior were exercised in automated tests. Persistent-storage permission grant/denial paths were tested with API stubs; a real secure-context permission flow remains unverified. Screen-only print rules were reviewed; a completed printed PDF remains unverified.
-
-Completed browser downloads and round trips of those exact downloaded files remain unverified because download-event observation timed out. Real mobile devices, accessibility, multi-cell merge/split, restored-tab behavior, storage pressure, long-document performance and print layout need further QA. Arbitrary page-wide image coordinates, both-sided wrapping, full complex-layout paginated editing, ODT, authentication, cloud sync and collaboration are not implemented. Server-side authorization is required before cloud documents are introduced.
-
-
-## Sidebar and identity
-
-Desktop navigation uses File, Edit, View, Insert, Format, Tools and Review menus above one compact formatting toolbar. At 760 px and below, the same command catalog moves into a hamburger dialog with expandable categories. Documents open in an on-demand picker from the title bar or File → Documents; no persistent navigation sidebar remains. Keyboard arrows/Home/End navigate menus, Escape dismisses, and native dialogs provide modal focus containment. Existing contextual image/table controls remain selection-driven. Mobile font controls are also available in Format → Font and text style. Appearance and document storage are independent of this navigation change.
-
-Slate Forge uses cryptographically random workspace identifiers, already saved with the workspace. These are local record identifiers, not secrets, hardware device IDs or user authentication. There is no account service or cross-device sync. The hosted preview still has its existing owner-private hosting gate. The product title, installation label, DOCX creator and exported backup filename use Slate Forge. Historical storage keys, backup format identifiers and HTML metadata are retained for compatibility. The existing host origin is preserved to avoid stranding origin-scoped browser data.
-
-Navigation browser QA confirmed desktop menus, keyboard access, document switching, image/PDF tool routes, and a real 390 px iframe viewport running the app with the hamburger categories, OCR launch, font controls and focus restoration. This is responsive browser QA, not a real phone/virtual-keyboard certification. OS file association, installed shortcuts, service-worker update activation and mobile safe areas require real HTTPS/platform testing. Existing saved browser work and appearance remained available after the branding change.
-
-
-## Long-form writing and references
-
-Insert offers a live table of contents with configurable title and Heading 1–3 depth. Entries update after heading edits/moves and navigate within the editor. HTML contains linked heading anchors; JSON/session/device saves retain the structured contents node. DOCX exports a native contents field with cached heading labels and bookmarks. Word-compatible applications may need to update the field to calculate page numbers. Editor/HTML do not invent page numbers without pagination. DOCX import remains content-focused and does not reconstruct a live contents node.
-
-Inline footnotes store plain note text (up to 4000 characters), renumber after edits/removal, and can be edited from their marker or Writing tools. In the continuous editor and HTML/print they appear at the end of the text. DOCX uses native page footnotes. DOCX import restores Mammoth footnote references to editable notes, with plain note text. Footnotes and their text survive HTML/JSON storage round trips; text export includes a Notes section. No footnote data is uploaded.
-
-Writing tools provides selection-only uppercase/lowercase, repeated-space cleanup and clear text formatting. Transformations retain text marks, paragraph structure and reference atoms, and can be undone as one edit. Superscript/subscript are available in Format and survive HTML/DOCX exports. Insert also includes a symbol palette, nonbreaking space and a static date in the document language. Browser spellcheck can be toggled; its dictionaries and quality depend on the browser. Seven document-language choices persist in layout/history/backups and export through HTML lang/DOCX language metadata.
-
-This pass also corrected saved cursor ranges in dialogs and restored full paragraph/cell selections in the inspector. Browser checks verified insertion at the caret, note-marker editing, live contents navigation and heading updates, case conversion/undo, symbols/superscript, document language and reload persistence. Automated tests additionally verify sanitized HTML, hostile/Unicode note text, native DOCX footnotes across separate paragraphs, contents fields/bookmarks and DOCX footnote reimport. Existing real-device/download/print verification gaps remain.
-
-
-## Design canvas foundation
-
-Design canvas is an editable block within the flowing document. Add text boxes, rectangles, ellipses, lines and arrows; position and resize them by pointer or numeric controls, rotate, set fill/stroke/opacity and typography, and adjust the canvas background/height. Multi-selection supports alignment, grouping/ungrouping, duplication, lock/hide and front/back layer ordering. The layer list can select obscured, hidden or locked objects. Grid/center guides and optional move snapping aid placement. Arrow keys nudge by 1 design unit (Shift: 10), with local undo/redo. Text uses bounded plain text with approximate line wrapping; overflow clips to its frame. Objects rotate around their unrotated frame and may clip at canvas boundaries.
-
-Changes commit to the document and its normal device/session saves automatically, including local undo/redo actions. Save status and an export-backup action appear in the designer when storage needs attention. Closing during an unfinished drag discards that unfinished movement; completed edits are retained. Pending PNG exports are discarded if their editor closes. Existing document history, trash, duplication, backups and encrypted recovery carry the scene in node attributes.
-
-JSON and exported HTML retain normalized editable scene data. HTML includes a generated, self-contained SVG preview; import strips arbitrary SVG markup and rebuilds the preview from allowlisted scene data. Canvas limits: 100 objects, 2000 text characters per object, fixed 900-unit logical width and 240–1400-unit height. Colors, fonts, IDs and geometry are constrained, and generated SVG escapes text without supporting scripts, links, foreign objects or external resources. Hidden layers remain in editable scene data; hiding is not redaction. For sharing copies, Review → Redact & share PDF removes marked pixels from a new image-only PDF across writing documents, canvases, PDFs and scan/image sources. Originals and backups remain intact; see [redaction bounds](docs/REDACTION.md).
-
-Standalone SVG and 2× PNG exports are available. DOCX exports flatten each design canvas to a PNG, preserve its aspect ratio and fit it within available page dimensions. Missing canvas raster data fails export rather than silently omitting the canvas. DOCX reimport yields an ordinary image, not editable design objects. Browser print renders the SVG without editing controls or guides, but completed printed output remains a real-browser release check.
-
-Browser QA verified numeric geometry/typography, grouping/duplication/undo, locks, grouped keyboard movement, real pointer dragging with snapping, corner resizing, saved scenes after reload, PNG preparation and DOCX preparation with the scene included. Automated tests cover normalized imports/ID collisions, escaped SVG, group bounds/locks, alignment/order, sanitized editable HTML round trips, document undo/serialization, designer controls and DOCX image inclusion. Completed downloads and real touch/stylus devices remain unverified.
-
-This is a canvas-block foundation: objects can move freely inside the canvas, while surrounding document text flows above/below the whole block. It does not place objects over arbitrary document text or wrap text around canvas shapes. Canvas images/cropping, drawing and PDF/forms/OCR tools are described below.
-
-## Design, PDF, OCR and review tools
-
-The design canvas also supports embedded raster images with replacement, crop anchors/zoom/fit, flip, proportional frames, rotation, pen/highlighter strokes and whole-stroke erasing. Flyer, worksheet and newsletter templates are editable starting points. Canvas objects have independent geometry but do not drive surrounding paragraph text flow. Fixed-width pointer strokes accept stylus input; pressure-sensitive brushes are not implemented.
-
-PDF & forms opens ordinary PDFs, fills AcroForms, adds text/checks/highlights/ink, reorders/rotates pages and creates editable text/checkbox/dropdown fields. Choose a local TTF/OTF font under 10 MB for international annotation and form appearances; missing glyphs stop export. Font data stays with edits and complete backups. AES-256 export protects a separate downloaded copy with a password that is never saved. Password-protected inputs require an explicit choice before an unlocked editable copy is saved in ordinary device storage. A local RSA PKCS#12 certificate can sign a final exported PDF with SHA-256; certificate/password are not saved. Recipient readers determine certificate trust; no trusted timestamp/revocation/LTV is supplied. Signed inputs remain view/export-only to preserve their signature bytes. XFA and editing existing page text remain unsupported. Limits remain 20 MB/input, 100 pages and 40 MB saved PDF originals/workspace. PDFs and edits are workspace scoped, removed by End session, and included in complete ZIP backups and encrypted recovery. Legacy JSON excludes PDFs. Ink signatures are drawings.
-
-Scan & OCR recognizes printed text locally using bundled Tesseract models for English, Arabic, simplified Chinese, French, German, Italian, Japanese, Portuguese, Russian and Spanish. Select a scan language and optionally include English. Choose an image/camera scan or PDF page/range, crop/rotate/straighten, recognize, correct and create a document. Source scans, corrections, language and page-range settings persist by workspace and are included in complete backups/recovery. End session removes them. Language models are served from this app's origin and cached on demand; Offline preparation downloads all PDF/OCR components. Review accuracy, especially mixed scripts, vertical text and camera scans. Shell-ready status alone does not certify tool availability.
-
-Review tracks local text, supported formatting, and grouped structural/object edits, with individual/bulk decisions and Undo. Structural replacements retain deleted/inserted top-level block copies; deleted copies are protected, and later edits to the inserted copy remain in that group. Tables, canvases, images, block insertions/deletions/moves and paragraph/heading/code conversions retain their original content for rejection. Changes spanning an existing group must be decided before combining them; tracking-off cannot strip pending metadata. Changes beyond 10,000 nodes or 10 MB per changed snapshot are refused rather than silently becoming direct edits. HTML/device backups retain block review; DOCX/ODT require those decisions first. Comparison includes text, formatting, object, structure, moves and page-design reports. Column sections carry orientation and headers/footers to DOCX; mixed sections still use continuous editing. Productivity adds Ctrl/Command K search, tags, snippets, saved document templates and heading-color overrides.
-
-See [release readiness](docs/RELEASE_READINESS.md) for the candidate's verification evidence, format/storage limits and remaining launch gates. Optional paged editing supports text, merged table groups, endnotes and supported paragraph-anchored image wrapping. Complex-layout live pagination and page-wide two-sided text flow remain unfinished; measured page preview is available.
-
-## Reliability and layout update
-
-PDF writes use optimistic revision checks, preserving the last successful record when another writer has changed it. A save failure keeps a tab-memory draft available to complete backup, even after closing the PDF tool. The main save warning persists until outstanding drafts save successfully. These drafts cannot survive a forced tab close; export first. Updates are blocked while PDF edits or save errors remain. Standard browser/profile storage limits still apply.
-
-PDF-created fields and annotations expose numeric position/size controls; new fields have adjustable dimensions. Geometry edits and removal participate in PDF undo/redo. Imported pre-existing field geometry remains unchanged. Canvas resize hit areas are enlarged, Escape clears canvas tool/selection, pointer drawing renders at most once per animation frame, and search decorations are reused during cursor-only transactions. A Skip to document link improves keyboard access.
-
-The page preview uses physical A4/Letter dimensions and margins. It splits long text while preserving inline marks, repeats table headers, starts explicit breaks/sections, and handles landscape/columns. Oversized indivisible objects/merged-row tables may be scaled with a visible warning. Continuous sections start a new preview page; DOCX preserves continuous sections. Preview footnotes remain endnotes. Preview is limited to 200 pages/10,000 blocks and may differ from a Word-compatible renderer; font metrics and printer settings affect output. Print preparation and cleanup are exercised, but an actual browser-produced PDF file remains unverified in the cloud browser.
-
-A reproducible fixture (`node scripts/compatibility-fixture.mjs <output-directory>`) was rendered and round-tripped using the installed LibreOffice development build. It retained 65 unique table-row markers, image media, native comments, insertions/deletions, footnotes, columns and a final marker. This is not Microsoft Word certification. See the release assessment and device QA matrix for remaining checks.
-
-Tools → Document checks offers local suggestions for untitled documents, image descriptions, heading order/empty headings, table headers and common body-text placeholders. Filter the results or jump to the relevant editing control. Checks leave the document unchanged; review suggestions before choosing edits. Code blocks are excluded from placeholder checks, reports are bounded to 200 suggestions, and no network service is used.
-
-Find and Replace update: Whole words uses Unicode letter/number/combining-mark/underscore boundaries. Select text before opening Find, then enable Selected text to constrain highlights and replacement to that passage. The range maps through edits and undo, including captured selections enabled after an earlier edit. Opening another document clears selection-only mode. Replace All remains one undoable transaction. Searches remain literal and do not cross paragraphs or inline objects. Four additional tests cover boundaries, partial-scope exclusion, mapped replacement/undo and highlight invalidation. All 171 tests and the build pass. Browser workflow verification for this update was blocked by the session browser URL policy; physical-device checks remain outstanding.
-
-## Consolidated reliability release
-
-See [the reliability batch](docs/RELIABILITY_BATCH.md) for the combined offline, save and review changes. Tools → Offline preparation explicitly caches PDF/OCR components, with progress and cancellation/resume; the current app shell must already be cached. File → Save on this device and Ctrl/Cmd+S wait for device/recovery writes. Bulk replacements and text transformations now create native tracked changes across paragraphs; unresolved revisions must be accepted/rejected before replacing matched text. Clear formatting preserves review and comment marks.
-
-## Navigation and writing release
-
-See [the current batch](docs/RELEASE_BATCH.md) for full command search, searchable heading navigation, local text/title/tag library search, remembered library sorting/scopes and revision-aware body/selection metrics. All 171 tests and the production build pass. Live browser verification remains blocked by the session URL policy.
-
-File → Encrypted workspace backup exports the complete workspace, including PDF originals/edits, to a password-protected `.sfbackup`. Open a document restores it after password verification and normal archive validation. Keep the password separately; it cannot be reset. Restored ordinary device data remains unencrypted. Automatic encrypted recovery includes PDFs and OCR drafts. See docs/ROADMAP.md and the latest docs/RELEASE_BATCH.md evidence for remaining work and current checks.
-
-Recovery continuation: automatic encrypted recovery now includes PDF originals and edit models. A separate durable PDF draft journal exposes recovered copies after failed commits. OCR supports PDF page ranges and saved correction text scoped to the current workspace. Scans/settings remain transient. See docs/RELEASE_BATCH.md for limits and verification.
-
-Overlapping comments preserve independent ranges and decisions. Cursor comments use an inline anchor; selected code supports ranged comments, while cursor anchors require a rich-text paragraph. HTML/JSON retain these annotations and native DOCX export/import preserves overlapping ranges and point references. Final-content extraction and print omit comment anchors. Microsoft Word certification remains open.
-
-Page design → Note placement can keep endnotes or put notes at the bottom of their reference page in supported Paged editing and measured print preview. Existing documents default to endnotes. Live page-note planning reserves measured space before laying out body text; it may leave extra whitespace to avoid moving a reference back and forth. The view shows readonly note text on the page; edit through its reference or the accessible notes list. Continuous editing keeps the normal notes list. Page-bottom mode is bounded to 500 references and the existing page limits. Oversized/impossible notes use a clear fallback/error; split notes and complex-section parity remain unfinished. Synthetic DOM/planner checks do not certify physical print, IME or screen-reader behavior.
+Slate Forge is a CORE project.
