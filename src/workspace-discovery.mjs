@@ -15,7 +15,7 @@ export function commandCatalog(menus){
  for(const [category,items]of menus)for(const item of items){if(!item)continue;const [label,action,shortcut='']=item;if(action==='commands'||seen.has(action))continue;seen.add(action);result.push({label,action,shortcut,category})}
  return result;
 }
-const aliases={import:'open import file docx html text',export:'download save word docx html text', 'export:print':'print pdf',designCanvas:'draw drawing shapes canvas',ocrTools:'recognize scan image text ocr',deviceStorage:'storage persistence permission',appearance:'theme dark light accent color colour',stats:'word count statistics reading goal'};
+const aliases={import:'open import file docx html text',export:'download save word docx html text', 'export:print':'print pdf',designCanvas:'draw drawing shapes canvas',ocrTools:'recognize scan image text ocr',deviceStorage:'storage persistence permission',appearance:'theme dark light accent color colour palette default view',offlineTools:'prepare preparation offline pdf ocr',gettingStarted:'help setup replay',stats:'word count statistics reading goal'};
 export function searchCommands(catalog,query){
  const q=searchText(query),terms=q.split(/\s+/).filter(Boolean);
  return catalog.map((item,index)=>{const label=searchText(item.label),haystack=searchText([item.label,item.category,aliases[item.action]||''].join(' '));return {...item,index,score:label===q?0:label.startsWith(q)?1:label.includes(q)?2:3,match:terms.every(term=>haystack.includes(term))}}).filter(item=>item.match).sort((a,b)=>a.score-b.score||a.index-b.index);

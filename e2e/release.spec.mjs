@@ -13,8 +13,18 @@ import {readWorkspaceBackup} from '../src/workspace-backup.mjs';
 import {loadPDF,describeFields} from '../src/pdf-model.mjs';
 
 async function enterEditor(page){await expect(page.locator('#workspaceHome')).toBeAttached();if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();if(await page.locator('#workspaceHome').isVisible())await page.locator('#continueWriting').click();await expect(page.locator('#workspaceHome')).toBeHidden()}
-async function menu(page,name,action){await enterEditor(page);if(action==='saveNow'){await page.locator('#document-content').press('ControlOrMeta+s');return}if(name==='File'){
- await page.locator('#backstageToggle').click();const section=['backup','encryptedBackup','end','recovery','privacy','deviceStorage'].includes(action)?'Session':['appearance','appStatus'].includes(action)?'Settings':['export','redact','editableRedact','pagePreview'].includes(action)?'Print':null;if(section)await page.locator('[data-home-page="'+section+'"]').click();await page.locator('[data-home-action="'+action+'"]').click();
+async function settingsCategory(page,id){
+ const picker=page.locator('#settingsCategory');
+ if(await picker.isVisible())await picker.selectOption(id);
+ else await page.locator('[data-setting="'+id+'"]').click();
+ await expect(page.locator('#settingsHeading')).toBeFocused();
+}
+async function menu(page,name,action){await enterEditor(page);if(action==='saveNow'){await page.locator('#document-content').press('ControlOrMeta+s');return}if(['appearance','offlineTools'].includes(action)){
+ await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();
+ if(action!=='appearance')await settingsCategory(page,action);
+ return
+}if(name==='File'){
+ await page.locator('#backstageToggle').click();const section=['backup','encryptedBackup','end','recovery','privacy','deviceStorage'].includes(action)?'Session':['export','redact','editableRedact','pagePreview'].includes(action)?'Print':null;if(section)await page.locator('[data-home-page="'+section+'"]').click();await page.locator('[data-home-action="'+action+'"]').click();
  }else{const tab=action==='pagePreview'?'Layout':{Edit:'Home',Format:'Home',View:'View',Insert:'Insert',Review:'Review',Tools:'Tools'}[name]||name;await page.locator('[role="tab"]').filter({hasText:new RegExp('^'+tab+'$')}).click();await page.locator('.ribbon-panel:not([hidden]) [data-menu-action="'+action+'"]').click()}}
 async function start(page){await page.goto('./');await expect(page.locator('#document-content')).toBeAttached();await enterEditor(page)}
 async function write(page){await page.locator('#title').fill('Release smoke document');await page.locator('#document-content').fill('An independent backup keeps this document safe.');await menu(page,'File','saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await expect(page.locator('#toast')).toHaveText('Workspace saved on this device.')}
@@ -46,7 +56,7 @@ test('encrypted backup rejects a wrong password and restores the exact downloade
 });
 
 test('project-path PWA reopens offline and recognizes a local OCR scan after preparation',async({page,context})=>{
- await start(page);await write(page);await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await menu(page,'Tools','offlineTools');await expect(page.locator('#prepareOfflineButton')).toBeEnabled();await page.locator('#prepareOfflineButton').click();await expect(page.locator('#offlinePreparationStatus')).toContainText('ready offline',{timeout:60000});await page.locator('#closeDialog').click();await context.setOffline(true);await page.reload();await expect(page.locator('#document-content')).toContainText('An independent backup keeps this document safe.');await menu(page,'Tools','ocrTools');await page.locator('#ocrLanguage').selectOption('fra');await page.locator('#ocrFile').setInputFiles('test/fixtures/ocr-french.png');await expect(page.locator('#ocrStatus')).toContainText('Adjust the crop');await page.locator('#ocrRun').click();await expect(page.locator('#ocrStatus')).toContainText('Recognition complete',{timeout:60000});await expect(page.locator('#ocrResult')).toHaveValue(/Bonjour café/);await page.locator('#ocrInsert').click();await expect(page.locator('#document-content')).toContainText('Bonjour café');
+ await start(page);await write(page);await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await menu(page,'File','offlineTools');await expect(page.locator('#prepareOfflineButton')).toBeEnabled();await page.locator('#prepareOfflineButton').click();await expect(page.locator('#offlinePreparationStatus')).toContainText('ready offline',{timeout:60000});await page.locator('#continueWriting').click();await context.setOffline(true);await page.reload();await expect(page.locator('#document-content')).toContainText('An independent backup keeps this document safe.');await menu(page,'Tools','ocrTools');await page.locator('#ocrLanguage').selectOption('fra');await page.locator('#ocrFile').setInputFiles('test/fixtures/ocr-french.png');await expect(page.locator('#ocrStatus')).toContainText('Adjust the crop');await page.locator('#ocrRun').click();await expect(page.locator('#ocrStatus')).toContainText('Recognition complete',{timeout:60000});await expect(page.locator('#ocrResult')).toHaveValue(/Bonjour café/);await page.locator('#ocrInsert').click();await expect(page.locator('#document-content')).toContainText('Bonjour café');
 });
 
 test('long page-bottom notes continue without losing text or overlapping the body',async({page},testInfo)=>{
@@ -160,7 +170,7 @@ test('mobile chrome stays inside simulated iPhone safe areas through setup, work
 test('ribbon keyboard access, preferences, templates and end-session cancellation preserve writing',async({page},testInfo)=>{
  test.setTimeout(180000);
  await start(page);await page.locator('#backstageToggle').click();await page.evaluate(async()=>{document.querySelector('#continueWriting').click();document.querySelector('#title').focus();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)});await expect(page.locator('#title')).toBeFocused();await write(page);await expect(page.locator('#title')).toHaveValue('Release smoke document');await page.locator('[role=tab]').filter({hasText:/^Home$/}).focus();await page.keyboard.press('ArrowRight');await expect(page.locator('[role=tab][aria-selected=true]')).toHaveText('Insert');await page.keyboard.press('End');await expect(page.locator('[role=tab][aria-selected=true]')).toHaveText('Tools');await page.keyboard.press('Home');await expect(page.locator('[role=tab][aria-selected=true]')).toHaveText('Home');
- await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();await page.locator('[data-home-action=appearance]').click();await page.locator('#uiTheme').selectOption('linen');await page.locator('#closeDialog').click();await expect(page.locator('body')).toHaveAttribute('data-ui-palette','linen');await page.screenshot({path:testInfo.outputPath('ribbon-linen.png')});
+ await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();await expect(page.locator('#settingsHeading')).toHaveText('Appearance');await page.locator('#uiTheme').selectOption('linen');await page.locator('#continueWriting').click();await expect(page.locator('body')).toHaveAttribute('data-ui-palette','linen');await page.screenshot({path:testInfo.outputPath('ribbon-linen.png')});
  const original=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('document-studio.session.v1')).active);
  try{for(let iteration=0;iteration<8;iteration++){
   await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Templates]').click();await page.locator('[data-templates]').click();await page.locator('[data-template=letter]').click();await expect(page.locator('#title')).toHaveValue('Untitled letter');
@@ -173,7 +183,7 @@ test('ribbon keyboard access, preferences, templates and end-session cancellatio
 test('workspace and editor meet automated accessibility checks in light and dark palettes',async({page},testInfo)=>{
  test.setTimeout(180000);const findings=[];const audit=async name=>{const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();await testInfo.attach(name+'.json',{body:JSON.stringify(result.violations,null,2),contentType:'application/json'});if(result.violations.length)findings.push({screen:name,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))})};
  await page.goto('./');await expect(page.locator('#firstVisit')).toBeVisible();await audit('first-visit');await page.locator('[data-next]').click();await audit('palette-setup');await page.locator('[data-skip]').click();await page.locator('#backstageToggle').click();await audit('workspace-light');await page.locator('#continueWriting').click();
- for(const theme of ['white','linen','mist','sage','grey','colored','dark','midnight','plum','forest','system']){await menu(page,'View','appearance');if(theme==='white')await audit('preferences');await page.locator('#uiTheme').selectOption(theme);await page.locator('#closeDialog').click();await audit('editor-'+theme)}
+ for(const theme of ['white','linen','mist','sage','grey','colored','dark','midnight','plum','forest','system']){await menu(page,'File','appearance');if(theme==='white')await audit('preferences');await page.locator('#uiTheme').selectOption(theme);await page.locator('#continueWriting').click();await audit('editor-'+theme)}
  await page.locator('#backstageToggle').click();await audit('workspace-final');expect(findings).toEqual([]);
 });
 
@@ -350,12 +360,15 @@ test('ribbon dialog actions open their corresponding controls',async({page})=>{
   ['Home','new','#templateStyle'],['Home','fontSettings','#formatFont'],
   ['Review','writingTools','#nativeSpellcheck'],['Review','documentChecks','#dialogTitle'],
   ['Tools','productivity','#snippetName'],['Tools','productivity:openDesignTemplates','#templatePoster'],
-  ['Tools','commands','#commandQuery'],['View','appearance','[data-ui-theme]']
+  ['Tools','commands','#commandQuery'],['File','appearance','#uiTheme']
  ]){
-  await menu(page,tab,action);await expect(page.locator('#dialog')).toBeVisible();
+  await menu(page,tab,action);if(action==='appearance'){
+   await expect(page.locator('#workspaceHome')).toBeVisible();await expect(page.locator('#settingsHeading')).toHaveText('Appearance');
+   await expect(page.locator(control)).toBeVisible();await page.locator('#continueWriting').click();continue
+  }
+  await expect(page.locator('#dialog')).toBeVisible();
   if(action==='documentChecks')await expect(page.locator(control)).toHaveText('Document checks');
   else if(action==='productivity:openDesignTemplates')await expect(page.locator('#dialogTitle')).toHaveText('Design templates');
-  else if(action==='appearance')await expect(page.locator('#dialogTitle')).toHaveText('Appearance');
   else await expect(page.locator(control)).toBeVisible();
   await page.locator('#closeDialog').click();
  }
@@ -366,13 +379,13 @@ test('File output and backups have distinct destinations and preserve the docume
  await page.locator('#backstageToggle').click();await expect(page.locator('[data-home-action=export]')).toHaveCount(0);await page.locator('[data-home-destination=Print]').click();await expect(page.locator('#workspaceHome')).toBeVisible();await expect(page.locator('#workspaceHomeTitle')).toHaveText('Export and print');
  for(const action of ['export','pagePreview','redact','editableRedact'])await expect(page.locator('[data-home-action='+action+']')).toHaveCount(1);
  await page.locator('[data-home-action=export]').click();await expect(page.locator('#dialogTitle')).toHaveText('Export document');for(const id of ['docxExport','odtExport','htmlExport','txtExport'])await expect(page.locator('#'+id)).toBeVisible();await page.locator('#closeDialog').click();
- await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();await expect(page.locator('[data-home-action=deviceStorage]')).toHaveCount(0);await page.locator('[data-home-page=Session]').click();await expect(page.locator('.home-action-danger [data-home-action=end]')).toBeVisible();await expect(page.locator('.home-action-danger [data-home-action=backup]')).toHaveCount(0);await page.locator('[data-home-action=deviceStorage]').click();await expect(page.locator('#dialog')).toBeVisible();await expect(page.locator('#dialogTitle')).toHaveText('Device storage');await page.locator('#closeDialog').click();
+ await page.locator('#backstageToggle').click();await page.locator('[data-home-page=Settings]').click();await expect(page.locator('[data-home-action=deviceStorage]')).toHaveCount(0);await page.locator('[data-home-page=Session]').click();await expect(page.locator('.home-action-danger [data-home-action=end]')).toBeVisible();await expect(page.locator('.home-action-danger [data-home-action=backup]')).toHaveCount(0);await page.locator('[data-home-action=deviceStorage]').click();await expect(page.locator('#dialog')).toBeHidden();await expect(page.locator('#workspaceHome')).toBeVisible();await expect(page.locator('#settingsHeading')).toHaveText('Device storage');await page.locator('#continueWriting').click();
  await expect(page.locator('#title')).toHaveValue('Output navigation');await expect(page.locator('#document-content')).toHaveText('Keep this original document.');
 });
 
 test('File reports unavailable storage instead of claiming that the workspace is saved',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{configurable:true,value:{open(){throw new DOMException('Storage is unavailable for this test.','InvalidStateError')}}})});
- await start(page);await page.locator('#document-content').fill('Keep this unsaved text available.');await expect(page.locator('#saveState')).toHaveText('Save problem — export a backup');await page.locator('#backstageToggle').click();await expect(page.locator('.home-save-notice')).toHaveAttribute('data-state','error');await expect(page.locator('[data-home-save-label]')).toHaveText('Save problem — export a backup');await expect(page.locator('[data-home-save-detail]')).not.toBeEmpty();await expect(page.locator('#workspaceHome')).not.toContainText('Saved in this browser');await page.locator('[data-home-save-help]').click();await expect(page.locator('#dialogTitle')).toHaveText('App status');await page.locator('#closeDialog').click();await expect(page.locator('#document-content')).toHaveText('Keep this unsaved text available.');
+ await start(page);await page.locator('#document-content').fill('Keep this unsaved text available.');await expect(page.locator('#saveState')).toHaveText('Save problem — export a backup');await page.locator('#backstageToggle').click();await expect(page.locator('.home-save-notice')).toHaveAttribute('data-state','error');await expect(page.locator('[data-home-save-label]')).toHaveText('Save problem — export a backup');await expect(page.locator('[data-home-save-detail]')).not.toBeEmpty();await expect(page.locator('#workspaceHome')).not.toContainText('Saved in this browser');await page.locator('[data-home-save-help]').click();await expect(page.locator('#settingsHeading')).toHaveText('App status');await page.locator('#continueWriting').click();await expect(page.locator('#document-content')).toHaveText('Keep this unsaved text available.');
 });
 
 test('ribbon view state and page availability follow mode, zoom, jumps and scrolling',async({page})=>{
@@ -450,7 +463,7 @@ test('Word count goals validate inline, save with Enter, persist and reject a st
  for(const value of ['-1','2.5','100001']){await goal.fill(value);await goal.press('Enter');await expect(page.locator('#wordGoalError')).toHaveText('Enter a whole number between 0 and 100,000.');await expect(goal).toHaveAttribute('aria-invalid','true');await expect(progress).toBeHidden()}
  await goal.fill('250');await expect(page.locator('#wordGoalError')).toBeEmpty();await goal.press('Enter');await expect(page.locator('#dialog')).toBeHidden();await expect(progress).toHaveAttribute('aria-valuemax','250');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await enterEditor(page);await expect(progress).toHaveAttribute('aria-valuemax','250');await menu(page,'Home','stats');await expect(goal).toHaveValue('250');await goal.fill('500');await goal.press('Escape');await expect(page.locator('#dialog')).toBeHidden();await expect(progress).toHaveAttribute('aria-valuemax','250');
  await menu(page,'Home','new');await page.locator('[data-template=blank]').click();await page.locator('#title').fill('Goal other');await root.fill('Another document.');await menu(page,'Home','stats');await goal.fill('700');await page.locator('#documents button.doc').filter({hasText:'Goal original'}).evaluate(button=>button.click());await goal.press('Enter');await expect(page.locator('#wordGoalError')).toHaveText('The document changed. Reopen Word count to continue.');await expect(progress).toHaveAttribute('aria-valuemax','250');await page.locator('#closeDialog').click();await menu(page,'Home','stats');await expect(goal).toHaveValue('250');await goal.fill('0');await page.locator('#applyGoal').click();await expect(progress).toBeHidden();await expect(root).toHaveText('One two three four.');
- await page.locator('#shortcuts').click();await expect(page.locator('.shortcut-list p').filter({hasText:'Command search'})).toHaveCount(1);await page.locator('#closeDialog').click();
+ await page.locator('#shortcuts').click();await expect(page.locator('.shortcut-list p').filter({hasText:'Command search'})).toHaveCount(1);await page.locator('#continueWriting').click();
 });
 
 test('design panel dismissal restores writing focus, discards drafts and lets dialogs handle Escape first',async({page})=>{
@@ -919,4 +932,57 @@ test('native ODT table-cell replacement survives download, save, accept, undo an
   await root.press('ControlOrMeta+z');
   await expect(changes).toHaveText(['Review draft','Approve draft']);
  }
+});
+
+test('File Settings previews, persists, and routes status and search without editing documents',async({page},testInfo)=>{
+ await start(page);
+ const file=page.locator('#backstageToggle'),heading=page.locator('#settingsHeading');
+ const capture=async name=>{
+  await page.locator('.workspace-home-layout').evaluate(el=>{el.scrollTop=0;el.scrollLeft=0});
+  await expect.poll(()=>page.locator('#settingsPanel').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:testInfo.outputPath('settings-'+name+'.png')});
+ };
+ await page.locator('#document-content').fill('Keep this document intact.');
+ await file.focus();await file.press('Enter');
+ const settings=page.locator('[data-home-page=Settings]');
+ await expect(settings).toBeInViewport({ratio:0.99});await settings.click();
+ await expect(heading).toHaveText('Appearance');await expect(page.locator('#dialog')).toBeHidden();
+ await page.locator('#uiTheme').selectOption('white');await capture('light');
+ await page.locator('#uiTheme').selectOption('midnight');
+ await page.getByRole('button',{name:'Violet accent'}).click();
+ await expect(page.locator('#uiAccent')).toHaveValue('#8550ca');
+ await page.locator('#uiAccent').evaluate(input=>{input.value='#2266aa';input.dispatchEvent(new Event('input'))});
+ await page.locator('#darkPageView').check();await page.locator('#defaultEditorView').selectOption('paged');
+ await expect(page.locator('body')).toHaveAttribute('data-dark-page','true');
+ await expect(page.locator('#appearanceStatus')).toContainText('saved');
+ await capture('midnight');await page.keyboard.press('Escape');await expect(file).toBeFocused();
+ await expect(page.locator('#document-content')).toHaveText('Keep this document intact.');
+ await page.reload();await expect(page.locator('#workspaceHome')).toBeAttached();await expect(page.locator('#firstVisit')).toBeHidden();
+ await enterEditor(page);await page.getByRole('tab',{name:'View',exact:true}).click();
+ await expect(page.locator('[data-menu-action=pagedEditing]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('[data-menu-action=continuousEditing]').click();
+ await menu(page,'Tools','commands');await page.locator('#commandQuery').fill('settings');
+ await page.locator('[data-command-action=appearance]').click();await expect(heading).toHaveText('Appearance');
+ await expect(page.locator('#uiTheme')).toHaveValue('midnight');await expect(page.locator('#darkPageView')).toBeChecked();
+ await expect(page.locator('#uiAccent')).toHaveValue('#2266aa');await expect(page.locator('#defaultEditorView')).toHaveValue('paged');
+ await settingsCategory(page,'installApp');await expect(page.locator('#installState')).not.toBeEmpty();
+ await settingsCategory(page,'recovery');await expect(page.locator('#createRecovery')).toBeVisible();
+ await page.locator('#openRecovery').click();await expect(page.locator('#settingsFeedback')).toContainText('Confirm replacing');
+ await page.locator('#createRecovery').click();await expect(page.locator('#dialog')).toBeHidden();
+ await expect(page.locator('#newRecoveryCode')).toBeFocused();await page.locator('#cancelRecovery').click();
+ await expect(page.locator('#newRecoveryCode')).toHaveCount(0);
+ await settingsCategory(page,'gettingStarted');await expect(page.getByRole('button',{name:'Replay first-time setup'})).toBeVisible();
+ await page.locator('#continueWriting').click();await page.locator('#connectionStatus').click();
+ await expect(heading).toHaveText('App status');await expect(page.locator('#appSaveStatus')).not.toBeEmpty();
+ await capture('status');await page.locator('#statusDeviceStorage').click();await expect(heading).toHaveText('Device storage');
+ await settingsCategory(page,'appStatus');await page.locator('#statusBackup').click();
+ await expect(page.locator('[data-home-action=backup]')).toBeVisible();
+ await page.locator('[data-home-page=Settings]').click();
+ await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){
+  if(key==='document-studio.appearance')throw new Error('blocked');
+  return set.call(this,key,value);
+ }});
+ await page.locator('#uiTheme').selectOption('linen');await expect(page.locator('#appearanceStatus')).toContainText('unavailable');
+ await expect(page.locator('body')).toHaveAttribute('data-ui-palette','linen');
+ await page.locator('#continueWriting').click();await expect(page.locator('#document-content')).toHaveText('Keep this document intact.');
 });
