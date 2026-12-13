@@ -92,7 +92,7 @@ let activeDesignCleanup=null;let dialogVersion=0;let editorDocId;let state,edito
 const uuid=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 const writingClipboard=createWritingClipboard({getEditor:()=>editor,getSession:()=>state.id+':'+state.active+':'+dialogVersion,sanitize:cleanHTML,notify:toast});
 const writingContext=initWritingContextMenu({getEditor:()=>editor,onAction:runMenuAction,isAvailable:commandAvailable});
-const menus=initAppMenus({onAction:runMenuAction,isAvailable:commandAvailable,isPressed:ribbonPressed});
+const menus=initAppMenus({appearance,onAction:runMenuAction,isAvailable:commandAvailable,isPressed:ribbonPressed});
 let workspaceHome=null;
 const fresh=()=>({id:uuid(),docs:[],trash:[],active:null,recoveryId:null,snippets:[],templates:[]});
 const blank=(title='Untitled document',content={type:'doc',content:[{type:'paragraph'}]})=>({id:uuid(),title,content,updated:Date.now(),layout:normalizeLayout({font:'Arial'}),history:[],wordGoal:0});
@@ -434,7 +434,7 @@ function renderGettingStarted(body,select,showBackups){body.innerHTML=('<p>Write
 function setupWelcome(){
  $('welcomeBanner').hidden=true;if($('startupHelp'))$('startupHelp').hidden=true;
  workspaceHome=initWorkspaceHome({renderSettings,saveStatus:()=>({label:$('saveState').textContent,failed:dirty||!!deviceError||!!toolsError,pending:deviceDirty,detail:toolsError||deviceError||(dirty?'This tab could not be saved. Export a backup before leaving.':deviceDirty?'Keep this page open until saving finishes.':'Changes save automatically in this browser.')}),renderTemplates:mountSavedTemplates,documents:()=>state.docs,activeId:()=>state.active,onOpen:openDoc,onCreate:()=>{if(state.docs.length===1&&current().title==='Untitled document'&&editor.isEmpty&&!current().history?.length){focusEditor();return}add('Untitled document','<p></p>')},onAction:runMenuAction,appearance,onFocus:()=>{livePages?.refresh();screenZoom?.refresh();focusEditor()},selectRibbon:name=>menus.select(name)});
- $('workspaceBrand').onclick=()=>workspaceHome.open();$('sidebarToggle').onclick=()=>workspaceHome.open('Documents');
+ $('sidebarToggle').onclick=()=>workspaceHome.open('Documents');
  $('openGettingStarted').onclick=()=>workspaceHome.showOnboarding();$('dismissWelcome').onclick=()=>{$('welcomeBanner').hidden=true};
  workspaceHome.start({direct:!!launchAction(location.search)});
 }

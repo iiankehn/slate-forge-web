@@ -1,3 +1,4 @@
+import {RIBBON_MODES} from './appearance.mjs';
 import {commandLabel} from './command-labels.mjs';
 // Complete command catalog retained for search; the ribbon curates everyday tasks.
 export const APP_MENUS=[
@@ -37,7 +38,13 @@ export const RIBBON_TABS=[
  ['View',[['Workspace',[['Continuous','continuousEditing'],['Paged','pagedEditing'],['Focus','focus']]],['Comfort',[['Fit width','zoomFit'],['100%','zoomReset'],['Outline','outline']]],['Navigate',[['Go to page','goToPage'],['Previous page','previousPage'],['Next page','nextPage']]]]],
  ['Tools',[['Other file tools',[['PDF & forms','pdfTools'],['Scan & OCR','ocrTools'],['Drawing','designCanvas']]],['Reusable work',[['Text snippets','productivity'],['Design templates','productivity:openDesignTemplates']]],['Find',[['Command search','commands']]]]]
 ];
-export function initAppMenus({onAction,isAvailable=()=>true,isPressed=()=>undefined}){
+export const EXPANDED_ACTIONS=new Set([
+ 'insert:insertTOC','insert:insertFootnote','productivity:insertColumnSection',
+ 'reviewTools:compareDocs','redact','editableRedact',
+ 'pdfTools','ocrTools','designCanvas','productivity','productivity:openDesignTemplates'
+]);
+
+export function initAppMenus({appearance,onAction,isAvailable=()=>true,isPressed=()=>undefined}){
  const mount=document.getElementById('menuMount'),nav=document.createElement('section');nav.id='applicationMenus';nav.className='forge-ribbon';nav.setAttribute('aria-label','Writing ribbon');
  const tabs=document.createElement('div');tabs.className='ribbon-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Ribbon sections');
  const file=document.createElement('button');file.type='button';file.className='ribbon-workspace';file.id='backstageToggle';file.textContent='File';file.setAttribute('aria-haspopup','dialog');file.onclick=()=>onAction('backstage');nav.append(file,tabs);
@@ -45,8 +52,27 @@ export function initAppMenus({onAction,isAvailable=()=>true,isPressed=()=>undefi
  let preferences={};try{preferences=JSON.parse(document.defaultView.localStorage.getItem('slate-forge.ribbon-preferences')||'{}')||{}}catch{}
  let collapsed=preferences.collapsed===true,compact=preferences.compact===true;
  function remember(){try{document.defaultView.localStorage.setItem('slate-forge.ribbon-preferences',JSON.stringify({collapsed,compact}))}catch{}}
- function apply(){nav.classList.toggle('ribbon-collapsed',collapsed);nav.classList.toggle('ribbon-compact',compact);toggle?.setAttribute('aria-expanded',String(!collapsed));toggle?.setAttribute('aria-label',collapsed?'Expand ribbon':'Collapse ribbon');density.setAttribute('aria-pressed',String(compact))}
- const density=document.createElement('button');density.type='button';density.className='ribbon-density';density.textContent='Compact';density.setAttribute('aria-label','Compact ribbon');density.onclick=()=>{compact=!compact;apply();remember()};nav.append(density);
+ function apply(){nav.classList.toggle('ribbon-collapsed',collapsed);nav.classList.toggle('ribbon-compact',compact);toggle?.setAttribute('aria-expanded',String(!collapsed));toggle?.setAttribute('aria-label',collapsed?'Expand ribbon':'Collapse ribbon');if(toggle)toggle.title=collapsed?'Expand ribbon':'Collapse ribbon';density.setAttribute('aria-pressed',String(compact))}
+ const density=document.createElement('button');density.type='button';density.className='ribbon-density';density.textContent='Compact';density.setAttribute('aria-label','Compact ribbon');density.onclick=()=>{compact=!compact;apply();remember()};const controls=document.createElement('div');
+ controls.className='ribbon-controls';
+ const mode=document.createElement('select');
+ mode.id='ribbonMode';
+ mode.setAttribute('aria-label','Ribbon mode');
+ for(const [value,label] of Object.entries(RIBBON_MODES)){
+  const option=document.createElement('option');
+  option.value=value;
+  option.textContent=label;
+  mode.append(option);
+ }
+ const status=document.createElement('span');
+ status.className='ribbon-mode-status';
+ status.setAttribute('role','status');
+ mode.onchange=()=>{
+  const saved=appearance?.setRibbonMode(mode.value);
+  status.textContent=saved===false?'Ribbon mode applied for this visit. Browser storage is unavailable.':'';
+ };
+ controls.append(mode,density);
+ nav.append(controls,status);
  const categories=[];
  function refresh(){nav.querySelectorAll('[data-menu-action]').forEach(button=>{const action=button.dataset.menuAction;button.disabled=!isAvailable(action);const pressed=isPressed(action);if(typeof pressed==='boolean')button.setAttribute('aria-pressed',String(pressed));else button.removeAttribute('aria-pressed')})}
  function select(name,focus=false){active=name;collapsed=false;for(const entry of categories){const selected=entry.name===name;entry.trigger.setAttribute('aria-selected',String(selected));entry.trigger.tabIndex=selected?0:-1;entry.panel.hidden=!selected;if(selected&&focus)entry.trigger.focus()}refresh();apply();remember()}
@@ -55,10 +81,34 @@ export function initAppMenus({onAction,isAvailable=()=>true,isPressed=()=>undefi
   const panel=document.createElement('div');panel.className='ribbon-panel';panel.id='ribbon-panel-'+index;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',trigger.id);
   if(name==='Home'){const formatting=document.querySelector('.toolbar');if(formatting){const group=document.createElement('div');group.className='ribbon-group ribbon-formatting';const label=document.createElement('span');label.className='ribbon-group-label';label.textContent='Text & paragraph';group.append(formatting,label);panel.append(group)}}
   for(const [label,commands]of groups){const group=document.createElement('div');group.className='ribbon-group';group.setAttribute('role','group');group.setAttribute('aria-label',label);const controls=document.createElement('div');controls.className='ribbon-commands';
-   for(const [title,action]of commands){const button=document.createElement('button');button.type='button';button.dataset.menuAction=action;commandLabel(button,title,action,APP_MENUS.flatMap(([,items])=>items).find(item=>item?.[1]===action)?.[2]);button.onmousedown=event=>{if(event.button===0)event.preventDefault()};button.onclick=()=>{if(isAvailable(action))onAction(action);refresh()};controls.append(button)}const caption=document.createElement('span');caption.className='ribbon-group-label';caption.textContent=label;group.append(controls,caption);panel.append(group)}
+   for(const [title,action]of commands){const button=document.createElement('button');button.type='button';button.dataset.menuAction=action;commandLabel(button,title,action,APP_MENUS.flatMap(([,items])=>items).find(item=>item?.[1]===action)?.[2]);button.onmousedown=event=>{if(event.button===0)event.preventDefault()};button.onclick=()=>{if(!button.hidden&&isAvailable(action))onAction(action);refresh()};controls.append(button)}const caption=document.createElement('span');caption.className='ribbon-group-label';caption.textContent=label;group.append(controls,caption);panel.append(group)}
   tabs.append(trigger);panels.append(panel);categories.push({name,trigger,panel});
  }
- const toggle=document.getElementById('menuToggle');if(toggle){toggle.textContent='⌃';toggle.setAttribute('aria-label','Collapse or expand ribbon');toggle.setAttribute('aria-controls','applicationMenus');toggle.onclick=()=>{collapsed=!collapsed;apply();remember()}}
+ const toggle=document.getElementById('menuToggle');
+ if(toggle){
+  panels.id='ribbonCommands';
+  toggle.setAttribute('aria-controls',panels.id);
+  toggle.onclick=()=>{collapsed=!collapsed;apply();remember()};
+  controls.append(toggle);
+ }
+ function syncMode(){
+  const value=appearance?.options().ribbonMode||'essentials';
+  if(mode.value===value&&nav.dataset.ribbonMode===value)return;
+  mode.value=value;
+  nav.dataset.ribbonMode=value;
+  status.textContent='';
+  for(const panel of panels.children){
+   for(const group of panel.querySelectorAll('.ribbon-commands')){
+    for(const button of group.children){
+     button.hidden=value==='essentials'&&EXPANDED_ACTIONS.has(button.dataset.menuAction);
+     if(button.hidden&&document.activeElement===button)mode.focus();
+    }
+    group.parentElement.hidden=Array.from(group.children).every(button=>button.hidden);
+   }
+  }
+ }
+ appearance?.subscribe(syncMode);
+ syncMode();
  tabs.addEventListener('keydown',event=>{const index=categories.findIndex(entry=>entry.trigger===event.target);if(index<0)return;if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?categories.length-1:(index+(event.key==='ArrowRight'?1:-1)+categories.length)%categories.length;select(categories[next].name,true)}if(event.key==='Escape'){event.preventDefault();document.getElementById('document-content')?.focus()}});
  mount.append(nav);const initialCollapsed=collapsed;select(active);collapsed=initialCollapsed;apply();remember();return {close(){},refresh,select,get active(){return active}};
 }
