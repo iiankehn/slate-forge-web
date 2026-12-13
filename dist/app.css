@@ -691,6 +691,6 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .forge-ribbon .ribbon-controls{grid-column:1/-1;margin-left:0}
  .forge-ribbon .ribbon-workspace{grid-row:2;display:grid;place-items:center;min-width:44px;min-height:44px;margin-right:6px;padding:4px 8px;border-radius:7px;background:var(--surface);color:var(--ink);font-size:12px}
  .forge-ribbon .ribbon-workspace:hover{background:var(--hover)}
- .forge-ribbon .ribbon-tabs{grid-column:2/-1;padding-top:0}
+ .forge-ribbon .ribbon-tabs{grid-column:2/-1;padding:0 3px}
 }
 #firstVisit .preview-paper p{color:inherit}
