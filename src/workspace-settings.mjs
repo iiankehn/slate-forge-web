@@ -1,4 +1,4 @@
-import {THEME_PRESETS} from './appearance.mjs';
+import {RIBBON_MODES,THEME_PRESETS} from './appearance.mjs';
 
 const categories={
  appearance:'Appearance',deviceStorage:'Device storage',recovery:'Encrypted recovery',
@@ -58,6 +58,9 @@ function mountAppearance(host,model){
  </div>
  <label class="check"><input type="checkbox" id="darkPageView"> Dark document page in dark themes</label>
  <p>Screen only. Printed pages, exported files and image colors keep their original appearance.</p>
+ <label for="settingsRibbonMode">Ribbon mode</label>
+ <select id="settingsRibbonMode">${Object.entries(RIBBON_MODES).map(([mode,label])=>`<option value="${mode}">${label}</option>`).join('')}</select>
+ <p>Essentials shows everyday commands. Expanded adds specialist tools.</p>
  <label for="defaultEditorView">Default editing view</label>
  <select id="defaultEditorView"><option value="continuous">Continuous</option><option value="paged">Paged</option></select>
  <p>Applies when you next open the app. Switch the current view on the View ribbon.</p>
@@ -68,6 +71,7 @@ function mountAppearance(host,model){
   get('uiTheme').value=model.get();
   get('uiAccent').value=options.accent;
   get('darkPageView').checked=options.darkPage;
+  get('settingsRibbonMode').value=options.ribbonMode;
   get('defaultEditorView').value=options.defaultView;
   for(const button of host.querySelectorAll('[data-accent]'))
    button.setAttribute('aria-pressed',String(button.dataset.accent===options.accent));
@@ -79,6 +83,7 @@ function mountAppearance(host,model){
  get('uiTheme').onchange=e=>report(model.set(e.target.value));
  get('uiAccent').oninput=e=>report(model.setAccent(e.target.value));
  get('darkPageView').onchange=e=>report(model.setDarkPage(e.target.checked));
+ get('settingsRibbonMode').onchange=e=>report(model.setRibbonMode(e.target.value));
  get('defaultEditorView').onchange=e=>report(model.setDefaultView(e.target.value));
  for(const button of host.querySelectorAll('[data-accent]'))button.onclick=()=>report(model.setAccent(button.dataset.accent));
  sync();

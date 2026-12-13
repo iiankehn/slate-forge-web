@@ -1,3 +1,4 @@
+import {EXPANDED_ACTIONS} from '../src/app-menus.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import {capacityPDF} from '../test/fixtures/pdf-capacity.mjs';
 import forge from 'node-forge';
@@ -25,7 +26,7 @@ async function menu(page,name,action){await enterEditor(page);if(action==='saveN
  return
 }if(name==='File'){
  await page.locator('#backstageToggle').click();const section=['backup','encryptedBackup','end','recovery','privacy','deviceStorage'].includes(action)?'Session':['export','redact','editableRedact','pagePreview'].includes(action)?'Print':null;if(section)await page.locator('[data-home-page="'+section+'"]').click();await page.locator('[data-home-action="'+action+'"]').click();
- }else{const tab=action==='pagePreview'?'Layout':{Edit:'Home',Format:'Home',View:'View',Insert:'Insert',Review:'Review',Tools:'Tools'}[name]||name;await page.locator('[role="tab"]').filter({hasText:new RegExp('^'+tab+'$')}).click();await page.locator('.ribbon-panel:not([hidden]) [data-menu-action="'+action+'"]').click()}}
+ }else{if(EXPANDED_ACTIONS.has(action))await page.locator('#ribbonMode').selectOption('expanded');const tab=action==='pagePreview'?'Layout':{Edit:'Home',Format:'Home',View:'View',Insert:'Insert',Review:'Review',Tools:'Tools'}[name]||name;await page.locator('[role="tab"]').filter({hasText:new RegExp('^'+tab+'$')}).click();await page.locator('.ribbon-panel:not([hidden]) [data-menu-action="'+action+'"]').click()}}
 async function start(page){await page.goto('./');await expect(page.locator('#document-content')).toBeAttached();await enterEditor(page)}
 async function write(page){await page.locator('#title').fill('Release smoke document');await page.locator('#document-content').fill('An independent backup keeps this document safe.');await menu(page,'File','saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await expect(page.locator('#toast')).toHaveText('Workspace saved on this device.')}
 async function download(page,testInfo,extension){const link=page.locator('.download-link[download$=".'+extension+'"]');await expect(link).toBeVisible();const event=page.waitForEvent('download');await link.click();const result=await event,file=testInfo.outputPath(result.suggestedFilename());await result.saveAs(file);expect(await result.failure()).toBeNull();return file}
@@ -158,7 +159,7 @@ test('mobile chrome stays inside simulated iPhone safe areas through setup, work
  const portrait={width:393,height:852,top:59,right:0,bottom:34,left:0};await insets(59,0,34,0);await inside(page.locator('#firstVisit'),portrait);await inside(page.locator('[data-skip]'),portrait);await page.locator('[data-skip]').click();await enterEditor(page);await page.locator('#title').fill('Mobile safe-area writing');await page.locator('#document-content').fill('The document title and tools must remain visible.');
  for(const area of [portrait,{...portrait,height:650},{width:852,height:393,top:0,right:59,bottom:21,left:59},{width:320,height:568,top:20,right:0,bottom:0,left:0},{width:393,height:852,top:0,right:0,bottom:0,left:0}]){
   await page.setViewportSize({width:area.width,height:area.height});await insets(area.top,area.right,area.bottom,area.left);
-  for(const selector of ['#workspaceBrand','#title','#menuToggle','#connectionStatus','#shortcuts','#stats'])await inside(page.locator(selector),area);
+  for(const selector of ['#workspaceBrand','#title','#ribbonMode','#menuToggle','#connectionStatus','#shortcuts','#stats'])await inside(page.locator(selector),area);
   await page.locator('#title').focus();await inside(page.locator('#title'),area);await page.locator('.workbody .workspace').evaluate(node=>{node.scrollTop=node.scrollHeight});await inside(page.locator('.app-header'),{...area,bottom:0});await page.locator('.workbody .workspace').evaluate(node=>{node.scrollTop=0});
   const ribbon=page.locator('.ribbon-panel:not([hidden])');await ribbon.evaluate(node=>{node.scrollLeft=node.scrollWidth});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await inside(page.locator('#menuToggle'),area);await ribbon.evaluate(node=>{node.scrollLeft=0});
   if(area===portrait)await page.screenshot({path:testInfo.outputPath('safe-area-portrait.png')});if(area.left)await page.screenshot({path:testInfo.outputPath('safe-area-landscape.png')});
@@ -985,4 +986,42 @@ test('File Settings previews, persists, and routes status and search without edi
  await page.locator('#uiTheme').selectOption('linen');await expect(page.locator('#appearanceStatus')).toContainText('unavailable');
  await expect(page.locator('body')).toHaveAttribute('data-ui-palette','linen');
  await page.locator('#continueWriting').click();await expect(page.locator('#document-content')).toHaveText('Keep this document intact.');
+});
+
+test('ribbon modes keep everyday commands, keyboard access and specialist routes',async({page},testInfo)=>{
+ await start(page);
+ const mode=page.getByRole('combobox',{name:'Ribbon mode',exact:true});
+ const collapse=page.locator('#menuToggle'),file=page.getByRole('button',{name:'File',exact:true});
+ const tools=page.getByRole('tab',{name:'Tools',exact:true});
+ const pdf=page.locator('[data-menu-action=pdfTools]');
+ const editor=page.locator('#document-content');
+ await editor.fill('Keep these words when switching modes.');
+ await page.locator('#workspaceBrand').click();
+ await expect(page.locator('#workspaceHome')).toBeHidden();
+ await expect(mode).toHaveValue('essentials');
+ await expect(mode).toBeInViewport({ratio:.99});
+ await expect(collapse).toBeInViewport({ratio:.99});
+ await expect(page.locator('[data-command=bold]')).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('ribbon-modes-essentials.png')});
+ await tools.click();await expect(pdf).toBeHidden();
+ await page.locator('[data-menu-action=commands]').click();
+ await page.locator('#commandQuery').fill('PDF forms');
+ await page.locator('[data-command-action=pdfTools]').click();
+ await expect(page.locator('#dialogTitle')).toHaveText('PDF & forms');
+ await page.locator('#closeDialog').click();
+ await mode.focus();await expect(mode).toBeFocused();
+ await mode.selectOption('expanded');
+ await expect(mode).toHaveValue('expanded');await expect(tools).toHaveAttribute('aria-selected','true');
+ await expect(pdf).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('ribbon-modes-expanded.png')});
+ await collapse.focus();await collapse.press('Enter');await expect(collapse).toHaveAccessibleName('Expand ribbon');
+ await mode.selectOption('essentials');await expect(collapse).toHaveAttribute('aria-expanded','false');
+ await file.focus();await file.press('Enter');await page.locator('[data-home-page=Settings]').click();
+ const preference=page.locator('#settingsRibbonMode');
+ await expect(preference).toHaveValue('essentials');await preference.selectOption('expanded');
+ await page.keyboard.press('Escape');await expect(file).toBeFocused();
+ await expect(mode).toHaveValue('expanded');await expect(collapse).toHaveAttribute('aria-expanded','false');
+ await page.reload();await enterEditor(page);
+ await expect(mode).toHaveValue('expanded');await expect(collapse).toHaveAttribute('aria-expanded','false');
+ await expect(editor).toHaveText('Keep these words when switching modes.');
 });
