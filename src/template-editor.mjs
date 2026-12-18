@@ -56,7 +56,7 @@ export function editTemplate({source,extensions,commit,refresh}){
     }
     return false;
    },handleDrop:()=>true,handlePaste:(_,event)=>!!event.clipboardData?.files.length},
-   onUpdate:()=>{changed=true;status.textContent='Unsaved template changes'}});
+   onUpdate:()=>{changed=true;if(status.textContent!=='Unsaved template changes')status.textContent='Unsaved template changes'}});
  }catch{dialog.remove();throw Error('Cannot open this template safely. The original is unchanged.')}
  for(const [label,command] of [['Bold','toggleBold'],['Italic','toggleItalic'],['Underline','toggleUnderline'],['Undo','undo'],['Redo','redo']]){
   const button=document.createElement('button');button.textContent=label;

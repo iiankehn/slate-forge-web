@@ -27,7 +27,7 @@ export const APP_MENUS=[
   ['Offline access…','offlineTools'],['App status…','appStatus'],['Install app…','installApp'],
   ['Getting started…','gettingStarted'],['Keyboard shortcuts…','shortcuts']]],
  ['Review',[
-  ['Comments and tracked changes…','reviewTools'],['Comment on selection…','reviewTools:addComment'],['Redact selected text','redactSelection'],['Track changes settings…','reviewTools'],['Compare documents…','reviewTools:compareDocs'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact']]]
+  ['Read Aloud…','readAloud'],  ['Comments and tracked changes…','reviewTools'],['Comment on selection…','reviewTools:addComment'],['Redact selected text','redactSelection'],['Track changes settings…','reviewTools'],['Compare documents…','reviewTools:compareDocs'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact']]]
 ];
 // The catalog remains the source for command search. The ribbon presents a
 // smaller set of everyday tasks without duplicating editor controls or state.

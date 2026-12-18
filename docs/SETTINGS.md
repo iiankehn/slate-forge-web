@@ -44,3 +44,11 @@ Two minor observations are deferred. The welcome illustration shows specialist c
 File → Settings → Appearance offers High Contrast and Color-vision friendly themes. Both use fixed interface accents and keep the user's accent for other themes. The preview and chrome follow the chosen theme. Document formatting and export remain independent.
 
 Under Customize ribbon, choose a command to pin it at the start of Home in either mode, move a pin up or down, hide a command across the ribbon, or restore its default placement. Reset ribbon layout clears pins and hidden commands without changing mode, density or collapse. File, the formatting toolbar, tabs and command search remain available. The optional browser key `slate-forge.personal-ribbon.v1` stores ordered pins and hidden action IDs. Unknown IDs are ignored.
+
+### Keyboard access and Read Aloud
+
+Use **Skip to document** to move into the editing area. F6 and Shift+F6 move between the document, active ribbon tab and word count when the browser passes those keys through. Within the tabs use Left, Right, Home or End. Escape from a tab returns to writing. The title and word count include current save status as an accessible description. Automatic saves avoid announcing every keystroke. Explicit save feedback and storage alerts remain available.
+
+Use Ctrl+K or Command+K, search for **Read Aloud**, then choose Play. Select text first to read only that selection, or leave a caret for the document body. This command is independent of screen readers. It requires no Forge toggle or microphone access. Only voices the browser identifies as local are offered. If none are available, playback stays off. There is no network speech fallback.
+
+The reader skips deleted revisions, generated contents, pictures, canvases and notes. It says “Redacted” for a redaction bar. A selection without readable text does not fall back to the full document. Use Pause, Resume or Stop, or close the dialog to stop. Editing, changing documents and ending a session also stop reading.
