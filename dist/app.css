@@ -726,3 +726,21 @@ footer #zoomLabel{padding:2px 6px;white-space:nowrap;text-decoration:underline;t
  footer>span:last-child{margin-left:auto}
 }
 @media print{#zoomOptions,.writing-context-menu{display:none!important}}
+
+@media screen{
+ .personal-ribbon{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+ .personal-ribbon summary{cursor:pointer;font-weight:650}
+ .personal-ribbon select{display:block;max-width:100%;width:100%;margin:6px 0}
+ .personal-controls{display:flex;gap:6px;flex-wrap:wrap}
+ .personal-controls button{min-height:40px;white-space:normal}
+ body[data-ui-palette=contrast]{--hover:#282828;--selected:#303030;--chrome-ring:#ffea65}
+ body[data-ui-palette=vision]{--hover:#e4efff;--selected:#ffdf89;--chrome-ring:#003f83}
+ body[data-ui-palette=terracotta]{--hover:#ffdfcf;--selected:#ffd3bd}
+ body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer,.app-header) :is(button,summary,select,input):focus-visible{outline:3px solid var(--chrome-ring)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--surface)}
+ body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer) button:is([aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-current=true]):not([data-accent]){
+  background:var(--selected);color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;border-bottom:2px solid currentColor
+ }
+ body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer) :is(select,button,input):disabled:not([data-accent]){
+  opacity:1;color:var(--muted);background:var(--panel);outline:1px dashed var(--muted);outline-offset:-3px;cursor:not-allowed
+ }
+}

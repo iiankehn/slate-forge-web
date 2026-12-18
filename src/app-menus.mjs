@@ -1,3 +1,4 @@
+import {personalRibbon} from './personal-ribbon.mjs';
 import {RIBBON_MODES} from './appearance.mjs';
 import {commandLabel} from './command-labels.mjs';
 // Complete command catalog retained for search; the ribbon curates everyday tasks.
@@ -109,22 +110,61 @@ export function initAppMenus({appearance,onAction,isAvailable=()=>true,isPressed
   toggle.onclick=()=>{collapsed=!collapsed;apply();remember()};
   controls.append(toggle);
  }
- function syncMode(){
+ const layout=personalRibbon(RIBBON_TABS,()=>document.defaultView.localStorage);
+ if(appearance)appearance.personalRibbon=layout;
+ const originals=new Map();
+ for(const button of panels.querySelectorAll('[data-menu-action]')){
+  if(!originals.has(button.dataset.menuAction))originals.set(button.dataset.menuAction,button);
+ }
+ const pinned=document.createElement('div');
+ pinned.className='ribbon-group';pinned.setAttribute('role','group');pinned.setAttribute('aria-label','Pinned');
+ pinned.innerHTML='<div class="ribbon-commands"></div><span class="ribbon-group-label">Pinned</span>';
+ function syncMode(force=false){
   const value=appearance?.options().ribbonMode||'essentials';
-  if(mode.value===value&&nav.dataset.ribbonMode===value)return;
+  if(force!==true&&mode.value===value&&nav.dataset.ribbonMode===value)return;
   mode.value=value;
   nav.dataset.ribbonMode=value;
   status.textContent='';
+  const {pins,hidden}=layout.get();
+  pinned.remove();
   for(const panel of panels.children){
    for(const group of panel.querySelectorAll('.ribbon-commands')){
     for(const button of group.children){
-     button.hidden=value==='essentials'&&EXPANDED_ACTIONS.has(button.dataset.menuAction);
+     button.hidden=hidden.includes(button.dataset.menuAction)||value==='essentials'&&EXPANDED_ACTIONS.has(button.dataset.menuAction);
      if(button.hidden&&document.activeElement===button)mode.focus();
     }
     group.parentElement.hidden=Array.from(group.children).every(button=>button.hidden);
    }
   }
+  for(const {panel,name} of categories){
+   if(name==='Home')continue;
+   const note=panel.querySelector('.empty-ribbon');
+   if(panel.querySelector('.ribbon-group:not([hidden])'))note?.remove();
+   else if(!note){
+    const reset=document.createElement('button');reset.type='button';reset.className='empty-ribbon';
+    reset.textContent='All commands hidden · Customize ribbon';
+    reset.onclick=()=>{onAction('appearance');const details=document.querySelector('.personal-ribbon');if(details){details.open=true;details.querySelector('select').focus()}};
+    panel.append(reset);
+   }
+  }
+  if(pins.length){
+   const row=pinned.firstChild;
+   row.replaceChildren();
+   for(const id of pins){
+    const original=originals.get(id);
+    if(original.closest('[role=tabpanel]')===categories[0].panel){
+     original.hidden=true;
+     original.parentElement.parentElement.hidden=[...original.parentElement.children].every(item=>item.hidden);
+    }
+    const copy=original.cloneNode(true);
+    copy.hidden=false;copy.onmousedown=original.onmousedown;
+    copy.onclick=()=>{if(isAvailable(id))onAction(id);refresh()};
+    row.append(copy);
+   }
+   categories[0].panel.prepend(pinned);
+  }
  }
+ layout.subscribe(()=>{syncMode(true);refresh()});
  appearance?.subscribe(syncMode);
  syncMode();
  tabs.addEventListener('keydown',event=>{const index=categories.findIndex(entry=>entry.trigger===event.target);if(index<0)return;if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?categories.length-1:(index+(event.key==='ArrowRight'?1:-1)+categories.length)%categories.length;select(categories[next].name,true)}if(event.key==='Escape'){event.preventDefault();document.getElementById('document-content')?.focus()}});

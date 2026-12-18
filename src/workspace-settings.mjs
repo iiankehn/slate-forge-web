@@ -1,3 +1,4 @@
+import {mountPersonalRibbon} from './personal-ribbon.mjs';
 import {commandLabel} from './command-labels.mjs';
 import {RIBBON_MODES,THEME_PRESETS} from './appearance.mjs';
 
@@ -6,7 +7,7 @@ const categories={
  offlineTools:'Offline access',appStatus:'App status',installApp:'Install app',
  shortcuts:'Keyboard shortcuts',gettingStarted:'Help & setup'
 };
-const accents={Sage:'#286453',Blue:'#2855d4',Violet:'#8550ca',Rose:'#bb4269',Amber:'#b16a16',Teal:'#087b82'};
+const accents={Sage:'#286453',Blue:'#2855d4',Violet:'#8550ca',Rose:'#bb4269',Amber:'#b16a16',Teal:'#087b82',Copper:'#a13e16',Indigo:'#403693',Cranberry:'#8b1641',Slate:'#425468'};
 export function mountSettings(host,initial,appearance,renderPanel,replay){
  const choices=Object.entries(categories);
  host.innerHTML=`<div class="settings-layout">
@@ -57,19 +58,26 @@ export function mountAppearance(host,model,{setup=false}={}){
    <p>Essentials shows everyday commands. Expanded adds tools for PDFs, scanning, drawing and more.</p>
    <div class="settings-accent"><label for="${id('uiAccent')}">Accent color</label><input type="color" id="${id('uiAccent')}"></div>
    <div class="accent-options">${Object.entries(accents).map(([name,color])=>
-    `<button type="button" aria-label="${name} accent" data-accent="${color}" style="background:${color}"></button>`).join('')}</div>
+    `<button type="button" title="${name}" aria-label="${name} accent" data-accent="${color}" style="background:${color}"></button>`).join('')}</div>
+   <p data-fixed-accent hidden>Accessibility themes use a fixed accent. Your chosen accent is kept for other themes.</p>
    ${setup?`<details class="setup-more"><summary>More personalization</summary>${more}</details>`:''}
   </div>
   <div data-interface-preview></div>
  </div>
  ${setup?'':more}
+ ${!setup&&model.personalRibbon?'<details class="personal-ribbon"></details>':''}
  <p id="${id('appearanceStatus')}" role="status"></p>`;
+ if(host.querySelector('.personal-ribbon'))mountPersonalRibbon(host.querySelector('.personal-ribbon'),model.personalRibbon);
  const preview=mountInterfacePreview(host.querySelector('[data-interface-preview]'),model);
  const get=key=>host.querySelector('#'+id(key));
  function sync(){
   const options=model.options();
   preview();
   get('uiTheme').value=model.get();
+  const fixed=['contrast','vision'].includes(model.get());
+  host.querySelector('[data-fixed-accent]').hidden=!fixed;
+  get('uiAccent').disabled=fixed;
+  for(const choice of host.querySelectorAll('[data-accent]'))choice.disabled=fixed;
   get('uiAccent').value=options.accent;
   get('darkPageView').checked=options.darkPage;
   get('settingsRibbonMode').value=options.ribbonMode;
@@ -88,7 +96,9 @@ export function mountAppearance(host,model,{setup=false}={}){
  get('defaultEditorView').onchange=e=>report(model.setDefaultView(e.target.value));
  for(const button of host.querySelectorAll('[data-accent]'))button.onclick=()=>report(model.setAccent(button.dataset.accent));
  sync();
- return model.subscribe(sync);
+ const unsubscribe=model.subscribe(sync);
+ const stopLayout=!setup&&model.personalRibbon?.subscribe(preview);
+ return ()=>{unsubscribe();if(stopLayout)stopLayout()};
 }
 
 export function mountInterfacePreview(host,model,{welcome=false}={}){
@@ -106,12 +116,19 @@ export function mountInterfacePreview(host,model,{welcome=false}={}){
   const options=model.options();
   host.dataset.previewView=options.defaultView;
   const ribbonMode=options.ribbonMode;
-  if(host.dataset.previewMode===ribbonMode)return;
+  const layout=model.personalRibbon?.get();
+  const signature=JSON.stringify(layout);
+  if(host.dataset.previewMode===ribbonMode&&host.dataset.layout===signature)return;
+  if(layout)host.dataset.layout=signature;
   host.dataset.previewMode=ribbonMode;
   mode.textContent=RIBBON_MODES[ribbonMode];
   const items=[['New','new'],['Image','insert:image'],['Table','insert:table']];
   if(welcome||ribbonMode==='expanded')items.push(['Drawing','designCanvas'],['PDF & forms','pdfTools']);
-  tools.replaceChildren(...items.map(([label,action])=>{
+  const shown=layout?[
+   ...layout.pins.map(id=>[model.personalRibbon.commands.get(id).title,id]),
+   ...items.filter(([,id])=>!layout.hidden.includes(id)&&!layout.pins.includes(id))
+  ].slice(0,5):items;
+  tools.replaceChildren(...shown.map(([label,action])=>{
    const item=host.ownerDocument.createElement('span');
    commandLabel(item,label,action);
    return item;

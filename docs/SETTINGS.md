@@ -38,3 +38,9 @@ Documents embeds the existing paginated library with search by text, title or ta
 The focused live review covered Settings, ribbon modes, first run and Backstage. The subsequent #102 repair put File immediately before Home in the same phone portrait row. Iian confirmed the corrected placement on his iPhone. Separate browser coverage is recorded in the [#102 release evidence](RELEASE_2026_12_13_PHONE_FILE.md).
 
 Two minor observations are deferred. The welcome illustration shows specialist commands beside an Essentials badge. The Letter thumbnail joins the sender name and address.
+
+### Personal appearance and ribbon
+
+File → Settings → Appearance offers High Contrast and Color-vision friendly themes. Both use fixed interface accents and keep the user's accent for other themes. The preview and chrome follow the chosen theme. Document formatting and export remain independent.
+
+Under Customize ribbon, choose a command to pin it at the start of Home in either mode, move a pin up or down, hide a command across the ribbon, or restore its default placement. Reset ribbon layout clears pins and hidden commands without changing mode, density or collapse. File, the formatting toolbar, tabs and command search remain available. The optional browser key `slate-forge.personal-ribbon.v1` stores ordered pins and hidden action IDs. Unknown IDs are ignored.
