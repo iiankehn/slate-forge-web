@@ -7,6 +7,7 @@ export function selectedRedactionRange(state) {
   const node = selection.$from.node(depth);
   if ((node.type.name === 'blockRevision' && node.attrs.kind === 'delete') || node.attrs.rowChange?.kind === 'delete') return null;
  }
+ if(!selection.$from.parent.type.contentMatch.matchType(state.schema.nodes.redactionBar))return null;
  const {from,to} = selection;
  let supported = true;
  doc.nodesBetween(from,to,node => {
@@ -17,5 +18,5 @@ export function selectedRedactionRange(state) {
 
 export function redactedSnapshot(state, {from,to}) {
  // Do not dispatch. Only the separate sharing copy receives this change.
- return state.tr.replaceWith(from,to,state.schema.text('[REDACTED]')).doc.toJSON();
+ return state.tr.replaceWith(from,to,state.schema.nodes.redactionBar.create()).doc.toJSON();
 }

@@ -694,3 +694,6 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .forge-ribbon .ribbon-tabs{grid-column:2/-1;padding:0 3px}
 }
 #firstVisit .preview-paper p{color:inherit}
+
+/* The image itself contains the redaction pixels, including in print. */
+img.forge-redaction-bar{display:inline-block;width:36px;height:12px;vertical-align:-1px}

@@ -4,7 +4,7 @@ The user selected genuine editable DOCX, ODT and HTML sharing copies after the f
 
 ## Sharing boundary
 
-Select text within one editor text block and choose **Review → Redact text**. Slate Forge removes that text from a separate editable copy, saves it on the device and opens it automatically. The original remains in Documents with its unredacted text. Review the saved copy before sharing it. You can export it later like any other document. With no selection, **Redact text** opens the manual sharing-copy workflow. Use the manual workflow for selections across blocks or for objects. PDF and scan redaction use their own tools.
+Select text within one editor text block and choose **Review → Redact text**. Slate Forge removes that text from a separate editable copy, saves it on the device and opens it automatically. A fixed-size black bar replaces the removed text and carries the generic description “Redacted.” The original remains in Documents with its unredacted text. Review the saved copy before sharing it. You can export it later like any other document. With no selection, **Redact text** opens the manual sharing-copy workflow. Use the manual workflow for selections across blocks or for objects. PDF and scan redaction use their own tools.
 
 Open **Editable redacted copy** from File/Review/export or drawing tools. Select text across formatted runs and remove it with Redact selection; remove complete media/canvas objects, or select canvas text in the full-text fields. Unmarked prose, table/list structure, formatting and supported canvas vector/text objects remain editable. Review the copy before exporting. Main documents, undo state, saved originals and backups are untouched.
 
