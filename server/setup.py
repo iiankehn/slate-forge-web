@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Interactive Linux Compose installer. State belongs to the operator, outside Git."""
+import argparse
+import fcntl
+import ipaddress
+import json
+import os
+from pathlib import Path
+import platform
+import shlex
+import re
+import secrets
+import shutil
+import socket
+import sqlite3
+import ssl
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = Path(__file__).resolve().parent
+DEFAULT = Path.home() / '.local/share/forge-server'
+DNS_LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
+PRIVATE = [ipaddress.ip_network(n) for n in ('127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')]
+
+
+def require(ok, reason):
+    if not ok:
+        raise SystemExit(reason)
+
+
+def ask(question, default=''):
+    return input(question + (f' [{default}]' if default else '') + ': ').strip() or default
+
+
+def run(*cmd, **kwargs):
+    return subprocess.run(cmd, check=True, **kwargs)
+
+
+def docker_offer():
+    release = platform.freedesktop_os_release()
+    if (release.get('ID'), release.get('VERSION_ID')) != ('ubuntu', '24.04'):
+        return
+    if not all(shutil.which(tool) for tool in ('sudo', 'apt-get', 'dpkg-query')):
+        return
+    packages = ['docker.io', 'docker-ce', 'docker-ce-cli', 'docker-compose', 'docker-compose-v2',
+                'containerd.io', 'podman-docker', 'moby-engine', 'docker-desktop']
+    installed = subprocess.run(['dpkg-query','-W','-f=${Status}',*packages],capture_output=True,text=True)
+    if ('install ok installed' in installed.stdout or Path('/var/lib/docker').exists()
+            or Path('/var/run/docker.sock').exists() or Path('/snap/docker').exists()):
+        return
+    print('Ubuntu 24.04 offers Docker Engine and Compose v2. Installation starts a system daemon.')
+    print('Commands: sudo apt-get update  and  sudo apt-get --no-remove install docker.io docker-compose-v2')
+    if ask('Install with sudo now? Type yes', 'no') == 'yes':
+        run('sudo','apt-get','update')
+        run('sudo','apt-get','--no-remove','install','docker.io','docker-compose-v2')
+        print('Your account needs Docker access. Membership in the docker group gives root-level control. '
+              'Ask the machine administrator to configure access, then sign in again and rerun setup.')
+
+
+def prerequisites():
+    require(platform.system() == 'Linux' and os.getuid() != 0,
+            'Run as a regular Linux user with access to the local Docker engine.')
+    require(shutil.which('openssl'), 'Install OpenSSL 1.1.1 or later and rerun setup.')
+    guide = ('Install Docker Engine and the Compose v2 plugin for your Linux distribution, '
+             'then rerun setup. See https://docs.docker.com/engine/install/ . '
+             'For Ubuntu see https://docs.docker.com/engine/install/ubuntu/ . '
+             'If Docker is installed, check daemon access and the Compose plugin first.')
+    if not shutil.which('docker') and hasattr(platform,'freedesktop_os_release'):
+        docker_offer()
+    require(shutil.which('docker'), guide)
+    try:
+        version = run('docker', 'compose', 'version', '--short', capture_output=True, text=True).stdout
+        require(version.lstrip('v').startswith('2.'), guide)
+        run('docker', 'info', stdout=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        raise SystemExit(guide)
+
+
+def address(value):
+    ip = ipaddress.IPv4Address(value)
+    require(any(ip in network for network in PRIVATE), 'Use a loopback or private IPv4 address.')
+    return str(ip)
+
+
+def hostname(value, public):
+    value = value.lower()
+    if re.fullmatch(r'[0-9.]+', value):
+        require(not public, 'Choose a DNS name for this Let’s Encrypt option.')
+        return address(value)
+    labels = value.split('.')
+    require(len(value) <= 253 and all(DNS_LABEL.fullmatch(label) for label in labels)
+            and not labels[-1].isdigit(), 'Enter the hostname alone, without https://, path or port.')
+    if public:
+        require(len(labels) > 1 and labels[-1] not in ('localhost','local','test','internal','invalid'),
+                'Let’s Encrypt needs a registered name and control of its public DNS.')
+    return value
+
+
+def choices():
+    print('1  Self-signed HTTPS for a private IP or hostname (no domain required)')
+    print('2  Let’s Encrypt with manual DNS verification')
+    mode = ask('Certificate choice', '1')
+    require(mode in ('1', '2'), 'Choose 1 or 2.')
+    print('Loopback is for this computer or a private tunnel. For LAN access choose a stable '
+          'private IPv4 address assigned to this machine. Docker port publishing can bypass host firewall rules.')
+    bind = address(ask('Listen on IPv4 address', '127.0.0.1'))
+    if mode == '2':
+        print('You need Certbot, outbound HTTPS, a registered domain and permission to create public DNS TXT records. '
+              'The certificate name becomes public. You will repeat the DNS challenge when renewing.')
+        host = hostname(ask('Registered hostname for Let’s Encrypt'), True)
+    else:
+        host = hostname(ask('Address clients will type (IP or hostname)', bind), False)
+    if re.fullmatch(r'[0-9.]+',host):
+        require(host == bind, 'The IP must match the selected interface.')
+    port = int(ask('HTTPS port (1024–65535)', '8443'))
+    require(1024 <= port <= 65535, 'Invalid port.')
+    print(f'Clients will use https://{host}:{port} on {bind}. Changing the URL later requires a planned migration.')
+    if host != bind:
+        print(f'Make sure {host} resolves to the chosen interface for each client.')
+    try:
+        with socket.socket() as listener:
+            listener.bind((bind,port))
+    except OSError:
+        raise SystemExit('The address or port is unavailable. Rerun setup and choose a local interface and unused port.')
+    require(ask('Create this installation? Type yes') == 'yes', 'Cancelled.')
+    return dict(host=host, bind=bind, port=port, mode=mode, id=secrets.token_hex(16))
+
+
+def atomic(path, data):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        out.write(data)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(out.name, path)
+
+
+def validate(pair, host, local):
+    cert, key = pair/'fullchain.pem', pair/'key.pem'
+    require(not cert.is_symlink() and not key.is_symlink() and key.stat().st_mode & 0o077 == 0,
+            'Certificate files must be local and the key private.')
+    ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert, key, password='')
+    flag = '-verify_ip' if re.fullmatch(r'[0-9.]+', host) else '-verify_hostname'
+    trust = ['-CAfile', cert] if local else ['-untrusted', cert]
+    run('openssl', 'verify', '-purpose', 'sslserver', flag, host, *trust, cert, stdout=subprocess.DEVNULL)
+
+
+def certificate(root, cfg, renew):
+    host = cfg['host']
+    local = cfg['mode'] == '1'
+    pair = root/'tls'
+    require(not renew or pair.is_dir(), 'Restore the existing TLS directory before rotating.')
+    if pair.exists() and not renew:
+        validate(pair, host, local)
+        return
+    previous = None
+    with tempfile.TemporaryDirectory(dir=root) as directory:
+        stage = Path(directory)
+        cert, key = stage/'fullchain.pem', stage/'key.pem'
+        if local:
+            kind = 'IP' if re.fullmatch(r'[0-9.]+', host) else 'DNS'
+            run('openssl','req','-x509','-newkey','rsa:3072','-nodes','-sha256','-days','365',
+                '-subj','/CN=Forge Server','-addext',f'subjectAltName={kind}:{host}',
+                '-addext','basicConstraints=critical,CA:FALSE','-addext','extendedKeyUsage=serverAuth',
+                '-keyout',key,'-out',cert,stderr=subprocess.PIPE)
+        else:
+            require(shutil.which('certbot'), 'Install Certbot using https://certbot.eff.org/ and rerun setup.')
+            print('Certbot will ask you to publish a TXT record. No ports or DNS records will be changed by setup.')
+            require(ask('Contact Let’s Encrypt now? Type yes') == 'yes', 'No certificate requested.')
+            run('certbot','certonly','--manual','--preferred-challenges','dns','--cert-name',host,
+                '--server','https://acme-v02.api.letsencrypt.org/directory','-d',host,
+                '--config-dir',root/'acme','--work-dir',root/'work','--logs-dir',root/'logs')
+            live = root/'acme/live'/host
+            shutil.copyfile(live/'fullchain.pem',cert)
+            shutil.copyfile(live/'privkey.pem',key)
+        validate(stage, host, local)
+        if pair.exists():
+            previous=root/('tls-previous-'+secrets.token_hex(5))
+            pair.rename(previous)
+            print('Previous certificate retained privately at',previous)
+        try:
+            stage.rename(pair)
+        except OSError:
+            if not pair.exists() and previous:
+                previous.rename(pair)
+            raise
+
+
+def probe(cfg, root):
+    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode']=='1' else None)
+    for attempt in range(15):
+        try:
+            with socket.create_connection((cfg['bind'],cfg['port']),timeout=3) as raw:
+                with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
+                    conn.sendall(f"GET / HTTP/1.1\r\nHost: {cfg['host']}:{cfg['port']}\r\nConnection: close\r\n\r\n".encode())
+                    require(conn.makefile('rb').readline().startswith(b'HTTP/1.1 200 '),'Unexpected HTTPS response.')
+                    return
+        except ssl.SSLCertVerificationError:
+            raise
+        except OSError:
+            if attempt==14:
+                raise
+            time.sleep(1)
+
+
+def setup(root, renew):
+    settings = root/'installation.json'
+    database = root/'state/forge.sqlite'
+    marker = root/'initialized'
+    invitation = root/'steward-invitation'
+    if settings.exists():
+        require(settings.stat().st_mode & 0o077 == 0, 'Configuration permissions must be owner-only.')
+        cfg = json.loads(settings.read_text())
+        require(cfg['mode'] in ('1','2') and re.fullmatch('[a-f0-9]{32}',cfg['id'])
+                and hostname(cfg['host'],cfg['mode']=='2') == cfg['host']
+                and address(cfg['bind']) == cfg['bind'] and 1024<=cfg['port']<=65535, 'Configuration mismatch.')
+    else:
+        require(not renew and not any(p.name!='lock' for p in root.iterdir()),
+                'Missing configuration in existing directory. Restore the original installation.')
+        cfg = choices()
+        atomic(settings, json.dumps(cfg).encode())
+    origin = f"https://{cfg['host']}:{cfg['port']}"
+    project = 'forge-'+cfg['id']
+    print('Installation',root,'•',origin)
+    env = {**os.environ, 'ORIGIN':origin,'INSTALLATION':cfg['id'],'PORT':str(cfg['port']),
+           'FORGE_UID':str(os.getuid()),'FORGE_GID':str(os.getgid()),'BIND_IP':cfg['bind'],
+           'STATE_DIR':str(root/'state'),'TLS_DIR':str(root/'tls'),'BACKUP_DIR':str(root/'backup')}
+    args = ['docker','compose','--env-file','/dev/null','-p',project,'-f',str(HERE/'compose.yaml')]
+    def compose(*cmd, **opts):
+        return run(*args,*cmd,env=env,**opts)
+    for name in ('tls','backup','state','installation.json','initialized','steward-invitation','state/forge.sqlite'):
+        require(not (root/name).is_symlink(), 'Unexpected symbolic link in installation.')
+    if marker.exists():
+        require(marker.read_text()==json.dumps(cfg,sort_keys=True) and database.is_file() and
+                (root/'tls').is_dir() and (root/'backup').is_dir(), 'Missing or changed storage, URL or settings. Restore the original files.')
+    else:
+        require(not renew,'Finish initial setup before renewal.')
+        for folder in ('state','backup'):
+            (root/folder).mkdir(exist_ok=True)
+    if database.exists():
+        require(database.stat().st_mode & 0o077 == 0, 'Database permissions must be owner-only.')
+        with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as db:
+            require(db.execute('SELECT id,origin FROM settings').fetchall()==[(cfg['id'],origin)]
+                    and db.execute('PRAGMA user_version').fetchone()==(1,)
+                    and db.execute('PRAGMA integrity_check').fetchall()==[('ok',)], 'Storage does not match installation.')
+        require((root/'tls').is_dir(),'Missing TLS directory. Restore it before continuing.')
+    else:
+        require(not marker.exists() and not invitation.exists() and not any(database.parent.iterdir()),
+                'Storage is incomplete. Refusing to initialize.')
+
+    if renew:
+        require(ask('Rotate TLS and restart the service? Type yes')=='yes','Cancelled.')
+    certificate(root,cfg,renew)
+    if not run(
+            'docker','image','ls','-q',project+'-forge',capture_output=True).stdout.strip():
+        build=['docker','build','-f',str(HERE/'Dockerfile'),'-t',project+'-forge']
+        if Path('/etc/ssl/certs/ca-certificates.crt').is_file():
+            build+=['--secret','id=ca,src=/etc/ssl/certs/ca-certificates.crt']
+        run(*build,HERE.parent)
+    if not database.exists():
+        try:
+            with invitation.open('xb') as private:
+                compose('run','--rm','-T','--no-deps','forge','init',stdout=private)
+                os.fsync(private.fileno())
+        except BaseException:
+            if invitation.is_file() and not invitation.stat().st_size and not any(database.parent.iterdir()):
+                invitation.unlink()
+            raise
+        require(database.is_file() and invitation.stat().st_size>0,'Initialization incomplete.')
+    if not marker.exists():
+        require(invitation.is_file() and invitation.stat().st_size>0, 'Setup was interrupted before invitation delivery. Preserve storage and investigate.')
+        atomic(marker,json.dumps(cfg,sort_keys=True).encode())
+    keys = ('ORIGIN','INSTALLATION','PORT','FORGE_UID','FORGE_GID','BIND_IP','STATE_DIR','TLS_DIR','BACKUP_DIR')
+    data = [f"COMPOSE_PROJECT_NAME={project}"]+[f"{key}='{env[key]}'" for key in keys]
+    atomic(root/'compose.env', ('\n'.join(data)+'\n').encode())
+    compose('up','-d','--no-build',*(['--force-recreate'] if renew else []))
+    probe(cfg,root)
+    if cfg['mode']=='1':
+        public=root/'forge-public.crt'
+        atomic(public,(root/'tls/fullchain.pem').read_bytes())
+        print('Copy ONLY this public certificate to each client over a trusted channel:',public)
+        run('openssl','x509','-in',public,'-noout','-fingerprint','-sha256','-enddate')
+        print('Compare the SHA-256 fingerprint on the client. Trust this exact server certificate in the client trust store. '
+              'See server/README.md for steps. Never bypass browser warnings or copy the key.')
+    else:
+        run('openssl','x509','-in',root/'tls/fullchain.pem','-noout','-enddate')
+    print('Before expiry rerun setup with --renew. Local certificate changes require trusting the new certificate.')
+    print('Verified HTTPS at',origin)
+    print('Manage this installation from server/ with docker compose --env-file',shlex.quote(str(root/'compose.env')), 'ps')
+    if invitation.exists():
+        print('Open this file privately for the one-time steward invitation (24 hours):',invitation)
+        print('Choose Accept invitation, use account steward, enroll MFA and save the backup codes. Remove the invitation file after enrollment.')
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--renew',action='store_true',help='rotate certificate for the existing origin')
+    args=parser.parse_args()
+    os.umask(0o077)
+    sys.stdout.reconfigure(line_buffering=True)
+    prerequisites()
+    root=Path(ask('Private installation directory outside the checkout',str(DEFAULT))).expanduser().resolve()
+    require(not any(c in str(root) for c in ("'",'\n','\r','\\')), 'Choose a simpler directory name.')
+    require(HERE.parent not in [root,*root.parents] and root!=Path.home(),'Use a dedicated directory outside Git.')
+    root.mkdir(parents=True,exist_ok=True)
+    require(root.stat().st_uid==os.getuid() and root.stat().st_mode & 0o077==0,
+            'Use an owner-only directory (mode 700).')
+    require(not (root/'lock').is_symlink(), 'Unexpected lock symbolic link.')
+    with (root/'lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        setup(root,args.renew)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (EOFError,KeyboardInterrupt):
+        sys.exit('Setup interrupted. Rerun with the same directory.')
+    except (OSError,ValueError,KeyError,sqlite3.Error,subprocess.CalledProcessError) as error:
+        sys.exit(f'Setup stopped: {error}. Correct the problem and rerun with the same directory.')

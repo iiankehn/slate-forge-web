@@ -6,42 +6,40 @@ Provisional roles are writer and Space steward. A steward can invite writers int
 
 Before a schema change require a verified offline backup and a restore drill. There is no migration or automatic database creation on startup. Later work includes additional Spaces and document management, scheduled notices, independent recovery notifications and operational monitoring.
 
-## Isolated Linux evaluation
+## Guided Linux setup
 
-Use a dedicated private Linux VM with Docker Engine and Compose v2. Provision a stable HTTPS name and an externally managed, trusted certificate with that name. This build only publishes on loopback. For remote access use a private tunnel preserving the name, port and TLS connection. Never expose the container directly. Use a dedicated origin with no other web apps. Keep the VM clock synchronized.
+From the checkout run `python3 server/setup.py` as a regular user. Use a Linux host of your choice with Python 3.10+, OpenSSL, synchronized time, a local Docker Engine with BuildKit and Compose v2. No domain is required. The installer can offer Ubuntu 24.04 distribution packages on a clean machine. It asks before using sudo and never changes Docker group membership. Existing Docker installations are left alone. For other distributions follow [Docker’s installation guide](https://docs.docker.com/engine/install/).
 
-Create three separate, private directories outside the checkout. The data and backup directories must be writable by the non-root service UID (default 1000). The certificate directory contains readable fullchain.pem and key.pem. Save a protected Compose environment file outside Git, for example:
+1. Choose a dedicated private directory outside Git. The default is `~/.local/share/forge-server`. Keep its entire contents protected. Rerun setup with the same directory to resume or restart. Setup reuses the installed image and data. It is not a software updater.
+2. Press Enter for a self-signed server certificate. The default interface is loopback for local use or a private tunnel. To connect from other devices, enter a stable private IPv4 address assigned to the server. Restrict access to trusted clients at the network boundary. Docker published ports can bypass host firewall rules.
+3. Accept the IP as the client address or enter the hostname clients already resolve to that interface. Choose an unused port. Check the exact HTTPS URL before confirming. Never change the origin in place. Browser drafts and account storage are bound to that address.
+4. For self-signed HTTPS, follow the trust steps below. Then open the verified address. Read the file named `steward-invitation` privately on the host. Use the final token under **Accept invitation** with the account **steward** and a new password. Enroll TOTP, save the backup codes separately and confirm one code. Remove the invitation file after enrollment. Wait for a fresh authenticator code before signing in. Invitations expire after 24 hours. Setup never resets an existing account or reprints the token.
 
-```
-ORIGIN=https://forge.example:8443
-PORT=8443
-INSTALLATION=replace-with-output-of-openssl-rand-hex-16
-STATE_DIR=/srv/forge/state
-BACKUP_DIR=/srv/forge/backup
-TLS_DIR=/srv/forge/certs
-```
+Manage Studio issues invitations for named writers. A second TOTP authenticator is optional. Password plus one unused backup code allows enrollment only, revokes sessions and records an account notice. No SMS or email fallback. Recovery cannot replace a lost password.
 
-From server/ run the following with the actual environment file. Only initialize deliberately empty storage. The single-use invitation is sensitive. Deliver invitations privately. They expire after 24 hours.
+### Trust the local certificate
 
-```
-docker compose --env-file /srv/forge/config build
-docker compose --env-file /srv/forge/config run --rm -T forge init
-docker compose --env-file /srv/forge/config up -d
-```
+Copy **only** `forge-public.crt` from the installation directory to the client over a trusted channel. Compare the SHA-256 fingerprint with the one shown on the server using `openssl x509 -in forge-public.crt -noout -fingerprint -sha256`. Never distribute the key, invitation, entire TLS folder or installation directory. Do not proceed through browser warnings.
 
-Open the configured URL and accept the invitation as steward. Set a unique password, enroll TOTP and save the recovery codes separately. Confirming one code consumes it. Wait for a fresh authenticator code before signing in. Manage Studio issues invitations for named writers. A second TOTP authenticator is optional. Password plus one unused backup code allows enrollment only, revokes sessions and records an account notice. No SMS or email fallback. Recovery cannot replace a lost password.
+For Linux Chromium with an existing NSS profile, close Chromium and use `certutil -A -d sql:"$HOME/.pki/nssdb" -n "Forge Server" -t "P,," -i forge-public.crt` if this is the profile’s NSS database. The P flag trusts this exact peer. For other clients, use their certificate manager to trust this specific TLS server certificate only. If a client cannot trust an individual server certificate, use the publicly trusted option. A local certificate lasts one year. Run `python3 server/setup.py --renew` before expiry and repeat the fingerprint and trust steps for the replacement certificate. Schedule a maintenance window for the restart.
+
+### Optional Let’s Encrypt
+
+Choose option 2 only if you control public DNS for a registered hostname. Install [Certbot](https://certbot.eff.org/) on the host first. Allow outbound HTTPS and arrange private resolution to the chosen interface. Certificate names are public. Confirm the request when prompted, then follow Certbot’s instructions to publish and verify the TXT record. Manual DNS verification needs no public web listener. The installer neither edits DNS nor requests firewall changes. It never falls back to a self-signed certificate if the order fails.
+
+Renewal is manual. Set a reminder at least 30 days before the displayed expiry, run `python3 server/setup.py --renew`, choose the same directory and complete Certbot’s DNS prompts. Verify the new expiry. Keep the ACME account files private. If issuance fails, correct the DNS or Certbot issue before retrying.
 
 ## Recovery drill
 
-Keep host volumes encrypted. The database includes password hashes, authenticator secrets and draft keys. Treat the protected configuration, certificate renewal configuration, data backup and checksum as a recovery set. The checksum detects corruption and does not authenticate untrusted backups. Keep a separate offline copy. Never share writable storage between instances. Stop the sole writer and use an empty backup directory for each snapshot.
+From server/ set INSTALL to the setup directory and RESTORED to a protected recovery copy of its configuration, keys and metadata. Adjust the absolute bind paths in the copied compose.env for the new host. Preserve the identity and URL. Keep host volumes encrypted. The database includes password hashes, authenticator secrets and draft keys. Treat the protected configuration, certificate renewal configuration, data backup and checksum as a recovery set. The checksum detects corruption and does not authenticate untrusted backups. Keep a separate offline copy. Never share writable storage between instances. Stop the sole writer and use an empty backup directory for each snapshot.
 
 ```
-docker compose --env-file /srv/forge/config down
-docker compose --env-file /srv/forge/config run --rm -T forge backup
+docker compose --env-file "$INSTALL/compose.env" down
+docker compose --env-file "$INSTALL/compose.env" run --rm -T forge backup
 # On a clean instance with identical origin and installation ID,
 # point STATE_DIR at an empty directory and BACKUP_DIR at the saved pair.
-docker compose --env-file /srv/forge/restored run --rm -T forge restore
-docker compose --env-file /srv/forge/restored up -d
+docker compose --env-file "$RESTORED/compose.env" run --rm -T forge restore
+docker compose --env-file "$RESTORED/compose.env" up -d
 ```
 
 Verify the instance identity, grants and revisions before admitting writers. Restore never replaces an existing database. Sessions and leases do not survive a restart. A rollback can invalidate draft history. Retain the prior volume. Never migrate, reset storage or initialize on a missing mount to resolve a startup failure.
