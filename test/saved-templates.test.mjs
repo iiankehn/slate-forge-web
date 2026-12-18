@@ -7,3 +7,29 @@ test('template names stay text, rename preserves content/layout and use receives
 test('Escape cancels only the rename and leaves the parent view open',()=>{const f=fixture();try{f.button('Rename').click();f.document.querySelector('input').value='Changed';let escaped=0;f.document.body.addEventListener('keydown',()=>escaped++);const event=new f.dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});f.document.querySelector('input').dispatchEvent(event);assert.equal(event.defaultPrevented,true);assert.equal(escaped,0);assert.equal(f.template.title,'<img src=x onerror=alert(1)>');assert.equal(f.document.querySelector('form'),null)}finally{f.done()}});
 test('deleting the final template retains keyboard focus on the empty list',()=>{const f=fixture();try{f.button('Delete').click();assert.equal(f.items.length,0);assert.equal(f.document.activeElement.textContent,'No saved templates yet.')}finally{f.done()}});
 test('a rejected rename keeps the entered name available instead of silently discarding it',()=>{const dom=new JSDOM('<div></div>'),document=dom.window.document,template={title:'Letter'},container=document.querySelector('div');try{renderSavedTemplates(container,{templates:()=>[template],onCreate(){},onDelete(){return false},onRename(){return false}});[...container.querySelectorAll('button')].find(b=>b.textContent==='Rename').click();const input=container.querySelector('input');input.value='New name';container.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));assert.equal(container.querySelector('input'),input);assert.equal(input.value,'New name');assert.equal(template.title,'Letter')}finally{dom.window.close()}});
+
+import {commitTemplate} from '../src/template-editor.mjs';
+test('template commits bind to the original template and workspace across a pending flush',async()=>{
+ const source={title:'Letter',layout:{font:'Georgia'},content:{type:'doc'}};
+ const owner={templates:[source],docs:[{title:'Existing'}]},original=structuredClone(owner);
+ let active=true,writes=0;
+ const options={owner,source,content:{type:'doc',content:[]},writer:{save(){writes++}},valid:()=>active,flush:async()=>{active=false}};
+ await assert.rejects(commitTemplate(options),/changed/);
+ active=true;
+ await assert.rejects(commitTemplate({...options,source:structuredClone(source),flush:async()=>{}}),/changed/);
+ assert.equal(writes,0);assert.deepEqual(owner,original);
+});
+test('a template save snapshots the draft and publishes only after durable success',async()=>{
+ const source={title:'Original',layout:{margin:12},content:{value:'old'}};
+ const owner={templates:[source],docs:[{title:'Old document'}]},original=structuredClone(owner);
+ const options={owner,source,content:{value:'new'},valid:()=>true,flush:async()=>{}};
+ await assert.rejects(commitTemplate({...options,writer:{save:async()=>{throw Error('Failed')}}}),/Failed/);
+ assert.deepEqual(owner,original);
+ const pending=commitTemplate({...options,writer:{save:async snapshot=>{
+  assert.deepEqual(owner,original);assert.equal(snapshot.templates[0].content.value,'new');
+ }}});
+ options.content.value='late';
+ await pending;
+ assert.equal(owner.templates[0].content.value,'new');assert.deepEqual(owner.docs,original.docs);
+ assert.deepEqual(source,original.templates[0]);
+});
