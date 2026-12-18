@@ -1,3 +1,4 @@
+import {redactionBarBytes,REDACTION_BAR_LABEL,REDACTION_BAR_WIDTH,REDACTION_BAR_HEIGHT} from './redaction-bar.mjs';
 import {nativePageMargin} from './page-margins.mjs';
 import {nestedWordSectionPlan} from './word-section-plan.mjs';
 import {paperDimensions} from './paper-sizes.mjs';
@@ -35,6 +36,9 @@ export function docxRunProperties(marks=[],ctx={}){
 function runs(nodes=[],ctx){return nodes.flatMap(n=>{
   if(n.type==='commentAnchor'){const entry=ctx.commentRanges.get(reviewAttrs(n.attrs).id);return entry?[new TextRun({children:[new CommentReference(entry.id)]})]:[]}
   if(n.type==='footnote'){const id=++ctx.referenceCounters.noteIndex;ctx.footnotes[id]={children:noteText(n.attrs?.text).split('\n').map(text=>new Paragraph({children:[new TextRun({text,font:ctx.font,size:20})]}))};return [new FootnoteReferenceRun(id)]}
+  if(n.type==='redactionBar')return [new ImageRun({type:'png',data:redactionBarBytes(),
+   transformation:{width:REDACTION_BAR_WIDTH,height:REDACTION_BAR_HEIGHT},
+   altText:{title:REDACTION_BAR_LABEL,description:REDACTION_BAR_LABEL,name:'SlateForgeRedaction'}})];
   if(n.type==='hardBreak')return [new TextRun({break:1})];
   if(n.type!=='text')return [];
   const marks=n.marks||[],props={text:n.text,...docxRunProperties(marks,ctx)},format=marks.find(m=>m.type==='formatChange');if(format){const before=formatAttrs(format.attrs);const oldLink=before.before.find(m=>m.type==='link')?.attrs?.href,newLink=formattingSnapshot(marks).find(m=>m.type==='link')?.attrs?.href;if(oldLink!==newLink)throw Error('Accept or reject tracked link-target changes before DOCX export, or use HTML.');props.revision={...docxRunProperties(before.before,ctx),id:ctx.referenceCounters.changeIndex++,author:before.author,date:before.date}}

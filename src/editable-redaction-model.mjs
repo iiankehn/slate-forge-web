@@ -6,7 +6,7 @@ import {normalizeImageDesign,normalizeTableDesign} from './object-design.mjs';
 import {sectionAttrs} from './sections.mjs';
 import {normalizeScene} from './design-model.mjs';
 export const EDITABLE_REDACTION_LIMITS=Object.freeze({nodes:30000,text:1000000,media:100,sourceBytes:40000000});
-const leaves=new Set(['image','designCanvas','hardBreak','horizontalRule','pageBreak','tableOfContents']);
+const leaves=new Set(['image','designCanvas','hardBreak','horizontalRule','pageBreak','tableOfContents','redactionBar']);
 const containers=new Set(['doc','paragraph','heading','blockquote','bulletList','orderedList','listItem','codeBlock','table','tableRow','tableCell','tableHeader','columnSection']);
 const p=text=>({type:'paragraph',content:[{type:'text',text}]});
 const inline=text=>({type:'text',text:String(text||'')});
@@ -18,6 +18,7 @@ export async function prepareEditableSharingDocument(input,settings,{image,scene
  const final=finalDocumentJSON(input);let nodes=0,text=0,media=0;
  function check(){if(signal?.aborted)throw new DOMException('Sharing copy cancelled.','AbortError');if(++nodes>EDITABLE_REDACTION_LIMITS.nodes)throw Error('The editable sharing copy exceeds 30,000 nodes.');}
  async function clean(node){check();if(!node)return null;const type=node.type,a=node.attrs||{};
+  if(type==='redactionBar')return {type};
   if(type==='footnote'){const value=String(a.text||'').replace(/\u0000/g,'').slice(0,4000);text+=value.length;if(text>EDITABLE_REDACTION_LIMITS.text)throw Error('The editable sharing copy exceeds one million text characters.');return inline('[Note: '+value+']')}
   if(type==='tableOfContents')return {type,attrs:{title:String(a.title||'Contents').slice(0,80),startDepth:Math.round(bounded(a.startDepth,1,6,1)),depth:Math.round(bounded(a.depth,1,6,3)),entries:[]}};
   if(type==='text'){const value=String(node.text||'');text+=value.length;if(text>EDITABLE_REDACTION_LIMITS.text)throw Error('The editable sharing copy exceeds one million text characters.');if(!value)return null;return {type:'text',text:value,marks:formattingSnapshot(node.marks||[]).filter(m=>m.type!=='link')}}
@@ -36,9 +37,18 @@ export async function prepareEditableSharingDocument(input,settings,{image,scene
 }
 export function sharingNodeSize(node){return node.type==='text'?node.text.length:leaves.has(node.type)?1:2+(node.content||[]).reduce((sum,n)=>sum+sharingNodeSize(n),0)}
 export function redactSharingRange(input,from,to){const max=(input.content||[]).reduce((sum,n)=>sum+sharingNodeSize(n),0);if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<=from||to>max)throw Error('Select text or an object in the sharing copy.');let changed=false,inserted=false;
- function walk(node,pos){const end=pos+sharingNodeSize(node);if(end<=from||pos>=to)return structuredClone(node);if(node.type==='text'){const start=Math.max(0,from-pos),stop=Math.min(node.text.length,to-pos),before=node.text.slice(0,start),after=node.text.slice(stop);if(stop<=start)return structuredClone(node);changed=true;const marker=inserted?'':'[REDACTED]';inserted=true;const value=before+marker+after;return value?{...structuredClone(node),text:value}:null}
+ function walk(node,pos,parentType){const end=pos+sharingNodeSize(node);if(end<=from||pos>=to)return structuredClone(node);
+  if(node.type==='text'){
+   const start=Math.max(0,from-pos),stop=Math.min(node.text.length,to-pos);
+   if(stop<=start)return structuredClone(node);
+   changed=true;
+   const slice=text=>text?{...structuredClone(node),text}:null;
+   const marker=inserted?null:parentType==='codeBlock'?inline('[REDACTED]'):{type:'redactionBar'};
+   inserted=true;
+   return [slice(node.text.slice(0,start)),marker,slice(node.text.slice(stop))].filter(Boolean);
+  }
   if(node.type==='image'||node.type==='designCanvas'||node.type==='tableOfContents'){changed=true;return p('[REDACTED OBJECT]')}
-  let at=pos+(node.type==='doc'?0:1);const content=[];for(const child of node.content||[]){const value=walk(child,at);at+=sharingNodeSize(child);if(value)content.push(value)}return {...structuredClone(node),...(containers.has(node.type)?{content}:{})};
+  let at=pos+(node.type==='doc'?0:1);const content=[];for(const child of node.content||[]){const value=walk(child,at,node.type);at+=sharingNodeSize(child);if(value)content.push(...(Array.isArray(value)?value:[value]))}return {...structuredClone(node),...(containers.has(node.type)?{content}:{})};
  }
  const doc=walk(input,0);if(!changed)throw Error('The selected range contains no removable text or object.');return rebuildSharingContents(doc);
 }
