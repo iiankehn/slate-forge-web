@@ -1,0 +1,28 @@
+services:
+  forge:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    user: "${FORGE_UID:-1000}:${FORGE_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${PORT:-8443}:8443"
+    environment:
+      ORIGIN: ${ORIGIN:?Set the trusted HTTPS origin}
+      INSTALLATION: ${INSTALLATION:?Set a persistent installation identifier}
+    volumes:
+      - type: bind
+        source: ${STATE_DIR:?Set the state directory}
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${TLS_DIR:?Set the certificate directory}
+        target: /tls
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_DIR:?Set the backup directory}
+        target: /backup
+        bind: {create_host_path: false}

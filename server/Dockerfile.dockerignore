@@ -1,0 +1,9 @@
+**
+!package*.json
+!src/
+!src/**
+!server/
+!server/*.mjs
+!server/*.css
+!server/*.html
+!server/package*.json

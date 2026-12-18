@@ -1,0 +1,7 @@
+*{box-sizing:border-box}body{margin:auto;background:#edf2f5;color:#15293b;font:1rem/1.5 system-ui}header{background:#15293b;color:white;font-weight:bold;padding:1rem 5vw}
+main{margin:2rem auto;width:min(94%,64rem)}section{padding:clamp(1rem,4vw,3rem);background:white;border-radius:1rem}
+button,input{font:inherit;padding:.6rem .8rem;border:1px solid #456472;border-radius:.45rem;margin:.25rem;max-width:100%}
+button,summary{cursor:pointer}button{background:#124e51;color:white}button:disabled{background:#536470;cursor:default}
+label,input{display:block}label,details{margin:1rem 0}code{overflow-wrap:anywhere}pre{overflow:auto}
+#status{color:#842911;font-weight:600}.tiptap{padding:1rem;min-height:48vh;border:1px solid #81949f;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #ab4500;outline-offset:2px}table{border-collapse:collapse}td,th{border:1px solid;padding:.25rem}

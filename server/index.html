@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Slate Forge Server</title><link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
+<body><header>Slate Forge Server · Preview</header><main>
+<p id="status" role="status"></p>
+<section id="auth" hidden><h1>Sign in</h1>
+<form id="signin"><label>Account<input name="name" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<label>Authenticator or backup code<input name="code" autocomplete="one-time-code"></label>
+<button value="login">Sign in</button><button value="recover">Recover with backup code</button>
+<details><summary>Accept invitation</summary><p>Enter your account and a new password of at least 14 characters above.</p>
+<label>Invitation<input name="invite" type="password"></label><button value="setup">Set up MFA</button></details></form></section>
+<section id="setup" hidden><h1>Enroll authenticator</h1><p>Enter this setup key in your authenticator app (time-based, six digits).</p><code id="secret"></code>
+<form id="verify"><div id="recovery"><p>Save these one-time recovery codes privately. Confirm one below to activate the others. The confirmation code is consumed.</p><pre id="codes"></pre><label>Saved code<input name="savedCode"></label></div>
+<label>New authenticator code<input name="code" required></label><button>Confirm MFA</button></form></section>
+<section id="home" hidden><h1 id="who"></h1><p id="notice"></p>
+<button id="privateDoc">My private document</button><button id="shared">Studio · Shared document</button>
+<details id="admin"><summary>Manage Studio</summary><label>Writer account<input id="writer"></label><button id="invite">Invite writer</button>
+<button id="remove">Remove access</button><button id="grant">Restore access</button><button id="policy"></button><p><code id="invitation"></code></p></details>
+<button id="second">Add or replace second authenticator</button><button id="logout">Sign out</button></section>
+<section id="writing" hidden><h1 id="title"></h1><div id="toolbar" role="group" aria-label="Formatting"></div>
+<button id="sync">Save to server</button><button id="download">Export saved HTML</button><button id="closeDoc">Close document</button>
+<p id="progress" role="status"></p><div id="editor"></div></section>
+</main></body></html>

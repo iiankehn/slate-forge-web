@@ -1,0 +1,85 @@
+import {DatabaseSync} from 'node:sqlite';
+import {randomBytes,createHash} from 'node:crypto';
+import {statSync,statfsSync,existsSync,readFileSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync} from 'node:fs';
+import {join} from 'node:path';
+export const token=()=>randomBytes(32).toString('base64url');
+export const hash=value=>createHash('sha256').update(value).digest('hex');
+export const blank=JSON.stringify({type:'doc',content:[{type:'paragraph'}]});
+export function check(condition,status=403,message='Access denied'){
+ if(!condition)throw Object.assign(new Error(message),{status});
+}
+export function config({DATA='/data',ORIGIN,INSTALLATION}=process.env){
+ const url=new URL(ORIGIN);
+ check(url.origin===ORIGIN&&url.protocol==='https:'&&/^[a-zA-Z0-9_-]{16,80}$/.test(INSTALLATION||''),503,'Invalid configuration');
+ return {dir:DATA,path:join(DATA,'forge.sqlite'),origin:ORIGIN,id:INSTALLATION};
+}
+function identity(path){
+ const {ino,dev}=statSync(path,{bigint:true});
+ return dev+'-'+ino;
+}
+export function initialize(c){
+ check(!existsSync(c.path),409,'Already provisioned');
+ const file=c.path+'.initial';
+ closeSync(openSync(file,'wx',0o600));
+ const db=new DatabaseSync(file),invite=token();
+ db.exec(`BEGIN;
+ CREATE TABLE settings(id TEXT PRIMARY KEY,origin TEXT,allowExport INTEGER);
+ CREATE TABLE accounts(name TEXT PRIMARY KEY,steward INTEGER,granted INTEGER,invite TEXT,until INTEGER,
+ salt TEXT,password TEXT,secret TEXT,step INTEGER,second TEXT,secondStep INTEGER,codes TEXT,draftKey TEXT,notice TEXT);
+ CREATE TABLE docs(id TEXT PRIMARY KEY,owner TEXT REFERENCES accounts(name),rev INTEGER,body TEXT,
+ lease TEXT,holder TEXT,expires INTEGER,receipt TEXT);
+ PRAGMA user_version=1;`);
+ db.prepare('INSERT INTO settings VALUES(?,?,1)').run(c.id,c.origin);
+ db.prepare('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,1,0,?,?)').run('steward',hash(invite),Date.now()+86400000);
+ db.prepare("INSERT INTO docs(id,rev,body) VALUES('shared',0,?)").run(blank);
+ db.exec('COMMIT');
+ db.close();
+ linkSync(file,c.path);unlinkSync(file);
+ return invite;
+}
+export function connect(c,readonly=false){
+ const initial=identity(c.path);
+ const db=new DatabaseSync(c.path,{readOnly:readonly});
+ const get=(sql,...args)=>db.prepare(sql).get(...args);
+ const run=(sql,...args)=>db.prepare(sql).run(...args);
+ function guard(){
+  check(identity(c.path)===initial&&get('PRAGMA user_version').user_version===1&&
+   get('SELECT 1 FROM settings WHERE id=? AND origin=?',c.id,c.origin),503,'Storage mismatch');
+ }
+ try{
+  guard();
+  check(get('PRAGMA integrity_check').integrity_check==='ok'&&!get('PRAGMA foreign_key_check'),503,'Storage damaged');
+  if(!readonly)db.exec('PRAGMA synchronous=FULL; UPDATE docs SET lease=NULL,holder=NULL,expires=NULL');
+ }catch(e){db.close();throw e}
+ function transaction(fn){
+  guard();db.exec('BEGIN IMMEDIATE');
+  try{const result=fn();guard();db.exec('COMMIT');return result}
+  catch(e){db.exec('ROLLBACK');throw e}
+ }
+ function space(){
+  const {bavail,blocks}=statfsSync(c.path);
+  check(blocks>0,503,'Storage unavailable');
+  return 100*bavail/blocks;
+ }
+ return {db,get,run,transaction,space};
+}
+export function snapshot(c,destination,restore=false){
+ const source=restore?destination:c.path,target=restore?c.path:destination;
+ check(!existsSync(target)&&!existsSync(source+'-wal')&&!existsSync(source+'-journal'),409,'Use stopped storage and an empty destination');
+ const copy={...c,path:source},s=connect(copy,true);
+ try{
+  const digest=hash(readFileSync(source));
+  if(restore)check(readFileSync(source+'.sha256','utf8')===digest,409,'Checksum mismatch');
+  const tmp=target+'.partial';
+  s.run('VACUUM INTO ?',tmp);
+  const verified=connect({...c,path:tmp},true);
+  try{
+   for(const table of ['settings','accounts','docs']){
+    const rows=db=>db.prepare('SELECT * FROM '+table+' ORDER BY 1').all();
+    check(JSON.stringify(rows(s.db))===JSON.stringify(rows(verified.db)),500,'Verification failed');
+   }
+  }finally{verified.db.close()}
+  if(!restore)writeFileSync(target+'.sha256',hash(readFileSync(tmp)),{flag:'wx',mode:0o600});
+  linkSync(tmp,target);unlinkSync(tmp);
+ }finally{s.db.close()}
+}
