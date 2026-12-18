@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test';
+
+test('footer zoom and selected text commands leave native contexts available',async({page,isMobile})=>{
+ await page.goto('./');
+ const root=page.locator('#document-content');
+ await expect(root).toBeAttached();
+ if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();
+ if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();
+ await root.focus();
+ expect(await root.evaluate(el=>el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2})))).toBe(true);
+ await root.fill('Everyday writing');
+ const stats=page.locator('#stats'),zoom=page.locator('#zoomLabel');
+ await expect(stats).toContainText('2 words');
+ for(const item of [stats,zoom])await expect(item).toBeInViewport({ratio:1});
+ await stats.click();await expect(page.locator('#dialogTitle')).toHaveText('Word count');await page.locator('#closeDialog').click();
+ if(isMobile)await zoom.tap();else await zoom.press('Enter');
+ const options=page.locator('#zoomOptions');
+ await options.locator('[data-step="10"]').click();
+ await expect(zoom).toHaveText('110%');
+ await options.locator('[data-fit]').click();await expect(zoom).toContainText('Fit');
+ await options.locator('[data-step="0"]').click();await expect(zoom).toHaveText('100%');
+ await page.keyboard.press('Escape');await expect(options).toBeHidden();
+ await root.focus();await page.keyboard.press('ControlOrMeta+a');
+ const menu=page.getByRole('menu',{name:'Writing commands'});
+ const native=await root.evaluate(el=>{
+  const rect=getSelection().getRangeAt(0).getBoundingClientRect();
+  const check=(target,props)=>target.dispatchEvent(new PointerEvent('contextmenu',{bubbles:true,cancelable:true,button:2,clientX:rect.left+2,clientY:rect.top+2,...props}));
+  return [check(el,{shiftKey:true}),check(el,{pointerType:'touch'}),check(document.querySelector('#title'),{})];
+ });
+ expect(native).toEqual([true,true,true]);
+ if(!isMobile){
+  const point=await root.evaluate(()=>{const r=getSelection().getRangeAt(0).getBoundingClientRect();return [r.left+5,r.top+5]});
+  await page.mouse.click(...point,{button:'right'});
+  await expect(menu).toBeVisible();await page.keyboard.press('Escape');
+ }
+ await root.press('Shift+F10');await expect(menu).toBeVisible();
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');
+ await expect(menu.getByText('Bold')).toBeFocused();await page.keyboard.press('Enter');
+ await expect(root.locator('strong')).toHaveText('Everyday writing');
+ await expect(menu).toHaveCount(0);await expect(root).toBeFocused();
+});

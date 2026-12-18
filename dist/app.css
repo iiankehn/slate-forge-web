@@ -708,3 +708,21 @@ dialog.template-editor{width:min(760px,96vw);max-height:94dvh;padding:clamp(12px
 .template-editor .ProseMirror{padding:16px;min-height:25dvh;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .template-editor img{max-width:100%}
 .template-editor td,.template-editor th{border:1px solid var(--line);padding:4px}
+
+footer #stats,footer #zoomLabel{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px}
+footer #stats span{font-size:11px;font-weight:400}
+footer #zoomLabel{padding:2px 6px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#zoomOptions,.writing-context-menu{position:fixed;z-index:1000;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 5px 24px #0002}
+#zoomOptions{margin:0;inset:auto max(8px,env(safe-area-inset-right)) calc(52px + var(--app-safe-bottom,0px)) auto}
+#zoomOptions button{min-width:42px;min-height:42px}
+#zoomOptions [aria-pressed=true]{background:var(--selected)}
+.writing-context-menu{width:min(230px,95vw);max-height:95dvh;overflow:auto}
+.writing-context-menu button{display:block;width:100%;text-align:left;padding:8px 10px}
+.writing-context-menu small{display:block;border-top:1px solid var(--line);padding:6px}
+@media screen and (max-width:800px){
+ footer #stats span,footer #storageMode,footer .dot,footer #goalProgress{display:none}
+ .shell>main>footer{gap:4px;align-items:center;flex-wrap:wrap;padding-top:3px}
+ footer #stats,footer #zoomLabel{min-height:34px}
+ footer>span:last-child{margin-left:auto}
+}
+@media print{#zoomOptions,.writing-context-menu{display:none!important}}

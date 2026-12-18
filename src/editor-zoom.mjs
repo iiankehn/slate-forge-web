@@ -24,7 +24,14 @@ export class EditorZoom{
    percent=this.page.classList.contains('live-pages-enabled')?fitWidthPercent(available,this.page.offsetWidth):100;
   }
   this.percent=percent;this.page.style.zoom=String(percent/100);this.input.value=String(percent);this.input.setAttribute('aria-valuetext',(this.preference.mode==='fit'?'Fit width, ':'')+percent+' percent');
-  this.label.textContent=(this.preference.mode==='fit'?'Fit · ':'')+percent+'%';this.button?.setAttribute('aria-pressed',String(this.preference.mode==='fit'));this.onChange(percent);
+  this.label.textContent=(this.preference.mode==='fit'?'Fit · ':'')+percent+'%';this.label.setAttribute?.('aria-label','Document zoom options, '+this.label.textContent);
+  const options=this.label.ownerDocument?.getElementById('zoomOptions');
+  if(options){
+   options.querySelector('[data-step="-10"]').disabled=percent<=10;
+   options.querySelector('[data-step="10"]').disabled=percent>=200;
+   options.querySelector('[data-fit]').setAttribute('aria-pressed',String(this.preference.mode==='fit'));
+  }
+  this.button?.setAttribute('aria-pressed',String(this.preference.mode==='fit'));this.onChange(percent);
  }
  destroy(){this.dead=true;if(this.frame!==null)this.window.cancelAnimationFrame(this.frame);this.observer?.disconnect();this.window.removeEventListener('resize',this.onResize);this.input.removeEventListener('input',this.onInput)}
 }
