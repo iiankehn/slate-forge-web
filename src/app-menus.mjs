@@ -27,7 +27,8 @@ export const APP_MENUS=[
   ['Offline access…','offlineTools'],['App status…','appStatus'],['Install app…','installApp'],
   ['Getting started…','gettingStarted'],['Keyboard shortcuts…','shortcuts']]],
  ['Review',[
-  ['Read Aloud…','readAloud'],  ['Comments and tracked changes…','reviewTools'],['Comment on selection…','reviewTools:addComment'],['Redact selected text','redactSelection'],['Track changes settings…','reviewTools'],['Compare documents…','reviewTools:compareDocs'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact']]]
+  ['Read Aloud…','readAloud'],
+  ['Comments and tracked changes…','reviewTools'],['Comment on selection…','reviewTools:addComment'],['Redact selected text','redactSelection'],['Track changes settings…','reviewTools'],['Compare documents…','reviewTools:compareDocs'],['Redact & share PDF…','redact'],['Editable redacted copy…','editableRedact']]]
 ];
 // The catalog remains the source for command search. The ribbon presents a
 // smaller set of everyday tasks without duplicating editor controls or state.
@@ -35,7 +36,7 @@ export const RIBBON_TABS=[
  ['Home',[['Clipboard',[['Cut','clipboard:cut'],['Copy','clipboard:copy'],['Paste','clipboard:paste'],['Merge formatting','clipboard:merge'],['Text only','clipboard:text'],['Select all','selectAll']]],['Document',[['New','new']]],['Writing',[['Clear formatting','clearFormatting'],['Font settings','fontSettings'],['Find & replace','find'],['Link','link'],['Word count','stats']]]]],
  ['Insert',[['Add to your page',[['Image','insert:image'],['Table','insert:table'],['Link','link']]],['Structure',[['Page break','insert:pageBreak'],['Contents','insert:insertTOC'],['Footnote','insert:insertFootnote']]]]],
  ['Layout',[['Page',[['Page design','layout'],['Paragraph','paragraph'],['Sections & columns','productivity:insertColumnSection']]],['Output',[['Page preview','pagePreview'],['Print / PDF','export:print']]]]],
- ['Review',[['Review your writing',[['Comments & changes','reviewTools'],['Add comment','reviewTools:addComment'],['Compare','reviewTools:compareDocs']]],['Redaction',[['Redact text','redactSelection']]],['Finish',[['Document checks','documentChecks'],['Redact & share','redact'],['Editable redaction','editableRedact'],['Writing tools','writingTools']]]]],
+ ['Review',[['Review your writing',[['Read Aloud','readAloud'],['Comments & changes','reviewTools'],['Add comment','reviewTools:addComment'],['Compare','reviewTools:compareDocs']]],['Redaction',[['Redact text','redactSelection']]],['Finish',[['Document checks','documentChecks'],['Redact & share','redact'],['Editable redaction','editableRedact'],['Writing tools','writingTools']]]]],
  ['View',[['Workspace',[['Continuous','continuousEditing'],['Paged','pagedEditing'],['Focus','focus']]],['Comfort',[['Fit width','zoomFit'],['100%','zoomReset'],['Outline','outline']]],['Navigate',[['Go to page','goToPage'],['Previous page','previousPage'],['Next page','nextPage']]]]],
  ['Tools',[['Other file tools',[['PDF & forms','pdfTools'],['Scan & OCR','ocrTools'],['Drawing','designCanvas']]],['Reusable work',[['Text snippets','productivity'],['Design templates','productivity:openDesignTemplates']]],['Find',[['Command search','commands']]]]]
 ];

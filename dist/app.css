@@ -733,14 +733,36 @@ footer #zoomLabel{padding:2px 6px;white-space:nowrap;text-decoration:underline;t
  .personal-ribbon select{display:block;max-width:100%;width:100%;margin:6px 0}
  .personal-controls{display:flex;gap:6px;flex-wrap:wrap}
  .personal-controls button{min-height:40px;white-space:normal}
- body[data-ui-palette=contrast]{--hover:#282828;--selected:#303030;--chrome-ring:#ffea65}
- body[data-ui-palette=vision]{--hover:#e4efff;--selected:#ffdf89;--chrome-ring:#003f83}
+ body[data-theme-group]:not([data-theme-group=Standard]){--chrome-ring:var(--ink)}
+ body:is([data-theme-group=Bright],[data-theme-group=Custom]) :is(.app-header,.home-sidebar,.preview-chrome,.forge-ribbon){background:var(--panel)}
+ body:is([data-theme-group=Bright],[data-theme-group=Custom]) .preview-desk{background:var(--bg)}
  body[data-ui-palette=terracotta]{--hover:#ffdfcf;--selected:#ffd3bd}
- body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer,.app-header) :is(button,summary,select,input):focus-visible{outline:3px solid var(--chrome-ring)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--surface)}
- body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer) button:is([aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-current=true]):not([data-accent]){
+ body[data-theme-group]:not([data-theme-group=Standard]) :is(#applicationMenus,#workspaceHome,footer,.app-header) :is(button,summary,select,input):focus-visible{outline:3px solid var(--chrome-ring)!important;outline-offset:2px;box-shadow:0 0 0 2px var(--surface)}
+ body[data-theme-group]:not([data-theme-group=Standard]) :is(#applicationMenus,#workspaceHome,footer) button:is([aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-current=true]):not([data-accent]){
   background:var(--selected);color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;border-bottom:2px solid currentColor
  }
- body:is([data-ui-palette=contrast],[data-ui-palette=vision]) :is(#applicationMenus,#workspaceHome,footer) :is(select,button,input):disabled:not([data-accent]){
+ body[data-theme-group]:not([data-theme-group=Standard]) :is(#applicationMenus,#workspaceHome,footer) :is(select,button,input):disabled:not([data-accent]){
   opacity:1;color:var(--muted);background:var(--panel);outline:1px dashed var(--muted);outline-offset:-3px;cursor:not-allowed
  }
 }
+
+/* Leave room for touch targets in the first Review row. */
+@media screen{
+ .ribbon-commands:has([data-menu-action="readAloud"]){grid-template-rows:repeat(2,minmax(32px,auto))}
+ .ribbon-compact .ribbon-commands:has([data-menu-action="readAloud"]){grid-template-rows:minmax(32px,auto)}
+}
+.theme-pickers{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.theme-pickers>div{flex:1;min-width:98px;display:grid;gap:4px;align-content:start}
+.theme-pickers span{font:12px ui-monospace,monospace}
+:is(#settingsPanel,#firstVisit) .theme-pickers input[type=color]{width:100%;max-width:130px;min-height:38px;padding:3px;border:1px solid var(--ink);border-radius:6px}
+@media screen{
+ body[data-theme-group=Custom] :is(.app-header,.home-sidebar,.preview-chrome){box-shadow:inset 0 4px var(--main-choice)}
+ body[data-theme-group=Custom] :is(.preview-mode,.primary,.download-link),
+ body[data-theme-group=Custom] :is(#applicationMenus,#workspaceHome,footer) button:is([aria-selected=true],[aria-pressed=true],[aria-current=page],[aria-current=true]):not([data-accent]):enabled{
+  background:var(--chosen-accent)!important;color:var(--highlight-ink)!important;box-shadow:inset 0 0 0 1px var(--highlight-ink),0 0 0 1px var(--ink);filter:none
+ }
+ body[data-theme-group=Custom] .ribbon-tabs .app-menu-trigger[aria-selected=true]:after{background:currentColor}
+}
+/* Keep the single first-visit picker on one row above the accent swatches. */
+#firstVisit .theme-pickers:has([data-base-controls][hidden])>div:last-child{grid-template-columns:auto minmax(48px,1fr) auto;align-items:center;gap:8px}
+#firstVisit .theme-pickers label{margin:0}

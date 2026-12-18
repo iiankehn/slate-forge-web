@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-test('keyboard journeys and explicit local Read Aloud preserve writing and selection',async({page})=>{
+test('keyboard journeys and explicit local Read Aloud preserve writing and selection',async({page,isMobile})=>{
  await page.addInitScript(()=>{
   const local={name:'Device',lang:'en-US',localService:true};
   const synth=Object.assign(new EventTarget(),{
@@ -36,14 +36,22 @@ test('keyboard journeys and explicit local Read Aloud preserve writing and selec
  };
  const calls=()=>page.evaluate(()=>speechSynthesis.calls);
  const reader=page.locator('#localReader'),play=reader.getByRole('button',{name:'Play'});
- await open();await expect(play).toBeDisabled();await expect(reader).toContainText('No local voice');
+ const ribbon=page.locator('#applicationMenus');
+ await expect(page.locator('#ribbonMode')).toHaveValue('essentials');
+ const review=page.getByRole('tab',{name:'Review',exact:true});
+ if(isMobile)await review.tap();else await review.press('Enter');
+ const button=ribbon.getByRole('button',{name:'Read Aloud',exact:true});
+ await expect(button).toBeInViewport({ratio:0.99});
+ if(isMobile)await button.tap();else await button.press('Enter');
+ await expect(reader).toContainText('Selected text only');
+ await expect(play).toBeDisabled();await expect(reader).toContainText('No local voice');
  await page.evaluate(()=>speechSynthesis.install());
  await expect(play).toBeEnabled();expect(await calls()).toEqual([]);
  await play.press('Enter');await expect(reader.getByRole('button',{name:'Pause'})).toBeFocused();
  await page.keyboard.press('Enter');await expect(reader.getByRole('button',{name:'Resume'})).toBeFocused();
  await page.keyboard.press('Enter');await reader.getByRole('button',{name:'Stop'}).click();
  expect(await calls()).toEqual([[true,'Z'],'pause','resume','stop']);
- await page.keyboard.press('Escape');await expect(doc).toBeFocused();
+ await page.keyboard.press('Escape');await expect(reader).toBeHidden();if(!isMobile)await expect(button).toBeFocused();
  await doc.click();await expect.poll(()=>doc.evaluate(el=>[getSelection().isCollapsed,el.editor.state.selection.empty])).toEqual([true,true]);await open();await play.click();
  await page.keyboard.press('Escape');
  await expect.poll(calls).toEqual([[true,'Z'],'pause','resume','stop',[true,'Public wordsZ'],'stop']);
