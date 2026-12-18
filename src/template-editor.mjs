@@ -50,7 +50,12 @@ export function editTemplate({source,extensions,commit,refresh}){
  try{
   draft=new Editor({element:find('[data-content]'),extensions,content:structuredClone(source.content),enableContentCheck:true,
    onContentError:({error})=>{throw error},
-   editorProps:{attributes:{role:'textbox','aria-label':'Template content','aria-multiline':'true'},handleDrop:()=>true,handlePaste:(_,event)=>!!event.clipboardData?.files.length},
+   editorProps:{attributes:{role:'textbox','aria-label':'Template content','aria-multiline':'true'},handleKeyDown:(_,event)=>{
+    if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='a'){
+     event.preventDefault();return draft.commands.selectAll();
+    }
+    return false;
+   },handleDrop:()=>true,handlePaste:(_,event)=>!!event.clipboardData?.files.length},
    onUpdate:()=>{changed=true;status.textContent='Unsaved template changes'}});
  }catch{dialog.remove();throw Error('Cannot open this template safely. The original is unchanged.')}
  for(const [label,command] of [['Bold','toggleBold'],['Italic','toggleItalic'],['Underline','toggleUnderline'],['Undo','undo'],['Redo','redo']]){

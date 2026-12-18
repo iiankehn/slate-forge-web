@@ -37,7 +37,7 @@ test('File edits only the selected saved template and keeps earlier documents in
  await expect(draft).toBeFocused();
  const before=await workspace(page);
  await draft.fill('Revision');
- await draft.press('Control+a');await page.locator('.template-editor').getByRole('button',{name:'Bold',exact:true}).click();
+ await draft.press('Control+a');await expect.poll(()=>page.evaluate(()=>getSelection().toString().trim())).toBe('Revision');await page.locator('.template-editor').getByRole('button',{name:'Bold',exact:true}).click();
  await draft.press('Control+s');
  await expect(draft).toHaveCount(0);
  const revised=await workspace(page);
