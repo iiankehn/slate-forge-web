@@ -694,6 +694,3 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
  .forge-ribbon .ribbon-tabs{grid-column:2/-1;padding:0 3px}
 }
 #firstVisit .preview-paper p{color:inherit}
-
-/* Redaction marks are visible annotations until a sharing copy is made. */
-@media screen{.redaction-pending{outline:1px dashed currentColor;outline-offset:1px;text-decoration:underline dotted;text-underline-offset:3px}}

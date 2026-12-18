@@ -30,7 +30,6 @@ const paths={
  'documentChecks':'M5 2h14v20H5zM8 12l3 3 6-7',
  'redact':'M4 2h16v20H4zM7 7h10M7 11h10M7 15h6',
  'redactSelection':'M4 6h16M4 12h16v4H4zM4 20h16',
- 'reviewStagedRedactions':'M5 2h14v20H5zM8 13l3 3 5-6',
  'editableRedact':'M4 2h16v20H4zM7 7h10M7 11h5M13 19l7-7 2 2-7 7z',
  'writingTools':'M3 19 17 5l3 3L6 22H3zM15 7l3 3',
  'continuousEditing':'M5 1h14v22H5zM8 6h8M8 11h8M8 16h8',

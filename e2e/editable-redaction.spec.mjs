@@ -15,60 +15,131 @@ test('translucent editable ODT canvas groups are explicitly refused while saniti
 test('actual LibreOffice rectangle/ellipse/line group survives native download, reopen and saved reload',async({page},testInfo)=>{await start(page);await open(page,'test/fixtures/odt-opaque-shape-groups-libreoffice-resaved.odt');await expect(page.locator('#document-content .forge-design')).toHaveCount(1);await menu(page,'export');await page.locator('#odtNativeDesigns').check();await page.locator('#odtExport').click();const native=await download(page,testInfo,'odt'),xml=strFromU8(unzipSync(native.bytes)['content.xml']);expect((xml.match(/<draw:g /g)||[]).length).toBe(2);expect(xml).toContain('<draw:ellipse');await page.locator('#closeDialog').click();await open(page,native.path);await menu(page,'saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await expect(page.locator('#workspaceHome')).toBeAttached();if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();await expect(page.locator('#workspaceHome')).toBeHidden();await menu(page,'export');await page.locator('#htmlExport').click();const saved=await download(page,testInfo,'html'),scene=decodeScene(Buffer.from(saved.bytes).toString('utf8').match(/data-forge-design="([^"]+)"/)[1]);expect(scene.objects.map(o=>o.type)).toEqual(['rect','ellipse','line','rect']);expect(scene.objects[0].group).toBeTruthy();expect(scene.objects[1].group).toBe(scene.objects[0].group);expect(scene.objects[2].group).toBe(scene.objects[0].group);expect(scene.objects[3].group).toBe('')});
 test('actual heterogeneous ODT groups remain native editable content after browser download and reopen',async({page},testInfo)=>{await start(page);await open(page,'test/fixtures/odt-heterogeneous-baked-groups-libreoffice-resaved.odt');await expect(page.locator('#document-content .forge-design')).toHaveCount(1);await menu(page,'export');await page.locator('#odtNativeDesigns').check();await page.locator('#odtExport').click();const native=await download(page,testInfo,'odt'),files=unzipSync(native.bytes),xml=strFromU8(files['content.xml']);expect((xml.match(/<draw:g /g)||[]).length).toBe(5);expect(xml).toContain('<draw:text-box>');expect(xml).toContain('<draw:image');expect(xml).toContain('<draw:polyline');expect(Object.keys(files).some(p=>p.startsWith('SlateForge/'))).toBe(false);await page.locator('#closeDialog').click();await open(page,native.path);await menu(page,'export');await page.locator('#htmlExport').click();const copy=await download(page,testInfo,'html'),scene=decodeScene(Buffer.from(copy.bytes).toString('utf8').match(/data-forge-design="([^"]+)"/)[1]);expect(scene.objects).toHaveLength(24);expect(scene.objects.slice(0,7).map(o=>o.type)).toEqual(['rect','ellipse','text','image','image','path','line']);for(let i=0;i<3;i++){expect(scene.objects[i*7+2].text).toBe('Group '+String.fromCharCode(65+i)+' editable text');expect(scene.objects.slice(i*7,i*7+7).every(o=>o.group===scene.objects[i*7].group&&o.group)).toBe(true)}expect(scene.objects[23].group).toBe('');expect(scene.objects[16].rotation).toBeCloseTo(6.9,1)});
 
-test('Redact text marks the editor selection without a dialog and removes it from reviewed downloads',async({page},testInfo)=>{
+const selectionSecret='PRIVATE_SENTINEL_413';
+async function selectSecondLine(editor){
+ await editor.evaluate(el=>{
+  const editor=el.editor;
+  const start=editor.state.doc.child(0).nodeSize+1;
+  editor.view.focus();
+  editor.commands.setTextSelection({from:start,to:start+editor.state.doc.child(1).textContent.length});
+ });
+ await expect.poll(()=>editor.evaluate(el=>el.editor.state.doc.textBetween(el.editor.state.selection.from,el.editor.state.selection.to))).toBe(selectionSecret);
+}
+async function seedRedactionDocument(page){
  await start(page);
  const editor=page.locator('#document-content');
- await editor.fill('Keep before PRIVATE_SENTINEL_413 keep after');
+ // The source contains the same sentinel in its title and link metadata.
+ await page.locator('#title').fill(selectionSecret);
+ await editor.evaluate((el,secret)=>{
+  el.editor.commands.setContent({type:'doc',content:[
+   {type:'paragraph',content:[{type:'text',text:'Keep this line',marks:[{type:'link',attrs:{href:'https://example.com/'+secret}}]}]},
+   {type:'paragraph',content:[{type:'text',text:secret}]},
+  ]});
+  el.editor.commands.setTextSelection(1);
+ },selectionSecret);
+ await menu(page,'saveNow');
+ await expect(page.locator('#toast')).toContainText('Workspace saved');
  await page.getByRole('tab',{name:'Review',exact:true}).click();
- const redact=page.locator('[data-menu-action=redactSelection]');
- const review=page.locator('[data-menu-action=reviewStagedRedactions]');
+ return editor;
+}
+async function savedRedactionRecords(page){
+ return await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open('document-studio-device',1);
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{
+   const db=request.result;
+   const read=db.transaction('workspaces').objectStore('workspaces').getAll();
+   read.onsuccess=()=>{db.close();resolve(read.result.flatMap(record=>record.state?.docs??[]))};
+   read.onerror=()=>{db.close();reject(read.error)};
+  };
+ }));
+}
+
+test('One Redact text activation saves and opens an editable redacted document without downloading',async({page},testInfo)=>{
+ const editor=await seedRedactionDocument(page);
+ const button=page.locator('[data-menu-action=redactSelection]');
  const dialog=page.locator('#dialog');
- await expect(review).toBeDisabled();
- await redact.click();
+ const downloads=[];
+ page.on('download',file=>downloads.push(file.suggestedFilename()));
+
+ await button.click();
  await ready(page);
  await expect(page.locator('[data-editable-export=html]')).toBeDisabled();
  await page.locator('#closeDialog').click();
 
- // Select through the real editor view and activate the ribbon with the
- // configured pointer. Phone projects tap and retain the writing selection.
- await editor.evaluate(el=>{
-  const view=el.editor;
-  view.commands.focus();
-  view.commands.setTextSelection({from:13,to:33});
- });
- await expect.poll(()=>editor.evaluate(el=>el.editor.state.doc.textBetween(el.editor.state.selection.from,el.editor.state.selection.to))).toBe('PRIVATE_SENTINEL_413');
- if(testInfo.project.use.hasTouch)await redact.tap();
- else await redact.click();
+ await selectSecondLine(editor);
+ if(testInfo.project.use.hasTouch)await button.tap();
+ else await button.click();
+ await expect(page.locator('#title')).toHaveValue('Redacted document');
+ await expect(page.locator('#toast')).toContainText('The original is unchanged');
  await expect(dialog).toBeHidden();
- await expect(editor.locator('.redaction-pending')).toHaveText('PRIVATE_SENTINEL_413');
- await expect(editor).toHaveText('Keep before PRIVATE_SENTINEL_413 keep after');
- await expect(review).toBeEnabled();
+ await expect(editor.locator('p')).toHaveText(['Keep this line','[REDACTED]']);
+ await expect(editor).toHaveAttribute('contenteditable','true');
+ await expect(editor.locator('a')).toHaveCount(0);
+ const records=await savedRedactionRecords(page);
+ const copy=records.find(record=>record.title==='Redacted document');
+ const original=records.find(record=>record.title===selectionSecret);
+ expect(copy).toBeTruthy();
+ expect(JSON.stringify(copy)).not.toContain(selectionSecret);
+ expect(copy.history).toEqual([]);
+ expect(JSON.stringify(original.history)).toContain(selectionSecret);
+ expect(JSON.stringify(original.content)).toContain(selectionSecret);
+ expect(downloads).toEqual([]);
 
- // Changing the document invalidates ranges. A fresh selection is required.
- await editor.evaluate(el=>{const e=el.editor;e.commands.insertContentAt(e.state.doc.content.size-1,'!')});
- await expect(editor.locator('.redaction-pending')).toHaveCount(0);
- await expect(review).toBeDisabled();
- await editor.evaluate(el=>el.editor.commands.setTextSelection({from:13,to:33}));
- if(testInfo.project.use.hasTouch)await redact.tap();
- else await redact.click();
- await review.click();
- await ready(page);
- await expect(page.locator('#editableCopyDoc .tiptap')).toHaveText('Keep before [REDACTED] keep after!');
- for(const format of ['html','docx','odt'])await expect(page.locator('[data-editable-export='+format+']')).toBeDisabled();
- await page.locator('#editableCopyReviewed').check();
- for(const format of ['html','docx','odt']){
-  await page.locator('[data-editable-export='+format+']').click();
-  const {bytes}=await download(page,testInfo,format);
-  const parts=format==='html'?[bytes]:Object.values(unzipSync(bytes));
-  for(const part of parts)expect(Buffer.from(part).includes('PRIVATE_SENTINEL_413')).toBe(false);
-  const body=format==='html'?bytes:unzipSync(bytes)[format==='docx'?'word/document.xml':'content.xml'];
-  expect(strFromU8(body)).toContain('[REDACTED]');
-  await page.locator('#downloadResult').getByRole('button',{name:'Dismiss'}).click();
- }
- await page.locator('#closeDialog').click();
- await expect(editor).toContainText('PRIVATE_SENTINEL_413');
- await menu(page,'saveNow');
+ await editor.press('ControlOrMeta+z');
+ await expect(editor.locator('p')).toHaveText(['Keep this line','[REDACTED]']);
+ await page.evaluate(()=>sessionStorage.removeItem('document-studio.session.v1'));
  await page.reload();
- await expect(editor).toContainText('PRIVATE_SENTINEL_413');
- await expect(editor.locator('.redaction-pending')).toHaveCount(0);
+ await expect(page.locator('#workspaceHome')).toBeAttached();
+ if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();
+ await expect(page.locator('#title')).toHaveValue('Redacted document');
+ await expect(editor.locator('p')).toHaveText(['Keep this line','[REDACTED]']);
+ expect(downloads).toEqual([]);
+
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+  writeText:async text=>{window.redactionTestClipboard=text},
+ }}));
+ await editor.evaluate(el=>{el.editor.view.focus();el.editor.commands.selectAll()});
+ await page.getByRole('tab',{name:'Home',exact:true}).click();
+ await page.locator('[data-menu-action="clipboard:copy"]').click();
+ await expect.poll(()=>page.evaluate(()=>window.redactionTestClipboard)).toBe('Keep this line\n[REDACTED]');
+
+ for(const format of ['html','docx','odt']){
+  await menu(page,'export');
+  await page.locator('#'+format+'Export').click();
+  const {bytes}=await download(page,testInfo,format);
+  const parts=format==='html'?{'html':bytes}:unzipSync(bytes);
+  for(const part of Object.values(parts))expect(Buffer.from(part).includes(selectionSecret)).toBe(false);
+  const body=parts[format==='docx'?'word/document.xml':format==='odt'?'content.xml':'html'];
+  expect(strFromU8(body)).toContain('[REDACTED]');
+  await page.locator('#closeDialog').click();
+ }
+ await page.locator('#backstageToggle').click();
+ await page.locator('[data-home-page=Documents]').click();
+ await page.locator('#documents .doc').filter({hasText:selectionSecret}).click();
+ await expect(editor.locator('p')).toHaveText(['Keep this line',selectionSecret]);
+});
+
+test('Keyboard redaction reports an unsuccessful device commit and succeeds on retry',async({page})=>{
+ const editor=await seedRedactionDocument(page);
+ await page.evaluate(()=>{
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,...args){
+   if(window.rejectRedactionWrite && value?.state?.docs?.some(record=>record.title==='Redacted document'))throw new DOMException('Test quota','QuotaExceededError');
+   return put.call(this,value,...args);
+  };
+  window.rejectRedactionWrite=true;
+ });
+ const button=page.locator('[data-menu-action=redactSelection]');
+ await selectSecondLine(editor);
+ await button.press('Enter');
+ await expect(page.locator('#toast')).toContainText('No redacted copy was saved');
+ await expect(page.locator('#title')).toHaveValue(selectionSecret);
+ await expect(editor.locator('p')).toHaveText(['Keep this line',selectionSecret]);
+ expect((await savedRedactionRecords(page)).map(record=>record.title)).toEqual([selectionSecret]);
+ await page.evaluate(()=>{window.rejectRedactionWrite=false});
+ await selectSecondLine(editor);
+ await button.press('Enter');
+ await expect(page.locator('#title')).toHaveValue('Redacted document');
+ await expect(editor.locator('p')).toHaveText(['Keep this line','[REDACTED]']);
 });
