@@ -1,7 +1,7 @@
 import {savedTemplatePreview} from './workspace-cards.mjs';
 
 // Both File and New document use this list. Template data keeps its legacy shape.
-export function renderSavedTemplates(container,{templates,onCreate,onRename,onDelete,cards=false}){
+export function renderSavedTemplates(container,{templates,onCreate,onEdit,onRename,onDelete,cards=false}){
  const document=container.ownerDocument;
  container.classList.add('saved-template-list');
  if(cards)container.classList.add('home-saved-grid');
@@ -18,7 +18,15 @@ export function renderSavedTemplates(container,{templates,onCreate,onRename,onDe
     const submit=document.createElement('button');submit.type='submit';submit.textContent='Save name';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>render(index);
     form.append(label,submit,cancel);form.onsubmit=event=>{event.preventDefault();const title=input.value.trim();if(!title){input.setCustomValidity('Enter a template name.');input.reportValidity();return}input.setCustomValidity('');if(onRename(template,title)!==false)render(index)};input.oninput=()=>input.setCustomValidity('');form.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();render(index)}};row.replaceChildren(form);input.focus();input.select();
    };
-   row.append(create,rename,remove);container.append(row);if(index===focusIndex)rename.focus({preventScroll:true});
+   row.append(create);
+   if(onEdit){
+    create.title='Use template';create.setAttribute('aria-description','Use template to create a new document');
+    const use=document.createElement('small');use.textContent='Use template';use.setAttribute('aria-hidden','true');create.append(use);
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit template';
+    edit.setAttribute('aria-label','Edit template '+template.title);edit.onclick=()=>onEdit(template);
+    row.append(edit);
+   }
+   row.append(rename,remove);container.append(row);if(index===focusIndex)rename.focus({preventScroll:true});
   });
  }
  render();return {refresh:render};
