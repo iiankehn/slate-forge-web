@@ -20,6 +20,14 @@ test('File edits only the selected saved template and keeps earlier documents in
  const home=page.locator('#workspaceHome'),file=page.locator('#backstageToggle');
  if(await home.isVisible())await page.locator('#closeBackstage').click();
  const doc=page.locator('#document-content'),draft=page.getByRole('textbox',{name:'Template content'});
+ async function replaceDraft(before,after){
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveText(before);
+  await draft.press('Control+a');
+  await expect.poll(()=>page.evaluate(()=>getSelection().toString().trim())).toBe(before);
+  await page.keyboard.insertText(after);
+  await expect(draft).toHaveText(after);
+ }
  const edit=home.getByRole('button',{name:'Edit template Work letter',exact:true});
  const use=page.locator('#homeSavedTemplates .saved-template-use').first();
  await doc.fill('Original');
@@ -36,7 +44,7 @@ test('File edits only the selected saved template and keeps earlier documents in
  await file.click();await edit.press('Enter');
  await expect(draft).toBeFocused();
  const before=await workspace(page);
- await draft.fill('Revision');
+ await replaceDraft('Original','Revision');
  await draft.press('Control+a');await expect.poll(()=>page.evaluate(()=>getSelection().toString().trim())).toBe('Revision');await page.locator('.template-editor').getByRole('button',{name:'Bold',exact:true}).click();
  await draft.press('Control+s');
  await expect(draft).toHaveCount(0);
@@ -46,7 +54,7 @@ test('File edits only the selected saved template and keeps earlier documents in
  expect(revised.templates[0].layout).toEqual(before.templates[0].layout);
  expect(JSON.stringify(revised.templates[0].content)).toContain('"bold"');
  await edit.click();await expect(draft).toHaveText('Revision');
- await draft.fill('Variant');
+ await replaceDraft('Revision','Variant');
  await page.getByRole('button',{name:'Save as new template'}).click();
  await page.getByLabel('New template name').fill('Other letter');
  await page.getByLabel('New template name').press('Enter');
@@ -59,7 +67,7 @@ test('File edits only the selected saved template and keeps earlier documents in
  await home.getByRole('button',{name:'Edit template Other letter'}).click();
  await expect(draft).toHaveText('Variant');
  await draft.press('Escape');await expect(draft).toHaveCount(0);
- await edit.click();await draft.fill('Failed revision');
+ await edit.click();await replaceDraft('Revision','Failed revision');
  await page.evaluate(()=>{
   const put=IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put=function(...args){

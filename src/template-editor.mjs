@@ -101,5 +101,7 @@ export function editTemplate({source,extensions,commit,refresh}){
  find('[data-close]').onclick=find('[data-back]').onclick=cancel;
  find('[data-copy]').onclick=()=>{find('[data-actions]').hidden=true;form.hidden=false;name.focus()};
  form.onsubmit=e=>{e.preventDefault();void save()};
- dialog.showModal();draft.commands.focus('start');
+ // The initial selection already starts at the first editable position.
+ // Focus now so a delayed focus command cannot reset a new selection.
+ dialog.showModal();draft.view.focus();
 }
