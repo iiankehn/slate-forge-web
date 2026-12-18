@@ -14,3 +14,61 @@ test('editable sharing downloads retain prose, tables and native canvas vectors 
 test('translucent editable ODT canvas groups are explicitly refused while sanitized HTML remains editable',async({page},testInfo)=>{await start(page);const scene=encodeScene({objects:[{type:'rect',x:60,y:50,width:200,height:120,opacity:70,group:'text-group'},{type:'text',x:60,y:250,width:600,height:100,text:'PUBLIC_CANVAS',fontSize:24,group:'text-group'}]}),file=testInfo.outputPath('unsupported-group.html');await fs.writeFile(file,exportHTMLDocument('<p>PRIVATE_REMOVE PUBLIC_KEEP</p><div data-forge-design="'+scene+'"></div>','Group source',{}));await open(page,file);await menu(page,'export');await page.locator('#editableRedactExportCopy').click();await ready(page);await markText(page,'PRIVATE_REMOVE');await page.locator('#editableCopyReviewed').check();await page.locator('[data-editable-export=odt]').click();await expect(page.locator('#editableCopyStatus')).toContainText('Editable export refused:');await expect(page.locator('.download-link')).toHaveCount(0);await page.locator('[data-editable-export=html]').click();const result=await download(page,testInfo,'html'),html=Buffer.from(result.bytes).toString('utf8');expect(html).toContain('PUBLIC_KEEP');expect(html).toContain('PUBLIC_CANVAS');expect(html).not.toContain('PRIVATE_REMOVE');expect(decodeScene(html.match(/data-forge-design="([^"]+)"/)[1]).objects[1].type).toBe('text')});
 test('actual LibreOffice rectangle/ellipse/line group survives native download, reopen and saved reload',async({page},testInfo)=>{await start(page);await open(page,'test/fixtures/odt-opaque-shape-groups-libreoffice-resaved.odt');await expect(page.locator('#document-content .forge-design')).toHaveCount(1);await menu(page,'export');await page.locator('#odtNativeDesigns').check();await page.locator('#odtExport').click();const native=await download(page,testInfo,'odt'),xml=strFromU8(unzipSync(native.bytes)['content.xml']);expect((xml.match(/<draw:g /g)||[]).length).toBe(2);expect(xml).toContain('<draw:ellipse');await page.locator('#closeDialog').click();await open(page,native.path);await menu(page,'saveNow');await expect(page.locator('#saveState')).toHaveText('Saved on this device');await page.reload();await expect(page.locator('#workspaceHome')).toBeAttached();if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();await expect(page.locator('#workspaceHome')).toBeHidden();await menu(page,'export');await page.locator('#htmlExport').click();const saved=await download(page,testInfo,'html'),scene=decodeScene(Buffer.from(saved.bytes).toString('utf8').match(/data-forge-design="([^"]+)"/)[1]);expect(scene.objects.map(o=>o.type)).toEqual(['rect','ellipse','line','rect']);expect(scene.objects[0].group).toBeTruthy();expect(scene.objects[1].group).toBe(scene.objects[0].group);expect(scene.objects[2].group).toBe(scene.objects[0].group);expect(scene.objects[3].group).toBe('')});
 test('actual heterogeneous ODT groups remain native editable content after browser download and reopen',async({page},testInfo)=>{await start(page);await open(page,'test/fixtures/odt-heterogeneous-baked-groups-libreoffice-resaved.odt');await expect(page.locator('#document-content .forge-design')).toHaveCount(1);await menu(page,'export');await page.locator('#odtNativeDesigns').check();await page.locator('#odtExport').click();const native=await download(page,testInfo,'odt'),files=unzipSync(native.bytes),xml=strFromU8(files['content.xml']);expect((xml.match(/<draw:g /g)||[]).length).toBe(5);expect(xml).toContain('<draw:text-box>');expect(xml).toContain('<draw:image');expect(xml).toContain('<draw:polyline');expect(Object.keys(files).some(p=>p.startsWith('SlateForge/'))).toBe(false);await page.locator('#closeDialog').click();await open(page,native.path);await menu(page,'export');await page.locator('#htmlExport').click();const copy=await download(page,testInfo,'html'),scene=decodeScene(Buffer.from(copy.bytes).toString('utf8').match(/data-forge-design="([^"]+)"/)[1]);expect(scene.objects).toHaveLength(24);expect(scene.objects.slice(0,7).map(o=>o.type)).toEqual(['rect','ellipse','text','image','image','path','line']);for(let i=0;i<3;i++){expect(scene.objects[i*7+2].text).toBe('Group '+String.fromCharCode(65+i)+' editable text');expect(scene.objects.slice(i*7,i*7+7).every(o=>o.group===scene.objects[i*7].group&&o.group)).toBe(true)}expect(scene.objects[23].group).toBe('');expect(scene.objects[16].rotation).toBeCloseTo(6.9,1)});
+
+test('Redact text marks the editor selection without a dialog and removes it from reviewed downloads',async({page},testInfo)=>{
+ await start(page);
+ const editor=page.locator('#document-content');
+ await editor.fill('Keep before PRIVATE_SENTINEL_413 keep after');
+ await page.getByRole('tab',{name:'Review',exact:true}).click();
+ const redact=page.locator('[data-menu-action=redactSelection]');
+ const review=page.locator('[data-menu-action=reviewStagedRedactions]');
+ const dialog=page.locator('#dialog');
+ await expect(review).toBeDisabled();
+ await redact.click();
+ await ready(page);
+ await expect(page.locator('[data-editable-export=html]')).toBeDisabled();
+ await page.locator('#closeDialog').click();
+
+ // Select through the real editor view and activate the ribbon with the
+ // configured pointer. Phone projects tap and retain the writing selection.
+ await editor.evaluate(el=>{
+  const view=el.editor;
+  view.commands.focus();
+  view.commands.setTextSelection({from:13,to:33});
+ });
+ await expect.poll(()=>editor.evaluate(el=>el.editor.state.doc.textBetween(el.editor.state.selection.from,el.editor.state.selection.to))).toBe('PRIVATE_SENTINEL_413');
+ if(testInfo.project.use.hasTouch)await redact.tap();
+ else await redact.click();
+ await expect(dialog).toBeHidden();
+ await expect(editor.locator('.redaction-pending')).toHaveText('PRIVATE_SENTINEL_413');
+ await expect(editor).toHaveText('Keep before PRIVATE_SENTINEL_413 keep after');
+ await expect(review).toBeEnabled();
+
+ // Changing the document invalidates ranges. A fresh selection is required.
+ await editor.evaluate(el=>{const e=el.editor;e.commands.insertContentAt(e.state.doc.content.size-1,'!')});
+ await expect(editor.locator('.redaction-pending')).toHaveCount(0);
+ await expect(review).toBeDisabled();
+ await editor.evaluate(el=>el.editor.commands.setTextSelection({from:13,to:33}));
+ if(testInfo.project.use.hasTouch)await redact.tap();
+ else await redact.click();
+ await review.click();
+ await ready(page);
+ await expect(page.locator('#editableCopyDoc .tiptap')).toHaveText('Keep before [REDACTED] keep after!');
+ for(const format of ['html','docx','odt'])await expect(page.locator('[data-editable-export='+format+']')).toBeDisabled();
+ await page.locator('#editableCopyReviewed').check();
+ for(const format of ['html','docx','odt']){
+  await page.locator('[data-editable-export='+format+']').click();
+  const {bytes}=await download(page,testInfo,format);
+  const parts=format==='html'?[bytes]:Object.values(unzipSync(bytes));
+  for(const part of parts)expect(Buffer.from(part).includes('PRIVATE_SENTINEL_413')).toBe(false);
+  const body=format==='html'?bytes:unzipSync(bytes)[format==='docx'?'word/document.xml':'content.xml'];
+  expect(strFromU8(body)).toContain('[REDACTED]');
+  await page.locator('#downloadResult').getByRole('button',{name:'Dismiss'}).click();
+ }
+ await page.locator('#closeDialog').click();
+ await expect(editor).toContainText('PRIVATE_SENTINEL_413');
+ await menu(page,'saveNow');
+ await page.reload();
+ await expect(editor).toContainText('PRIVATE_SENTINEL_413');
+ await expect(editor.locator('.redaction-pending')).toHaveCount(0);
+});

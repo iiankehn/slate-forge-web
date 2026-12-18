@@ -4,6 +4,8 @@ The user selected genuine editable DOCX, ODT and HTML sharing copies after the f
 
 ## Sharing boundary
 
+For text within one paragraph, select it in the document and choose **Review → Redact text**. This marks the range without opening a dialog. Choose **Review redactions** to prepare the separate copy with marked text removed. Export still requires a review of the whole copy. Marks are temporary, remain readable in the original, and clear when the document changes or closes. With no selection, **Redact text** opens the manual sharing-copy workflow. Use the manual workflow for more complex selections or objects. The PDF and scan workflows have their own tools.
+
 Open **Editable redacted copy** from File/Review/export or drawing tools. Select text across formatted runs and remove it with Redact selection; remove complete media/canvas objects, or select canvas text in the full-text fields. Unmarked prose, table/list structure, formatting and supported canvas vector/text objects remain editable. Review the copy before exporting. Main documents, undo state, saved originals and backups are untouched.
 
 A fresh allowlisted model accepts current visible revisions and omits deleted/review/comment history, links and arbitrary old attributes. The title/filenames and metadata are generic. Canvas/object/group IDs and names/descriptions are regenerated; hidden layers and unused geometry payloads are removed. A fresh visible native stroke projection replaces pressure/skew source geometry with editable contours where supported. DOCX/ODT native outputs do not attach original canvas or review custom parts. HTML retains only the sanitized current editable scene.
