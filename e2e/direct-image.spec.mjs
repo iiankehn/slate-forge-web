@@ -1,0 +1,44 @@
+import {test,expect} from '@playwright/test';
+
+test('Insert Image opens the device picker directly and keeps the original insertion point',async({page,isMobile})=>{
+ await page.goto('./');
+ const root=page.locator('#document-content');
+ await expect(root).toBeAttached();
+ if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();
+ if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();
+ await root.fill('Keep this paragraph');
+ await page.getByRole('tab',{name:'Insert',exact:true}).click();
+ const image=page.locator('[data-menu-action="insert:image"]');
+ const pick=async activate=>{
+  const pending=page.waitForEvent('filechooser');
+  await activate();
+  const chooser=await pending;
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(chooser.isMultiple()).toBe(false);
+  return chooser;
+ };
+ const cancel=await pick(()=>isMobile?image.tap():image.click());
+ await cancel.setFiles([]);
+ await expect(root).toHaveText('Keep this paragraph');
+ await expect(root.locator('img')).toHaveCount(0);
+ await root.evaluate(el=>el.editor.commands.setTextSelection(1));
+ const chooser=await pick(()=>image.press('Enter'));
+ await root.evaluate(el=>el.editor.commands.setTextSelection('Keep this paragraph'.length+1));
+ await chooser.setFiles('test/fixtures/odt-pictures/quadrants.png');
+ await expect(root.locator('img[alt="quadrants.png"]')).toHaveCount(1);
+ await expect(root).toHaveText('Keep this paragraph');
+ expect(await root.evaluate(el=>el.editor.state.doc.firstChild.type.name)).toBe('image');
+ await root.press('ControlOrMeta+z');
+ await expect(root.locator('img')).toHaveCount(0);
+ await expect(root).toHaveText('Keep this paragraph');
+ await root.press('ControlOrMeta+k');
+ await page.locator('#commandQuery').fill('image');
+ const stale=await pick(()=>page.locator('[data-command-action="insert:image"]').click());
+ await page.locator('#backstageToggle').click();
+ await page.locator('[data-blank]').click();
+ await root.fill('Other document');
+ await stale.setFiles('test/fixtures/odt-pictures/quadrants.png');
+ await expect(root).toHaveText('Other document');
+ await expect(root.locator('img')).toHaveCount(0);
+ await expect(page.locator('#toast')).not.toContainText('Preparing image');
+});
