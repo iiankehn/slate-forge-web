@@ -1,5 +1,7 @@
 # Direct text redaction
 
+The two-step workflow below was superseded by [one-action text redaction](RELEASE_2026_12_18_APPLY_TEXT_REDACTION.md).
+
 Select text within one editor text block and choose **Review → Redact text**. The temporary mark is visible on the original without opening a dialog. **Review redactions** removes the marked content from a separate copy and retains the explicit review requirement before DOCX, ODT or HTML export. With a caret and no range, Redact text opens the existing manual copy workflow. Marks clear when the original changes or closes. Complex selections use existing manual controls. PDF and scan tools use their separate workflows. See [editable redaction](EDITABLE_REDACTION.md).
 
 The browser test sets a text selection in the actual editor, then uses the ribbon by click or phone tap. It checks that no dialog opens when marking, edits invalidate marks, manual redaction remains available, exporting requires review and the original survives reload. It scans all uncompressed parts of the downloaded DOCX and ODT and the complete downloaded HTML for the selected text. It verifies the replacement in each body. Native selection handles on a physical phone were outside this check.
