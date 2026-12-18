@@ -10,3 +10,20 @@ test('named light and dark palettes match pre-paint and preserve legacy preferen
   Object.assign(globalThis,{document:w.document,localStorage:w.localStorage,matchMedia:w.matchMedia});const appearance=initAppearance();assert.equal(appearance.get(),name);assert.equal(appearance.options().accent,'#2855d4');assert.equal(w.document.body.dataset.uiTheme,preset.mode);assert.equal(w.document.body.dataset.darkPage,String(preset.mode==='dark'));assert.equal(w.document.body.style.getPropertyValue('--surface'),preset.colors.surface);appearance.set('white');assert.equal(w.document.body.style.getPropertyValue('--surface'),'');dom.window.close();
  }}finally{Object.assign(globalThis,previous)}
 });
+
+test('custom browser chrome matches the selected main shade independently of accent',async()=>{
+ const {customPalette,DEFAULT_BASE}=await import('../src/appearance.mjs');
+ const html=fs.readFileSync('dist/index.html','utf8');
+ for(const dark of [false,true]){
+  const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only'}),w=dom.window;
+  w.matchMedia=()=>({matches:false});
+  w.localStorage.setItem('document-studio.appearance',dark?'customDark':'customLight');
+  for(const themeBase of ['#000000','#ffffff','#ff00ff','invalid']){
+   w.localStorage.setItem('document-studio.preferences',JSON.stringify({themeBase,accent:'#00ffff'}));
+   w.eval(w.document.querySelector('head script:not([src])').textContent);
+   const expected=customPalette(themeBase==='invalid'?DEFAULT_BASE:themeBase,dark);
+   assert.equal(w.document.querySelector('meta[name="theme-color"]').content,expected.surface);
+  }
+  dom.window.close();
+ }
+});

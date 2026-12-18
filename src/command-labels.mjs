@@ -29,6 +29,7 @@ const paths={
  'reviewTools:compareDocs':'M2 3h8v18H2zM14 3h8v18h-8zM5 8h2M17 8h2M5 13h2M17 13h2',
  'documentChecks':'M5 2h14v20H5zM8 12l3 3 6-7',
  'redact':'M4 2h16v20H4zM7 7h10M7 11h10M7 15h6',
+ 'readAloud':'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
  'redactSelection':'M4 6h16M4 12h16v4H4zM4 20h16',
  'editableRedact':'M4 2h16v20H4zM7 7h10M7 11h5M13 19l7-7 2 2-7 7z',
  'writingTools':'M3 19 17 5l3 3L6 22H3zM15 7l3 3',

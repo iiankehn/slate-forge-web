@@ -19,6 +19,8 @@ File → Settings is the canonical Backstage view. Use the category list on a wi
 
 ## Ribbon commands
 
+Command Search is a shortcut. Give every user-facing feature a labeled home in the relevant tab, File page, settings category or contextual surface. Check that path on phone and desktop without using search. Put everyday actions in Essentials and specialist tools in Expanded. Let the ribbon grow when needed to keep actions discoverable.
+
 Essentials keeps the existing formatting toolbar and common commands for writing, inserting, layout, reviewing and navigation. Tools provides command search. Expanded also shows contents, footnotes, sections and columns, comparison, redaction, PDF forms, OCR, drawing, snippets and design templates. Command search includes these commands in both modes. File → Export and print also keeps the redaction routes. The Slate Forge mark is static and File opens Backstage.
 
 ## First-run setup
@@ -41,7 +43,9 @@ Two minor observations are deferred. The welcome illustration shows specialist c
 
 ### Personal appearance and ribbon
 
-File → Settings → Appearance offers High Contrast and Color-vision friendly themes. Both use fixed interface accents and keep the user's accent for other themes. The preview and chrome follow the chosen theme. Document formatting and export remain independent.
+File → Settings → Appearance pairs Sky with Midnight, Orchid with Dusk, Spring with Evergreen and Graphite light with Charcoal. Bright also offers Sunshine, Lagoon and Guava. High Contrast and Color-vision friendly pairs use fixed accents and remember your personal accent for other themes.
+
+Choose **Main color** to switch to a custom theme, then **Accent color** for highlights. Custom Light and Dark share both choices. The preview shows derived surface shades and contrasting text. Reset either color independently. Document formatting and export remain independent.
 
 Under Customize ribbon, choose a command to pin it at the start of Home in either mode, move a pin up or down, hide a command across the ribbon, or restore its default placement. Reset ribbon layout clears pins and hidden commands without changing mode, density or collapse. File, the formatting toolbar, tabs and command search remain available. The optional browser key `slate-forge.personal-ribbon.v1` stores ordered pins and hidden action IDs. Unknown IDs are ignored.
 
@@ -49,6 +53,6 @@ Under Customize ribbon, choose a command to pin it at the start of Home in eithe
 
 Use **Skip to document** to move into the editing area. F6 and Shift+F6 move between the document, active ribbon tab and word count when the browser passes those keys through. Within the tabs use Left, Right, Home or End. Escape from a tab returns to writing. The title and word count include current save status as an accessible description. Automatic saves avoid announcing every keystroke. Explicit save feedback and storage alerts remain available.
 
-Use Ctrl+K or Command+K, search for **Read Aloud**, then choose Play. Select text first to read only that selection, or leave a caret for the document body. This command is independent of screen readers. It requires no Forge toggle or microphone access. Only voices the browser identifies as local are offered. If none are available, playback stays off. There is no network speech fallback.
+Choose **Review → Read Aloud**, then Play. Command Search also offers Read Aloud. Select text first to read only that selection, or leave a caret for the document body. This command is independent of screen readers. It requires no Forge toggle or microphone access. Only voices the browser identifies as local are offered. If none are available, playback stays off. There is no network speech fallback.
 
 The reader skips deleted revisions, generated contents, pictures, canvases and notes. It says “Redacted” for a redaction bar. A selection without readable text does not fall back to the full document. Use Pause, Resume or Stop, or close the dialog to stop. Editing, changing documents and ending a session also stop reading.

@@ -1,6 +1,6 @@
 import {mountPersonalRibbon} from './personal-ribbon.mjs';
 import {commandLabel} from './command-labels.mjs';
-import {RIBBON_MODES,THEME_PRESETS} from './appearance.mjs';
+import {RIBBON_MODES,THEME_PRESETS,THEME_GROUPS,DEFAULT_BASE} from './appearance.mjs';
 
 const categories={
  appearance:'Appearance',deviceStorage:'Device storage',recovery:'Encrypted recovery',
@@ -53,10 +53,20 @@ export function mountAppearance(host,model,{setup=false}={}){
  <p>${setup?'The preview shows the selected view. Switch views while writing from the View ribbon.':'Applies when you next open the app. Switch the current view on the View ribbon.'}</p>`;
  host.innerHTML=`<div class="settings-design">
   <div class="settings-controls">
-   ${field('uiTheme','Interface theme',Object.fromEntries(Object.entries(THEME_PRESETS).map(([value,preset])=>[value,preset.label])))}
+   <label for="${id('uiTheme')}">Interface theme</label>
+   <select id="${id('uiTheme')}">${Object.entries(THEME_GROUPS).map(([group,keys])=>
+    `<optgroup label="${group}">${keys.map(key=>{
+     const preset=THEME_PRESETS[key],tone=group==='Standard'||group==='Bright'?'':(preset.mode==='dark'||key==='dark'?' · Dark':' · Light');
+     return `<option value="${key}">${preset.label}${tone}</option>`;
+    }).join('')}</optgroup>`).join('')}</select>
    ${field('settingsRibbonMode','Ribbon mode',RIBBON_MODES)}
    <p>Essentials shows everyday commands. Expanded adds tools for PDFs, scanning, drawing and more.</p>
-   <div class="settings-accent"><label for="${id('uiAccent')}">Accent color</label><input type="color" id="${id('uiAccent')}"></div>
+   <div class="theme-pickers">
+    <div data-base-controls><label for="${id('uiBase')}">Main color</label><input type="color" id="${id('uiBase')}"><span data-main-value></span></div>
+    <div><label for="${id('uiAccent')}">Accent color</label><input type="color" id="${id('uiAccent')}"><span data-accent-value></span></div>
+   </div>
+   ${setup?'':'<p>Changing Main color switches to a custom theme. Surfaces use light or dark shades of your color. Accent color sets highlights.</p>'}
+   <div data-color-reset hidden><button type="button" data-reset-base>Reset main color</button> <button type="button" data-reset-accent>Reset accent</button></div>
    <div class="accent-options">${Object.entries(accents).map(([name,color])=>
     `<button type="button" title="${name}" aria-label="${name} accent" data-accent="${color}" style="background:${color}"></button>`).join('')}</div>
    <p data-fixed-accent hidden>Accessibility themes use a fixed accent. Your chosen accent is kept for other themes.</p>
@@ -74,7 +84,13 @@ export function mountAppearance(host,model,{setup=false}={}){
   const options=model.options();
   preview();
   get('uiTheme').value=model.get();
-  const fixed=['contrast','vision'].includes(model.get());
+  const custom=THEME_PRESETS[model.get()]?.group==='Custom';
+  host.querySelector('[data-base-controls]').hidden=setup&&!custom;
+  host.querySelector('[data-color-reset]').hidden=!custom;
+  get('uiBase').value=model.getBase?.()||DEFAULT_BASE;
+  host.querySelector('[data-main-value]').textContent=get('uiBase').value;
+  host.querySelector('[data-accent-value]').textContent=options.accent;
+  const fixed=!!THEME_PRESETS[model.get()]?.fixed;
   host.querySelector('[data-fixed-accent]').hidden=!fixed;
   get('uiAccent').disabled=fixed;
   for(const choice of host.querySelectorAll('[data-accent]'))choice.disabled=fixed;
@@ -89,6 +105,9 @@ export function mountAppearance(host,model,{setup=false}={}){
  function report(saved){
   if(saved&&model.options().saved)get('appearanceStatus').textContent='Preferences saved on this browser.';
  }
+ host.querySelector('[data-reset-accent]').onclick=()=>report(model.setAccent('#286453'));
+ get('uiBase').oninput=e=>report(model.setBase(e.target.value));
+ host.querySelector('[data-reset-base]').onclick=()=>report(model.setBase(DEFAULT_BASE));
  get('uiTheme').onchange=e=>report(model.set(e.target.value));
  get('uiAccent').oninput=e=>report(model.setAccent(e.target.value));
  get('darkPageView').onchange=e=>report(model.setDarkPage(e.target.checked));
