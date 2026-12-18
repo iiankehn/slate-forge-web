@@ -160,7 +160,14 @@ test('One Redact text activation saves and opens an editable redacted document w
   await page.locator('#closeDialog').click();
  }
  for(const path of exported){
+  // All copies have identical visible text. Wait for this import to replace
+  // the previous editor before checking the marker or reopening the source.
+  const count=Number(await page.locator('#docCount').textContent());
+  const previous=await editor.elementHandle();
   await open(page,path);
+  await expect(page.locator('#docCount')).toHaveText(String(count+1));
+  await previous.waitForElementState('hidden');
+  await previous.dispose();
   await expect(editor.locator('p')).toHaveText([keepLine,'']);
   await expect(marker).toBeVisible();
  }
