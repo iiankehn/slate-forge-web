@@ -12,7 +12,23 @@ The Server image builds a temporary copy of the same Web source, styles, images,
 
 **Studio** lists document titles for invited writers. Select or create a document there. A successful open leases that document to the authenticated session. Other writers can browse the list and work in other documents. Each Studio document has a separate revision, draft and history. Tool data (templates, snippets, PDFs and OCR drafts) created while editing belongs to that document. Use the private library for private work. Private libraries keep their existing whole-library lease, tools and revision. Studio import and deletion are unavailable in this preview. Saves remain bounded at 180 million characters and 200 MB per request.
 
-**Storage compatibility**. New test instances initialize storage version 2. The prior whole-library Server uses version 1. The new server refuses to serve version 1 storage. Offline backup and restore still recognize version 1 without converting it. Keep the previous image and volume in place until there is a verified migration for old Studio data, including templates, trash, PDFs and drafts. Never initialize a replacement volume to resolve a version error. Web's help content describes standalone storage. Follow these Server instructions for access and recovery.
+**Storage compatibility**. New instances initialize storage version 2. Use the offline updater below for the earlier whole-library Server version 1. The serving process refuses to open version 1. Backups retain their original format.
+ 
+### Update an existing installation
+
+From an updater-enabled checkout, run as the installation owner:
+
+```sh
+python3 server/setup.py --update FULL_APPROVED_COMMIT --installation-dir "$HOME/.local/share/forge-server"
+```
+
+Use the actual installation directory and an explicitly approved 40-character commit. First-time bootstrap for an earlier checkout requires fetching an updater-enabled commit into a review worktree. Subsequent updates can use the same updater. It fetches an absent commit by exact ID from canonical GitHub and builds its tracked files. Build finishes before the single maintenance prompt. Ask writers to save and close, then confirm.
+
+The update stops Compose, waits for remaining leases to expire, and creates a protected backup and checksum. The earlier store and image are retained. A separate candidate is restored or converted, then verified at the existing trusted HTTPS origin with application requests disabled. Successful verification allows promotion. The same command recovers an interrupted pre-promotion attempt or finishes an interrupted promotion. A repeated update to the active commit verifies the existing service.
+
+During conversion the original Studio documents keep their editor IDs, content and history. The **Studio resources** entry, protected by a separate lease, keeps the previous workspace's templates, PDFs, OCR, snippets and deleted records. Deleted records remain available in backups when export policy permits. Flush pending Studio drafts before updating. Drafts keyed to the old shared library stay on that browser and need the old version and original storage to be recovered. Private libraries retain their original revision and receipts.
+
+After the candidate begins serving writes, restoring old storage requires reconciling new changes. Automatic rollback is limited to the pre-promotion phase. Keep the earlier data, local image and checksum-protected backup until you verify the new installation and make an independent backup.
 
 ## Guided Linux setup
 

@@ -69,7 +69,7 @@ export async function library(body){
     state.docs.push(doc);state.active=doc.id;return state;
    }
    const {state}=value;
-   for(const item of [...state.docs,...state.trash,...state.templates]){
+   for(const item of [...state.docs,...(state.active===resourcesId?[]:state.trash),...state.templates]){
     for(const doc of [item,...(item.history||[])]){
      doc.content=cleanJSON(doc.content);
      schema.nodeFromJSON(doc.content).check();

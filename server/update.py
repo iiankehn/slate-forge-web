@@ -104,6 +104,16 @@ def verify(cfg, root, revision, maintenance):
                 else:
                     require(bool(body),'Missing editor bundle.')
 
+    if maintenance:
+        with socket.create_connection((cfg['bind'],cfg['port']),timeout=5) as raw:
+            with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
+                host=f"{cfg['host']}:{cfg['port']}"
+                conn.sendall(f"POST /api/home HTTP/1.1\r\nHost: {host}\r\nOrigin: https://{host}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}".encode())
+                response = http.client.HTTPResponse(conn)
+                response.begin()
+                require(response.status==503 and json.loads(response.read(4096)).get('error')=='Update verification is in progress.',
+                        'Candidate must block application requests while verifying.')
+
 
 def update(root, target):
     require(os.getuid()!=0,'Run as the regular installation owner.')
@@ -170,7 +180,7 @@ def cutover(root, target):
         compose(old,'stop','forge')
         stopped_version,expires = check_state(previous)
         require(stopped_version==version,'Storage version changed during preparation.')
-        if version==1 and expires>time.time()*1000:
+        if expires>time.time()*1000:
             remaining = expires/1000-time.time()
             require(remaining<=91,'Unexpected lease expiry. Check system time.')
             print('Waiting for any remaining old document leases to expire.')
