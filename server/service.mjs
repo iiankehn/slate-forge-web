@@ -14,11 +14,14 @@ function verify(secret,code,step){
  return delta!==null&&next>(step??-1)?next:null;
 }
 export function service(store){
- const {get,run,transaction,space}=store;
+ const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=new Map();
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
  function revoke(name){
-  for(const [id,s] of sessions)if(s.name===name)sessions.delete(id);
+  for(const [id,s] of sessions)if(s.name===name){
+   run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
+   sessions.delete(id);
+  }
   for(const [id,s] of pending)if(s.name===name)pending.delete(id);
  }
  function handle(action,input,cookie){
@@ -110,10 +113,27 @@ export function service(store){
    if(!input.allow)revoke(name);
    return {};
   }
+  if(action==='studioList'||action==='studioCreate'){
+   check(u.granted);
+   if(action==='studioList'){
+    return {documents:all(`SELECT id,json_extract(body,'$.state.docs[0].title') AS title
+      FROM docs WHERE owner IS NULL AND id LIKE 'studio-%' ORDER BY title,id`)};
+   }
+   check(!status.paused,507,'Server saves paused. Storage is low.');
+   const title=typeof input.title==='string'&&input.title.trim().slice(0,160);
+   check(title,400,'Enter a document title.');
+   check(get("SELECT count(*) AS count FROM docs WHERE owner IS NULL AND id LIKE 'studio-%'").count<200,409,'Studio holds up to 200 documents.');
+   const id='studio-'+token();
+   const doc={id,title,content:JSON.parse(blank),layout:{font:'Arial'},history:[],updated:now};
+   const body=JSON.stringify({format,state:{id,active:id,docs:[doc],trash:[],snippets:[],templates:[]},pdfs:[],ocr:null});
+   run('INSERT INTO docs(id,rev,body) VALUES(?,0,?)',id,body);
+   return {id};
+  }
   const {id,lease,base,body,receipt,version}=input;
-  check(id==='shared'?u.granted:id==='private-'+u.name);
+  const studio=typeof id==='string'&&/^studio-[A-Za-z0-9_-]{43}$/.test(id);
+  check(studio?u.granted:id==='private-'+u.name);
   const doc=get('SELECT * FROM docs WHERE id=?',id);
-  check(doc,404,'Missing document');
+  check(doc&&(studio?doc.owner===null:doc.owner===u.name),404,'Missing document');
   const held=doc.expires>now,ours=held&&doc.holder===hash(cookie)&&lease===doc.lease;
   if(action==='open'){
    check(name===u.name);
@@ -132,7 +152,11 @@ export function service(store){
    check(!status.paused,507,'Server saves paused. Storage is low.');
    check(typeof body==='string'&&body.length<=180000000&&typeof receipt==='string'&&receipt.length<=128,400,'Invalid document');
    const tree=JSON.parse(body);
-   if(tree.format===format){validate(tree)}else{
+   if(studio){
+    check(tree?.format===format,400,'Invalid Studio document.');
+    validate(tree);
+    check(tree.state.id===id&&tree.state.active===id&&tree.state.docs.length===1&&tree.state.docs[0].id===id&&tree.state.trash.length===0,400,'A Studio save must contain only the open document.');
+   }else if(tree.format===format){validate(tree)}else{
    const parsed=schema.nodeFromJSON(tree);parsed.check();
    check(tree.type==='doc'&&Array.isArray(tree.content),400,'Invalid document');
    }

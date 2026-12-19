@@ -11,9 +11,11 @@ function leave(reason){
 async function enter(){
  const profile=await api('home');
  if(profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
- const shared=location.hash==='#shared';
+ const route=location.hash.slice(1);
+ const shared=/^studio-[A-Za-z0-9_-]{43}$/.test(route);
+ if(shared)sessionStorage.setItem('forge-return','studio');
  if(!shared&&location.hash!=='#privateDoc')return leave();
- const id=shared?'shared':'private-'+profile.name;
+ const id=shared?route:'private-'+profile.name;
  const key='forge-lease-'+id;
  const slot=sessionStorage.getItem(key);
  if(!navigator.locks)throw Error('This browser cannot safely lock a draft.');
@@ -36,7 +38,8 @@ async function enter(){
    const model=await library(draft?.body??initial.body);
    let hooks,closing=false,durable=!!draft,blocked=false;
    const button=document.getElementById('connectionStatus');
-   const caption=shared?'Studio · Shared library':'My private library';
+   const caption=shared?'Studio document':'My private library';
+   const closeLabel=shared?'Close document':'Close library';
    const notice=document.getElementById('storageWarning');
    const status=document.getElementById('saveState');
    const fail=error=>error.status?error.message:'Connection interrupted. Retry after reconnecting.';
@@ -49,6 +52,7 @@ async function enter(){
    }
    const host={
     ...model,
+    shared,
     get pending(){return !!draft},
     label({failed,pending}){
      if(draft&&durable&&offline&&failed)return 'Private draft saved · sync pending';
@@ -58,9 +62,9 @@ async function enter(){
     },
     bind(value){
      hooks=value;
-     button.textContent='Close library';
+     button.textContent=closeLabel;
      button.title=caption+' · '+profile.name;
-     button.setAttribute('aria-label','Close library');
+     button.setAttribute('aria-label',closeLabel);
      button.onclick=()=>host.close();
      status.title=button.title;
      document.title=caption+' · Slate Forge Server';
@@ -68,9 +72,9 @@ async function enter(){
     settings(body){
      body.replaceChildren();
      const info=document.createElement('p');
-     info.textContent=caption+' · '+profile.name+'. Changes sync to Forge Server. Encrypted drafts are kept in this browser until saved. Reopen the same library after signing in to recover a draft. Offline launch is unavailable.';
+     info.textContent=caption+' · '+profile.name+'. Changes sync to Forge Server. Encrypted drafts are kept in this browser until saved. Reopen the same document or library after signing in to recover a draft. Offline launch is unavailable.';
      const close=document.createElement('button');
-     close.textContent='Close library';close.onclick=()=>host.close();
+     close.textContent=closeLabel;close.onclick=()=>host.close();
      body.append(info,close);
     },
     async authorizeExport(){
@@ -109,16 +113,15 @@ async function enter(){
     async close(){
      if(closing||!hooks)return;
      closing=true;
+     document.body.inert=true;
      try{
       await hooks.flush();
       if(hooks.pending()||draft)throw Error('Wait for pending edits to finish before closing.');
      }catch(error){
       if(!durable||!draft||!confirm('The server has not confirmed the save. Leave the encrypted draft on this browser and close?')){
-       closing=false;warning(error);return;
+       document.body.inert=false;closing=false;warning(error);return;
       }
      }
-     // Prevent changes while the lease is being released.
-     document.body.inert=true;
      host.canLeave=true;
      try{await request('close');sessionStorage.removeItem(key)}catch{}
      leave();

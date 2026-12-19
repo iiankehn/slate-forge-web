@@ -28,10 +28,9 @@ export function initialize(c){
  salt TEXT,password TEXT,secret TEXT,step INTEGER,second TEXT,secondStep INTEGER,codes TEXT,draftKey TEXT,notice TEXT);
  CREATE TABLE docs(id TEXT PRIMARY KEY,owner TEXT REFERENCES accounts(name),rev INTEGER,body TEXT,
  lease TEXT,holder TEXT,expires INTEGER,receipt TEXT);
- PRAGMA user_version=1;`);
+ PRAGMA user_version=2;`);
  db.prepare('INSERT INTO settings VALUES(?,?,1)').run(c.id,c.origin);
  db.prepare('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,1,0,?,?)').run('steward',hash(invite),Date.now()+86400000);
- db.prepare("INSERT INTO docs(id,rev,body) VALUES('shared',0,?)").run(blank);
  db.exec('COMMIT');
  db.close();
  linkSync(file,c.path);unlinkSync(file);
@@ -43,7 +42,9 @@ export function connect(c,readonly=false){
  const get=(sql,...args)=>db.prepare(sql).get(...args);
  const run=(sql,...args)=>db.prepare(sql).run(...args);
  function guard(){
-  check(identity(c.path)===initial&&get('PRAGMA user_version').user_version===1&&
+  const version=get('PRAGMA user_version').user_version;
+  check(version===2||(readonly&&version===1),503,'Storage version requires a reviewed migration. Keep the existing instance and backup.');
+  check(identity(c.path)===initial&&
    get('SELECT 1 FROM settings WHERE id=? AND origin=?',c.id,c.origin),503,'Storage mismatch');
  }
  try{
@@ -61,7 +62,7 @@ export function connect(c,readonly=false){
   check(blocks>0,503,'Storage unavailable');
   return 100*bavail/blocks;
  }
- return {db,get,run,transaction,space};
+ return {db,get,run,transaction,space,all:(sql,...args)=>db.prepare(sql).all(...args)};
 }
 export function snapshot(c,destination,restore=false){
  const source=restore?destination:c.path,target=restore?c.path:destination;

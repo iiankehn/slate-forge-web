@@ -57,12 +57,36 @@ for(const id of ['grant','remove'])bind(id,async()=>{
 });
 bind('policy',async()=>{await api('policy',{allow:!profile.allowExport});await home()});
 
-for(const id of ['privateDoc','shared'])bind(id,async()=>{
+function openEditor(id){
  sessionStorage.setItem('forge-member',profile.name);
  location.assign('/editor/#'+id);
-});
-home().then(()=>{
+}
+async function studio(){
+ const {documents}=await api('studioList');
+ page('studio');
+ const list=$('studioDocs');
+ list.replaceChildren();
+ for(const {id,title} of documents){
+  const item=document.createElement('li');
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=title||'Untitled document';
+  button.onclick=()=>openEditor(id);
+  item.append(button);list.append(item);
+ }
+ if(!documents.length)message('Studio has no documents yet.');
+}
+bind('privateDoc',()=>openEditor('privateDoc'));
+bind('shared',studio);
+bind('studioBack',home);
+bind('studioRefresh',studio);
+bind('studioCreate',async({title})=>openEditor((await api('studioCreate',{title})).id),true);
+
+home().then(async()=>{
  const reason=sessionStorage.getItem('forge-message');
- if(reason)message(reason);
+ const back=sessionStorage.getItem('forge-return')==='studio';
  sessionStorage.removeItem('forge-message');
-}).catch(e=>{page('auth');if(e.status!==401)message(e.message)});
+ sessionStorage.removeItem('forge-return');
+ if(back&&profile.shared)await studio();
+ if(reason)message(reason);
+}).catch(e=>{if(e.status===401)page('auth');else message(e.message)});

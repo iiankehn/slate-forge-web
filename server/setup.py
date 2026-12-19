@@ -349,7 +349,7 @@ def setup(root, renew):
     print('Verified HTTPS at',origin)
     print('Manage this installation from server/ with docker compose --env-file',shlex.quote(str(root/'compose.env')), 'ps')
     if invitation.exists():
-        print('Open this file privately for the one-time steward invitation (24 hours):',invitation)
+        print('Read the one-time steward invitation privately (24 hours): cat --', shlex.quote(str(invitation)))
         print('Choose Accept invitation, use account steward, enroll MFA and save the backup codes. Remove the invitation file after enrollment.')
 
 

@@ -50,6 +50,10 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('app.mjs',[
    ['import {Editor,generateText,generateHTML}',"import {workspaceHost as host} from './src/workspace-host.mjs';\nimport {Editor,getSchema,generateText,generateHTML}"],
    [original.split('\n').find(line=>line.startsWith("action('privacy',")),"action('privacy',()=>modal('About your workspace','<p>Documents, templates, PDFs and scans save to the open server library. Everyone granted access to Studio can read its shared library. This browser keeps interface preferences and encrypted pending drafts. Close the library and sign out before leaving.</p>'));"],
+   ["function add(title,content){","function add(title,content){if(host.shared){toast('Close this document and use Create document in Studio.');return}"],
+   ["function showTrash(){","function showTrash(){if(host.shared){toast('Studio document deletion is unavailable in this preview.');return}"],
+   ["action('import',()=>{","action('import',()=>{if(host.shared){toast('Import into your private library. Studio import is unavailable in this preview.');return}"],
+   ["async function importFile(file){","async function importFile(file){if(host.shared){toast('Import into your private library. Studio import is unavailable in this preview.');return}"],
    [startup,`async function start(){
  state=host.restore({fresh,blank,normalizeLayout,cleanJSON,schema:getSchema(writingExtensions(normalizeLayout({}),true))});
  deviceWriter=new DeviceWriter(host);

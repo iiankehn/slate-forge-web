@@ -16,4 +16,10 @@
 <details id="admin"><summary>Manage Studio</summary><label>Writer account<input id="writer"></label><button id="invite">Invite writer</button>
 <button id="remove">Remove access</button><button id="grant">Restore access</button><button id="policy"></button><p><code id="invitation"></code></p></details>
 <button id="second">Add or replace second authenticator</button><button id="logout">Sign out</button></section>
+<section id="studio" hidden><h1>Studio documents</h1>
+<button id="studioBack" type="button">Back to libraries</button>
+<button id="studioRefresh" type="button">Refresh documents</button>
+<form id="studioCreate"><label>Document title<input name="title" required maxlength="160"></label><button>Create document</button></form>
+<ul id="studioDocs"></ul>
+</section>
 </main></body></html>
