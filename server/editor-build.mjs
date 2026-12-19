@@ -37,6 +37,12 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('src/pdf-workspace.mjs',[["status('Saved on this browser.')","status('PDF updated. Check workspace save status.')"]]);
   edit('src/ocr-workspace.mjs',[['Correction saved on this browser.','Correction updated. Check workspace save status.'],['Scan saved on this browser.','Scan updated. Check workspace save status.']]);
   edit('src/workspace-home.mjs',[
+   ['    <section class="home-start" aria-label="Start or open a document">',`    <section class="home-section" aria-label="Forge Server"><div class="home-actions">
+    \${globalThis.forgeWorkspace.studioAccess?'<button type="button" data-home-action="serverStudio">Studio documents</button>':''}
+    \${globalThis.forgeWorkspace.steward?'<button type="button" data-home-action="serverManage">Manage Server</button>':''}
+    <button type="button" data-home-action="serverAccount">Server account</button>
+    </div></section>
+    <section class="home-start" aria-label="Start or open a document">`],
    ['Your documents stay in this browser. Keep a backup before clearing site data or switching devices.','Changes save to the open Server library. Check save status before leaving.'],
    ['Check this browser’s saved workspaces, storage space and recovery options.','Check Server storage and encrypted draft recovery.'],
    ['Remove this workspace','Leave this library'],
@@ -50,6 +56,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('app.mjs',[
    ['import {Editor,generateText,generateHTML}',"import {workspaceHost as host} from './src/workspace-host.mjs';\nimport {Editor,getSchema,generateText,generateHTML}"],
    [original.split('\n').find(line=>line.startsWith("action('privacy',")),"action('privacy',()=>modal('About your workspace','<p>Documents, templates, PDFs and scans save to the open server library. Everyone granted access to Studio can read its shared library. This browser keeps interface preferences and encrypted pending drafts. Close the library and sign out before leaving.</p>'));"],
+   ["function runMenuAction(name){","function runMenuAction(name){if(name==='serverStudio')return host.close('studio');if(name==='serverManage')return host.close('manage');if(name==='serverAccount')return host.close('account');"],
    ["function add(title,content){","function add(title,content){if(host.shared){toast('Close this document and use Create document in Studio.');return}"],
    ["function showTrash(){","function showTrash(){if(host.shared){toast('Studio document deletion is unavailable in this preview.');return}"],
    ["action('import',()=>{","action('import',()=>{if(host.shared){toast('Import into your private library. Studio import is unavailable in this preview.');return}"],

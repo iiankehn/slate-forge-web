@@ -27,7 +27,7 @@ function enroll(data){
 bind('signin',async(data,action)=>{
  const result=await api(action,data);
  $('signin').reset();
- if(action==='login')await home();
+ if(action==='login'){await loadProfile();openEditor('privateDoc');}
  else enroll(result);
 },true);
 bind('verify',async data=>{
@@ -40,13 +40,14 @@ function status(data){
  message(data.paused?'Server saves paused. Storage is low.':data.warning?'Studio storage has 10% or less free.':'');
 
 }
+async function loadProfile(){profile=await api('home')}
 async function home(){
- profile=await api('home');
+ await loadProfile();
  page('home');status(profile);
  $('who').textContent=profile.name;
  $('notice').textContent=profile.notice;
  $('shared').hidden=!profile.shared;
- $('admin').hidden=!profile.steward;
+ $('manage').hidden=!profile.steward;
  $('policy').textContent=profile.allowExport?'Disable exports':'Enable exports';
 }
 bind('second',async()=>enroll(await api('second')));
@@ -55,7 +56,17 @@ bind('invite',async()=>{$('invitation').textContent=(await api('invite',{name:$(
 for(const id of ['grant','remove'])bind(id,async()=>{
  await api('grant',{name:$('writer').value,allow:id==='grant'});message('Access updated.');
 });
-bind('policy',async()=>{await api('policy',{allow:!profile.allowExport});await home()});
+bind('policy',async()=>{await api('policy',{allow:!profile.allowExport});await manage()});
+async function manage(){
+ await loadProfile();
+ if(!profile.steward){await home();message('Server management is available to stewards.');return}
+ page('managePage');status(profile);
+ $('policy').textContent=profile.allowExport?'Disable exports':'Enable exports';
+}
+bind('manage',manage);
+bind('manageBack',home);
+bind('privateFromManage',()=>openEditor('privateDoc'));
+bind('privateFromStudio',()=>openEditor('privateDoc'));
 
 function openEditor(id){
  sessionStorage.setItem('forge-member',profile.name);
@@ -82,11 +93,13 @@ bind('studioBack',home);
 bind('studioRefresh',studio);
 bind('studioCreate',async({title})=>openEditor((await api('studioCreate',{title})).id),true);
 
-home().then(async()=>{
+loadProfile().then(async()=>{
  const reason=sessionStorage.getItem('forge-message');
- const back=sessionStorage.getItem('forge-return')==='studio';
  sessionStorage.removeItem('forge-message');
- sessionStorage.removeItem('forge-return');
- if(back&&profile.shared)await studio();
+ const view=new URLSearchParams(location.search).get('view');
+ if(view==='studio'&&profile.shared)await studio();
+ else if(view==='manage')await manage();
+ else if(view==='account'||view==='studio'||reason)await home();
+ else return openEditor('privateDoc');
  if(reason)message(reason);
-}).catch(e=>{if(e.status===401)page('auth');else message(e.message)});
+}).catch(e=>{page('auth');if(e.status!==401)message(e.message)});

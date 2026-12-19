@@ -3,9 +3,9 @@ import {api} from './api.mjs';
 import {drafts} from './draft.mjs';
 import {library,isStudioId,resourcesId} from './workspace.mjs';
 
-function leave(reason){
+function leave(reason,view='account'){
  if(reason)sessionStorage.setItem('forge-message',reason);
- location.replace('/');
+ location.replace('/?view='+view);
 }
 
 async function enter(){
@@ -13,7 +13,6 @@ async function enter(){
  if(profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
  const route=location.hash.slice(1);
  const shared=isStudioId(route);
- if(shared)sessionStorage.setItem('forge-return','studio');
  if(!shared&&location.hash!=='#privateDoc')return leave();
  const id=shared?route:'private-'+profile.name;
  const key='forge-lease-'+id;
@@ -53,6 +52,8 @@ async function enter(){
    const host={
     ...model,
     shared,
+    studioAccess:profile.shared,
+    steward:profile.steward,
     get pending(){return !!draft},
     label({failed,pending}){
      if(draft&&durable&&offline&&failed)return 'Private draft saved · sync pending';
@@ -110,7 +111,7 @@ async function enter(){
       throw Object.assign(Error((durable?'Private draft saved. ':'')+offline),{status:error.status});
      }
     },
-    async close(){
+    async close(view=shared?'studio':'account'){
      if(closing||!hooks)return;
      closing=true;
      document.body.inert=true;
@@ -124,7 +125,7 @@ async function enter(){
      }
      host.canLeave=true;
      try{await request('close');sessionStorage.removeItem(key)}catch{}
-     leave();
+     leave(undefined,view);
     }
    };
    async function heartbeat(){
@@ -149,4 +150,4 @@ async function enter(){
  });
 }
 document.getElementById('retryServer')?.addEventListener('click',()=>location.reload());
-enter().catch(error=>leave(error.message));
+enter().catch(error=>leave(error.message,isStudioId(location.hash.slice(1))?'studio':'account'));

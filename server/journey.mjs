@@ -34,13 +34,15 @@ async function enroll(name,invite){
  await credentials();
  await page.getByLabel('Authenticator or backup code').fill(otp.generate());
  await click(page,'Sign in');
- await expect(page.locator('#who')).toHaveText(name);
+ await expect(page).toHaveURL(origin+'/editor/#privateDoc');
+ await expect(editor(page)).toBeVisible();
  return page;
 }
 try{
  const admin=await enroll('steward',seed);
- await expect(admin.locator('#shared')).toBeHidden();
- await admin.getByText('Manage Studio').click();
+ await admin.locator('#backstageToggle').click();
+ await expect(admin.locator('[data-home-action=serverStudio]')).toHaveCount(0);
+ await click(admin,'Manage Server');
  const invite=async name=>{
   await admin.getByLabel('Writer account').fill(name);
   const before=await admin.locator('#invitation').textContent();
@@ -51,7 +53,7 @@ try{
  const alice=await invite('alice'),blair=await invite('blair');
  const [a,b]=await Promise.all([enroll('alice',alice),enroll('blair',blair)]);
  console.log('Three invitation and MFA journeys passed');
- await a.locator('#privateDoc').click();await editor(a).fill('Private letter');
+ await editor(a).fill('Private letter');
  await editor(a).press('Control+s');
  await expect(a.locator('#saveState')).toContainText('revision 1');
  await a.locator('#backstageToggle').click();
@@ -95,7 +97,7 @@ try{
  await a.getByLabel('Document title').fill('Studio X');
  await click(a,'Create document');
  await expect(editor(a)).toHaveText('');
- await click(b,shared);await click(b,'Studio X');
+ await b.locator('#backstageToggle').click();await click(b,'Studio documents');await click(b,'Studio X');
  await expect(b.locator('#status')).toContainText('Already open');
  await b.getByLabel('Document title').fill('Studio Y');
  await click(b,'Create document');

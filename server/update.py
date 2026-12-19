@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import socket
 import sqlite3
 import ssl
@@ -129,6 +130,20 @@ def update(root, target):
         cutover(root,target)
 
 
+def installed_writer(env):
+    services = compose(env,'ps','--all','--quiet','forge',capture_output=True,text=True).stdout.splitlines()
+    require(len(services)==1 and re.fullmatch(r'[0-9a-f]{12,64}',services[0]),
+            'Expected exactly one existing Forge service container. Check the installation with docker compose ps -a.')
+    container = services[0]
+    mounted = output('docker','inspect','--format','{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}',container)
+    require(mounted==env['STATE_DIR'],'The Forge container uses a different data directory.')
+    state = output('docker','inspect','--format','{{.State.Status}}',container)
+    if state in ('created','exited'):
+        raise SystemExit('The existing Forge container is stopped. Start it with '+shlex.join(['docker','start',container])+', then rerun the update.')
+    require(state=='running','Wait for the existing Forge container to be running before updating.')
+    return container
+
+
 def cutover(root, target):
     cfg = json.loads((root/'installation.json').read_text())
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True),'Installation marker mismatch.')
@@ -151,15 +166,12 @@ def cutover(root, target):
         return
 
     version,_ = check_state(previous)
+    running = installed_writer(previous)
     if previous.get('FORGE_REVISION')==target:
         verify(cfg,root,target,False)
         print('That revision is already running.')
         return
-    running = compose(previous,'ps','--status','running','-q','forge',capture_output=True,text=True).stdout.splitlines()
-    require(len(running)==1,'Start the existing installation before updating.')
-    old_id = output('docker','inspect','--format','{{.Image}}',running[0])
-    mounted = output('docker','inspect','--format','{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}',running[0])
-    require(mounted==previous['STATE_DIR'],'The running container uses a different data directory.')
+    old_id = output('docker','inspect','--format','{{.Image}}',running)
     project = previous['COMPOSE_PROJECT_NAME']
     old_tag = project+'-forge:rollback-'+old_id.removeprefix('sha256:')[:16]
     new_tag = project+'-forge:rev-'+target
