@@ -95,7 +95,7 @@ def verify(cfg, root, revision, maintenance):
                 response = http.client.HTTPResponse(conn)
                 response.begin()
                 require(response.status==200,'Candidate HTTPS check failed for '+path)
-                body = response.read(16384)
+                body = response.read(262144 if path=='/editor/' else 4096)
                 if path=='/health':
                     require(json.loads(body)=={'storage':2,'revision':revision,'maintenance':maintenance},
                             'Candidate version, storage or maintenance mode did not match.')
