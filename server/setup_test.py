@@ -76,11 +76,78 @@ class InstallerTest(unittest.TestCase):
             setup.docker_offer()
             run.assert_not_called()
 
+    def test_ubuntu_bootstrap_requires_explicit_consent(self):
+        for version in ('24.04','26.04'):
+            with self.subTest(version=version), \
+                    patch('setup.platform.freedesktop_os_release',return_value={'ID':'ubuntu','VERSION_ID':version}), \
+                    patch('setup.shutil.which',return_value='/usr/bin/tool'), patch('setup.run') as run, \
+                    patch('setup.Path.exists',return_value=False), patch('builtins.input',side_effect=['no','yes']), \
+                    patch('setup.installed_packages',return_value=set()):
+                setup.docker_offer()
+                run.assert_not_called()
+                setup.docker_offer()
+                self.assertEqual([cmd.args for cmd in run.call_args_list], [
+                    ('sudo','apt-get','update'),
+                    ('sudo','apt-get','--no-remove','--no-upgrade','install','docker.io','docker-compose-v2','docker-buildx')
+                ])
+
+    def test_missing_plugin_matches_cli_and_never_replaces_engine(self):
+        for packages,cli,plugin in [
+            ({'docker.io','docker-compose-v2'},'docker.io','docker-buildx'),
+            ({'docker-ce','docker-ce-cli'},'docker-ce-cli','docker-buildx-plugin'),
+            ({'docker.io','docker-ce-cli'},'docker.io',None),
+            ({'docker.io'},'unmanaged',None),
+            ({'docker.io','docker-buildx'},'docker.io',None)
+        ]:
+            with self.subTest(packages=packages), patch('setup.ubuntu_version',return_value='26.04'), \
+                    patch('setup.shutil.which',return_value='/usr/bin/docker'), \
+                    patch('setup.installed_packages',return_value=packages), \
+                    patch('setup.subprocess.run',return_value=subprocess.CompletedProcess([],0,stdout=cli+': /usr/bin/docker')), \
+                    patch('builtins.input',return_value='yes') as consent, \
+                    patch('setup.run',return_value=subprocess.CompletedProcess([],0,stdout=f'Inst {plugin} (1.0)')) as run:
+                setup.docker_offer(('buildx',))
+                if plugin:
+                    consent.assert_called_once()
+                    self.assertEqual(run.call_args.args, ('sudo','apt-get','--no-remove','--no-upgrade','install',plugin))
+                else:
+                    consent.assert_not_called()
+                    run.assert_not_called()
+
+    def test_buildx_repair_refuses_unexpected_packages(self):
+        with patch('setup.ubuntu_version',return_value='26.04'), \
+                patch('setup.shutil.which',return_value='/usr/bin/docker'), \
+                patch('setup.installed_packages',return_value={'docker.io'}), \
+                patch('setup.subprocess.run',return_value=subprocess.CompletedProcess([],0,stdout='docker.io: /usr/bin/docker')), \
+                patch('builtins.input',return_value='yes'), \
+                patch('setup.run',return_value=subprocess.CompletedProcess([],0,stdout='Inst docker-buildx (1)\nInst docker.io (2)')) as run:
+            with self.assertRaisesRegex(SystemExit,'Unexpected package changes'):
+                setup.docker_offer(('buildx',))
+            self.assertEqual([cmd.args for cmd in run.call_args_list if cmd.args[0]=='sudo'],
+                             [('sudo','apt-get','update')])
+
+    def test_missing_buildx_stops_before_directory_or_certificate(self):
+        with patch('setup.shutil.which',return_value='installed'),patch('setup.docker_offer') as offer, \
+                patch('setup.plugins',return_value=('2.40.3','')), patch('setup.ask') as ask, \
+                patch('setup.Path.mkdir') as mkdir, patch('setup.sys.argv',['setup.py']), patch('setup.os.umask'):
+            with self.assertRaisesRegex(SystemExit,'Buildx unavailable'):
+                setup.main()
+            offer.assert_called_once_with(('buildx',))
+            mkdir.assert_not_called()
+            ask.assert_not_called()
+
     def test_existing_engine_is_untouched(self):
-        with patch('setup.shutil.which',return_value='installed'), patch('setup.docker_offer') as install, \
-                patch('setup.run',return_value=subprocess.CompletedProcess([],0,stdout='2.40.3')):
-            setup.prerequisites()
-            install.assert_not_called()
+        for state in ('running','stopped'):
+            def output(*args):
+                return {'compose':'2.40.3','info':'Server','buildx':'Buildx' if args==('buildx','version')
+                        else f'Status: {state}\nBuildKit version: v0.34.0'}[args[0]]
+            with patch('setup.shutil.which',return_value='installed'), patch('setup.docker_offer') as install, \
+                    patch('setup.docker_output',side_effect=output), patch.dict('os.environ',DOCKER_BUILDKIT='1'):
+                if state=='running':
+                    setup.prerequisites()
+                else:
+                    with self.assertRaisesRegex(SystemExit,'BuildKit is unavailable'):
+                        setup.prerequisites()
+                install.assert_not_called()
 
 
 if __name__ == '__main__':

@@ -38,44 +38,104 @@ def run(*cmd, **kwargs):
     return subprocess.run(cmd, check=True, **kwargs)
 
 
-def docker_offer():
-    release = platform.freedesktop_os_release()
-    if (release.get('ID'), release.get('VERSION_ID')) != ('ubuntu', '24.04'):
+def ubuntu_version():
+    try:
+        release = platform.freedesktop_os_release()
+    except (AttributeError, OSError):
+        return None
+    if release.get('ID') == 'ubuntu' and release.get('VERSION_ID') in ('24.04', '26.04'):
+        return release['VERSION_ID']
+
+
+UBUNTU = ('docker.io', 'docker-compose-v2', 'docker-buildx')
+UPSTREAM = ('docker-ce', 'docker-ce-cli', 'docker-compose-plugin', 'docker-buildx-plugin', 'containerd.io')
+OTHER = ('docker-compose', 'podman-docker', 'moby-engine', 'docker-desktop')
+
+
+def installed_packages():
+    result = subprocess.run(['dpkg-query', '-W', '-f=${Package} ${db:Status-Status}\\n',
+                             *UBUNTU, *UPSTREAM, *OTHER], capture_output=True, text=True)
+    # dpkg-query exits 1 when a requested package is absent.
+    require(result.returncode in (0, 1), 'Cannot verify installed packages. Check dpkg before continuing.')
+    return {line.split()[0] for line in result.stdout.splitlines() if line.endswith(' installed')}
+
+
+def docker_offer(missing=()):
+    version = ubuntu_version()
+    if not version or not all(shutil.which(tool) for tool in ('sudo', 'apt-get', 'dpkg-query')):
         return
-    if not all(shutil.which(tool) for tool in ('sudo', 'apt-get', 'dpkg-query')):
+    installed = installed_packages()
+    if not missing:
+        if installed or any(Path(p).exists() for p in ('/var/lib/docker','/var/run/docker.sock','/snap/docker')):
+            return
+        packages = UBUNTU
+        print(f'Ubuntu {version} offers Docker Engine, Compose and Buildx. Installing starts a system daemon.')
+    else:
+        # Do not guess for Snap, wrappers, mixed installations or broken installed plugins.
+        if installed.intersection(OTHER):
+            return
+        owner = subprocess.run(['dpkg-query','-S',str(Path(shutil.which('docker')).resolve())],
+                               capture_output=True, text=True)
+        if owner.returncode:
+            return
+        cli = owner.stdout.partition(':')[0]
+        if cli == 'docker.io' and cli in installed and not installed.intersection(UPSTREAM):
+            family = {'compose':'docker-compose-v2', 'buildx':'docker-buildx'}
+        elif cli == 'docker-ce-cli' and {'docker-ce','docker-ce-cli'} <= installed and not installed.intersection(UBUNTU):
+            family = {'compose':'docker-compose-plugin', 'buildx':'docker-buildx-plugin'}
+        else:
+            return
+        packages = tuple(family[plugin] for plugin in missing)
+        if installed.intersection(packages):
+            return
+        print('Missing Docker plugins for',cli)
+    install = ['apt-get','--no-remove','--no-upgrade','install',*packages]
+    print('Commands: sudo apt-get update  and  sudo', *install)
+    if ask('Install with sudo now? Type yes', 'no') != 'yes':
         return
-    packages = ['docker.io', 'docker-ce', 'docker-ce-cli', 'docker-compose', 'docker-compose-v2',
-                'containerd.io', 'podman-docker', 'moby-engine', 'docker-desktop']
-    installed = subprocess.run(['dpkg-query','-W','-f=${Status}',*packages],capture_output=True,text=True)
-    if ('install ok installed' in installed.stdout or Path('/var/lib/docker').exists()
-            or Path('/var/run/docker.sock').exists() or Path('/snap/docker').exists()):
-        return
-    print('Ubuntu 24.04 offers Docker Engine and Compose v2. Installation starts a system daemon.')
-    print('Commands: sudo apt-get update  and  sudo apt-get --no-remove install docker.io docker-compose-v2')
-    if ask('Install with sudo now? Type yes', 'no') == 'yes':
-        run('sudo','apt-get','update')
-        run('sudo','apt-get','--no-remove','install','docker.io','docker-compose-v2')
-        print('Your account needs Docker access. Membership in the docker group gives root-level control. '
-              'Ask the machine administrator to configure access, then sign in again and rerun setup.')
+    run('sudo','apt-get','update')
+    if missing:
+        plan = run('apt-get','--simulate',*install[1:],capture_output=True,text=True).stdout
+        changes = {line.split()[1].split(':')[0] for line in plan.splitlines() if line.startswith('Inst ')}
+        require(changes == set(packages), 'Unexpected package changes. Install the plugins with your Docker provider.')
+    run('sudo',*install)
+    if not missing:
+        print('Docker access is required. The docker group gives root-level control. '
+              'Ask your administrator to configure access, sign in again and rerun setup.')
+
+
+def docker_output(*args):
+    try:
+        return run('docker',*args,capture_output=True,text=True,timeout=30).stdout.strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return ''
+
+
+def plugins():
+    return (docker_output('compose','version','--short'), docker_output('buildx','version'))
 
 
 def prerequisites():
     require(platform.system() == 'Linux' and os.getuid() != 0,
             'Run as a regular Linux user with access to the local Docker engine.')
     require(shutil.which('openssl'), 'Install OpenSSL 1.1.1 or later and rerun setup.')
-    guide = ('Install Docker Engine and the Compose v2 plugin for your Linux distribution, '
-             'then rerun setup. See https://docs.docker.com/engine/install/ . '
-             'For Ubuntu see https://docs.docker.com/engine/install/ubuntu/ . '
-             'If Docker is installed, check daemon access and the Compose plugin first.')
-    if not shutil.which('docker') and hasattr(platform,'freedesktop_os_release'):
+    fresh = not shutil.which('docker')
+    if fresh:
         docker_offer()
-    require(shutil.which('docker'), guide)
-    try:
-        version = run('docker', 'compose', 'version', '--short', capture_output=True, text=True).stdout
-        require(version.lstrip('v').startswith('2.'), guide)
-        run('docker', 'info', stdout=subprocess.DEVNULL)
-    except subprocess.CalledProcessError:
-        raise SystemExit(guide)
+    require(shutil.which('docker'), 'Install Docker Engine, Compose v2 and Buildx. See https://docs.docker.com/engine/install/ .')
+    versions = plugins()
+    if not fresh and not all(versions):
+        docker_offer(tuple(name for name,value in zip(('compose','buildx'), versions) if not value))
+        versions = plugins()
+    compose, buildx = versions
+    require(compose.lstrip('v').startswith('2.'), 'Check docker compose version. Install Compose v2 from your Docker provider.')
+    require(buildx, 'Docker Buildx unavailable. Check docker buildx version and install Buildx from your Docker provider.')
+    require(docker_output('info'), 'Check docker info as your regular user. Start the daemon or ask your administrator for access.')
+    require(os.getenv('DOCKER_BUILDKIT') != '0', 'BuildKit disabled. Unset DOCKER_BUILDKIT and rerun setup.')
+    builder = docker_output('buildx','inspect')
+    require(re.search(r'(?m)^Status:\s+running\s*$',builder) and
+            re.search(r'(?m)^BuildKit(?: version)?:\s+v?\d',builder),
+            'BuildKit is unavailable. Check docker buildx inspect and select a running local builder before rerunning setup.')
 
 
 def address(value):
@@ -254,7 +314,7 @@ def setup(root, renew):
     certificate(root,cfg,renew)
     if not run(
             'docker','image','ls','-q',project+'-forge',capture_output=True).stdout.strip():
-        build=['docker','build','-f',str(HERE/'Dockerfile'),'-t',project+'-forge']
+        build=['docker','buildx','build','--load','-f',str(HERE/'Dockerfile'),'-t',project+'-forge']
         if Path('/etc/ssl/certs/ca-certificates.crt').is_file():
             build+=['--secret','id=ca,src=/etc/ssl/certs/ca-certificates.crt']
         run(*build,HERE.parent)
@@ -298,7 +358,8 @@ def main():
     parser.add_argument('--renew',action='store_true',help='rotate certificate for the existing origin')
     args=parser.parse_args()
     os.umask(0o077)
-    sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(line_buffering=True)
     prerequisites()
     root=Path(ask('Private installation directory outside the checkout',str(DEFAULT))).expanduser().resolve()
     require(not any(c in str(root) for c in ("'",'\n','\r','\\')), 'Choose a simpler directory name.')
