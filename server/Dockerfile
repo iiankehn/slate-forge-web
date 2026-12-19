@@ -5,7 +5,7 @@ RUN --mount=type=secret,id=ca --mount=type=bind,target=/source --mount=type=tmpf
     cp -r /source/. /tmp/project; cd /tmp/project; \
     npm ci --ignore-scripts --no-audit --no-fund; cd server; \
     npm ci --ignore-scripts --no-audit --no-fund; node build.mjs; \
-    mkdir /forge; cp -r public runtime.cjs /forge/; chmod -R a+rX /forge
+    mkdir /forge; cp -r public editor-hashes.json runtime.cjs /forge/; chmod -R a+rX /forge
 WORKDIR /forge
 USER node
 ENTRYPOINT ["node","runtime.cjs"]

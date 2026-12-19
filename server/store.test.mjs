@@ -50,6 +50,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  free=5;assert.throws(save,{status:507});
  free=6;assert.equal(save().base,1);assert.throws(save,{status:409});
  call('policy',{allow:false},admin.cookie);
+ assert.throws(()=>call("authorizeExport",{...ref,base:1,version:receipt},a.cookie),{status:403});
  assert.throws(()=>call('export',{...ref,base:1,version:receipt},a.cookie));
  t.mock.timers.tick(91000);
  const next=open(b);assert.equal(next.body,body);
@@ -85,4 +86,34 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  restored.db.close();
  appendFileSync(backup+'.sha256','bad');
  assert.throws(()=>snapshot({...c,path:join(dir,'another')},backup,true));
+});
+
+test('legacy writing record opens without mutation and round-trips library tools',async()=>{
+ const {library,validate}=await import('./workspace.mjs');
+ const content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Letter'}]}]};
+ const body=JSON.stringify(content),libraryA=await library(body);
+ const deps={
+  fresh:()=>({id:'test',docs:[],templates:[],snippets:[],trash:[]}),
+  blank:(_,content)=>({id:'one',title:'Letter',content,history:[],layout:{}}),
+  cleanJSON:structuredClone,normalizeLayout:structuredClone,
+  schema:{nodeFromJSON:doc=>({check:()=>assert.deepEqual(doc,content)})}
+ };
+ const state=libraryA.restore(deps);
+ state.templates.push({title:'Sample',content,layout:{}});
+ state.docs[0].history.push({content,layout:{}});
+ const pdf={id:'form',name:'form.pdf',bytes:Uint8Array.of(0,45,255),state:{edits:[1]}};
+ assert.equal(await libraryA.toolStore.put(pdf),1);
+ await assert.rejects(libraryA.toolStore.put(pdf),/revision/);
+ await libraryA.ocrDraftStore.put(state.id,'Correction');
+ const saved=await libraryA.pack(state);
+ const libraryB=await library(saved);
+ assert.deepEqual(libraryB.restore(deps),state);
+ assert.equal(await libraryB.ocrDraftStore.get(state.id),'Correction');
+ const [form]=await libraryB.toolStore.list(state.id);
+ assert.deepEqual(form.bytes,pdf.bytes);
+ assert.deepEqual(form.state,pdf.state);
+ assert.equal(form.revision,1);
+ assert.throws(()=>validate({...JSON.parse(saved),pdfs:[{...pdf,bytes:'!!!!'}]}));
+ assert.throws(()=>validate({...JSON.parse(saved),state:{...state,active:'deleted'}}));
+ assert.deepEqual((await library(body)).restore(deps).templates,[]);
 });

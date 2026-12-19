@@ -1,3 +1,4 @@
+import {format,validate} from './workspace.mjs';
 import {getSchema} from "@tiptap/core";
 import {extensions} from "./extensions.mjs";
 const schema=getSchema(extensions);
@@ -124,14 +125,17 @@ export function service(store){
   check(ours,423,'Lease lost. Reopen to check the current revision.');
   if(action==='close'){run('UPDATE docs SET expires=0 WHERE id=?',id);return {}}
   check(base===doc.rev&&version===doc.receipt,409,'Revision changed. Your draft was not applied.');
+  if(action==='authorizeExport'){check(settings.allowExport,403,'Exports are disabled by the steward.');return {}}
   if(action==='export'){check(settings.allowExport);return {body:doc.body}}
   check(action==='renew'||action==='save',404);
   if(action==='save'){
    check(!status.paused,507,'Server saves paused. Storage is low.');
-   check(typeof body==='string'&&body.length<=1000000&&typeof receipt==='string'&&receipt.length<=128,400,'Invalid document');
+   check(typeof body==='string'&&body.length<=180000000&&typeof receipt==='string'&&receipt.length<=128,400,'Invalid document');
    const tree=JSON.parse(body);
+   if(tree.format===format){validate(tree)}else{
    const parsed=schema.nodeFromJSON(tree);parsed.check();
    check(tree.type==='doc'&&Array.isArray(tree.content),400,'Invalid document');
+   }
    run('UPDATE docs SET body=?,receipt=?,rev=rev+1 WHERE id=?',body,receipt,id);
   }
   run('UPDATE docs SET expires=? WHERE id=?',now+90000,id);
