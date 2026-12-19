@@ -1,58 +1,107 @@
 import {api} from './api.mjs';
 
-// One controller per open Forge tab. A completed invitation can still be
-// copied if the steward returned to the document while the request ran.
-export function serverManagement(initialProfile){
- let profile=initialProfile,invitation='',invited='',message='',busy=false,view;
+const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',notEnrolled:'Not enrolled'};
+
+// Keep a newly issued invitation in memory while navigating Backstage.
+export function serverManagement(profile){
+ let roster=null,invitation='',invited='',message='',busy=false,view,confirmName;
+ function clearInvitation(){invitation='';invited=''}
+ function setError(error){
+  if(error.status===401||error.status===403){profile={...profile,steward:false};roster=null;clearInvitation()}
+  message=error.message;
+ }
+ async function readPeople(){
+  roster=await api('people');
+  if(invited&&!roster.people.some(person=>person.name===invited&&person.enrollment==='invited'))clearInvitation();
+ }
  function sync(){
   if(!view)return;
   view.controls.hidden=!profile.steward;
-  for(const button of view.controls.querySelectorAll('button'))button.disabled=busy;
-  view.notice.textContent=profile.warning?'Storage has 10% or less free.':'';
+  view.notice.textContent=roster?.warning?'Storage has 10% or less free.':'';
   view.status.textContent=message;
-  view.policy.textContent=profile.allowExport?'Disable exports':'Enable exports';
+  view.policy.textContent=roster?.allowExport?'Disable exports':'Enable exports';
   view.invite.hidden=!invitation;
   view.label.textContent=invited?'Invitation for '+invited:'';
   view.code.textContent=invitation;
+  view.confirm.hidden=!confirmName;
+  view.confirmText.textContent=confirmName
+   ?`Remove Studio access for ${confirmName}? They’ll be signed out of Forge Server and their open Studio sessions will end. Their account, saved work and private library will be kept. Unsynced drafts stay in their browser.`:'';
+  view.list.replaceChildren();
+  for(const person of roster?.people??[]){
+   const row=document.createElement('li');
+   const name=document.createElement('strong');name.textContent=person.name;
+   const detail=document.createElement('p');
+   detail.textContent=`${person.steward?'Steward':'Writer'} · ${enrollmentLabels[person.enrollment]} · Studio access: ${person.studio?'Granted':'No access'}`;
+   row.append(name,detail);
+   if(!person.steward){
+    const action=document.createElement('button');
+    action.type='button';action.dataset.person=person.name;
+    action.textContent=person.studio?'Remove Studio access':'Grant Studio access';
+    action.setAttribute('aria-label',action.textContent+' for '+person.name);
+    action.onclick=()=>{
+     if(person.studio){confirmName=person.name;sync();view.cancel.focus()}
+     else void perform('grant',{name:person.name,allow:true});
+    };
+    const actions=document.createElement('div');actions.className='home-actions';
+    actions.append(action);row.append(actions);
+   }
+   view.list.append(row);
+  }
+  for(const button of view.controls.querySelectorAll('button'))button.disabled=busy;
+  view.policy.disabled=busy||!roster;
+ }
+ function focusPerson(name){
+  if(view&&name)for(const choice of view.list.querySelectorAll('button')){
+   if(choice.dataset.person===name){choice.focus();break}
+  }
  }
  async function refresh(){
-  profile=await api('home');
-  if(!profile.steward)throw Error('Server management is available to stewards.');
+  if(busy)return;
+  busy=true;message='';sync();
+  try{await readPeople()}catch(error){setError(error)}
+  finally{busy=false;sync()}
  }
  async function perform(action,values){
   if(busy)return;
-  busy=true;message='';sync();
+  busy=true;message='';confirmName=undefined;sync();
   try{
-   await refresh();
    const result=await api(action,values);
    if(action==='invite'){
     invitation=result.invite;invited=values.name;
-    message='Invitation created. Copy it and share it privately with this writer.';
+    message='Invitation created. Share it privately with this writer.';
    }else if(action==='grant'){
-    message=values.allow?'Studio access restored.':'Studio access removed.';
-   }else{
-    profile={...profile,allowExport:values.allow};
-    message=values.allow?'Exports enabled.':'Exports disabled.';
+    message=values.allow?'Studio access granted.':'Studio access removed.';
+   }else message=values.allow?'Exports enabled.':'Exports disabled.';
+   try{await readPeople()}catch(error){
+    if(error.status===401||error.status===403)setError(error);
+    else{roster=null;message+=' Select Refresh people to reload current permissions.'}
    }
-  }catch(error){
-   if(error.status===401||error.status===403){profile={...profile,steward:false};invitation='';invited=''}
-   message=error.message;
-  }finally{busy=false;sync()}
+  }catch(error){setError(error)}
+  finally{busy=false;sync();if(action==='grant')focusPerson(values.name)}
  }
  return function mount(content){
   content.innerHTML=`<p role="status" data-server-feedback></p><p data-server-notice></p>
   <div data-server-controls>
-   <section class="home-action-section" aria-labelledby="serverStudioHeading">
-    <h2 id="serverStudioHeading">Studio access</h2>
-    <p>Invite a writer or change their access to Studio documents.</p>
+   <section class="home-action-section" aria-labelledby="serverPeopleHeading">
+    <h2 id="serverPeopleHeading">People and permissions</h2>
+    <p>Account enrollment and access to shared Studio documents are separate settings.</p>
+    <div class="home-actions"><button type="button" data-server-refresh>Refresh people</button></div>
+    <ul data-server-people aria-label="People on this server"></ul>
+    <div data-server-confirm hidden>
+     <p id="serverConfirmText"></p>
+     <div class="home-actions">
+      <button type="button" data-server-cancel>Cancel</button>
+      <button type="button" data-server-remove aria-describedby="serverConfirmText">Confirm removal of Studio access</button>
+     </div>
+    </div>
+   </section>
+   <section class="home-action-section" aria-labelledby="serverInviteHeading">
+    <h2 id="serverInviteHeading">Invite a writer</h2>
+    <p>The invitation is valid for 24 hours. New writers are granted Studio access. You can change that access above.</p>
     <form id="serverWriterForm">
      <label for="writer">Writer account</label>
      <input id="writer" name="writer" required minlength="2" maxlength="32" autocapitalize="none" spellcheck="false" pattern="[a-z][a-z0-9_\\-]{1,31}">
-     <div class="home-actions">
-      <button type="submit" value="invite">Invite writer</button>
-      <button type="submit" value="remove">Remove access</button>
-      <button type="submit" value="grant">Restore access</button>
-     </div>
+     <div class="home-actions"><button type="submit">Invite writer</button></div>
     </form>
     <div data-server-invite hidden><p data-server-invite-label></p><code id="invitation"></code></div>
    </section>
@@ -65,19 +114,19 @@ export function serverManagement(initialProfile){
   const one=selector=>content.querySelector(selector);
   const controls={
    controls:one('[data-server-controls]'),status:one('[data-server-feedback]'),notice:one('[data-server-notice]'),
-   policy:one('#policy'),invite:one('[data-server-invite]'),label:one('[data-server-invite-label]'),code:one('#invitation')
+   policy:one('#policy'),invite:one('[data-server-invite]'),label:one('[data-server-invite-label]'),code:one('#invitation'),
+   list:one('[data-server-people]'),confirm:one('[data-server-confirm]'),confirmText:one('#serverConfirmText'),
+   cancel:one('[data-server-cancel]')
   };
   view=controls;
   const form=one('#serverWriterForm');
-  form.onsubmit=event=>{
-   event.preventDefault();
-   const name=form.elements.writer.value.trim();
-   const action=event.submitter?.value??'invite';
-   if(action==='invite')void perform('invite',{name});
-   else void perform('grant',{name,allow:action==='grant'});
-  };
-  controls.policy.onclick=()=>perform('policy',{allow:!profile.allowExport});
+  form.onsubmit=event=>{event.preventDefault();void perform('invite',{name:form.elements.writer.value.trim()})};
+  one('[data-server-refresh]').onclick=refresh;
+  controls.cancel.onclick=()=>{const name=confirmName;confirmName=undefined;sync();focusPerson(name)};
+  one('[data-server-remove]').onclick=()=>{if(confirmName)void perform('grant',{name:confirmName,allow:false})};
+  controls.policy.onclick=()=>{if(roster)void perform('policy',{allow:!roster.allowExport})};
   sync();
-  return ()=>{if(view===controls)view=null};
+  void refresh();
+  return ()=>{if(view===controls){view=null;confirmName=undefined}};
  };
 }

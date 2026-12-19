@@ -37,6 +37,14 @@ async function enroll(page,name,invite){
  await page.getByLabel('Authenticator or backup code').fill(otp.generate());
  await button(page,'Sign in').click();
  await expect(doc(page)).toBeVisible();
+ return async()=>{
+  await credentials();
+  // The verifier accepts the next authenticator window. Use it here to
+  // ensure the synthetic re-login does not repeat the first sign-in code.
+  await page.getByLabel('Authenticator or backup code').fill(otp.generate({timestamp:Date.now()+30000}));
+  await button(page,'Sign in').click();
+  await expect(doc(page)).toBeVisible();
+ };
 }
 try{
  const admin=await chrome.newPage();
@@ -71,7 +79,9 @@ try{
  await button(admin,'Invite writer').click();
  await expect(admin.locator('[data-server-invite-label]')).toHaveText('Invitation for reader');
  const writer=await (await chrome.newContext()).newPage();
- await enroll(writer,'reader',await admin.locator('#invitation').textContent());
+ const signInAgain=await enroll(writer,'reader',await admin.locator('#invitation').textContent());
+ await writer.locator('#document-content').fill('Private writer draft stays intact.');
+ await expect(writer.locator('#saveState')).toContainText('revision 1');
  await writer.locator('#backstageToggle').click();
  await expect(writer.locator('[data-home-page=ManageServer]')).toHaveCount(0);
  await expect(writer.getByLabel('Writer account')).toHaveCount(0);
@@ -89,11 +99,34 @@ try{
  await expect(panel(mobile)).toBeVisible();
  await expect(doc(mobile)).toHaveCount(0);
  assert(await panel(mobile).evaluate(el=>el.scrollWidth<=el.clientWidth+1));
- await mobile.getByLabel('Writer account').fill('reader');
- await button(mobile,'Remove access').tap();
+ await expect(mobile.getByRole('listitem').filter({hasText:'reader'})).toContainText('Enrolled · Studio access: Granted');
+ await expect(mobile.getByRole('listitem').filter({has:mobile.getByText('writer',{exact:true})})).toContainText('Invitation pending');
+ await button(mobile,'Remove Studio access for reader').tap();
+ await expect(mobile.locator('#serverConfirmText')).toContainText('private library will be kept');
+ await button(mobile,'Cancel').tap();
+ await expect(mobile.getByRole('listitem').filter({hasText:'reader'})).toContainText('Studio access: Granted');
+ await button(mobile,'Remove Studio access for reader').tap();
+ await writer.context().setOffline(true);
+ await doc(writer).fill('Private writer offline draft stays intact.');
+ await expect(writer.locator('#saveState')).toContainText('Private draft saved');
+ await button(mobile,'Confirm removal of Studio access').tap();
  await expect(feedback(mobile)).toContainText('Studio access removed.');
- await button(mobile,'Restore access').tap();
- await expect(feedback(mobile)).toContainText('Studio access restored.');
+ await expect(mobile.getByRole('listitem').filter({hasText:'reader'})).toContainText('Enrolled · Studio access: No access');
+ await writer.context().setOffline(false);
+ await writer.goto(origin);
+ await expect(writer.getByRole('heading',{name:'Sign in'})).toBeVisible();
+ await signInAgain();
+ await expect(doc(writer)).toHaveText('Private writer offline draft stays intact.');
+ await expect(writer.locator('#saveState')).toContainText('revision 2');
+ await writer.locator('#backstageToggle').click();
+ await expect(writer.getByRole('button',{name:'Studio documents'})).toHaveCount(0);
+ await writer.locator('#closeBackstage').click();
+ await button(mobile,'Grant Studio access for reader').tap();
+ await expect(feedback(mobile)).toContainText('Studio access granted.');
+ await writer.reload();
+ await writer.locator('#backstageToggle').click();
+ await expect(writer.getByRole('button',{name:'Studio documents'})).toBeVisible();
+ await writer.locator('#closeBackstage').click();
  await button(mobile,'Disable exports').tap();
  await expect(feedback(mobile)).toContainText('Exports disabled.');
  await button(mobile,'Enable exports').tap();
@@ -111,5 +144,5 @@ try{
  await expect(panel(mobile)).toBeVisible();
  await mobile.locator('#closeBackstage').tap();
  await expect(doc(mobile)).toHaveText('Draft stays open during management.');
- console.log('Embedded desktop and phone management, pending save, writer denial and lease-free management passed.');
+ console.log('People and permission changes, pending saves, writer denial, private draft recovery, and lease-free phone management passed.');
 }finally{await Promise.all([chrome.close(),safari.close()])}

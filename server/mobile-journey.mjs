@@ -125,8 +125,9 @@ try{
  await expect(editor(x)).toHaveText('WebKit offline');
  await close(x);
 
- await admin.getByLabel('Writer account').fill(b.name);
- await tap(admin,'Remove access');
+ await tap(admin,'Refresh people');
+ await tap(admin,'Remove Studio access for '+b.name);
+ await tap(admin,'Confirm removal of Studio access');
  await expect(admin.locator('[data-server-feedback]')).toContainText('Studio access removed.');
  await y.goto(origin);
  await expect(y.getByRole('heading',{name:'Sign in'})).toBeVisible();

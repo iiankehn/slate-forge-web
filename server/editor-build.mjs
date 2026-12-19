@@ -108,6 +108,12 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   appendFileSync(join(dir,'dist/app.css'),`
 [data-home-view="ManageServer"] #writer{display:block;width:min(100%,24rem);min-height:44px;margin:6px 0 14px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
 [data-home-view="ManageServer"] #invitation{overflow-wrap:anywhere}
+[data-server-people]{padding-inline-start:1.25rem}
+[data-server-people] li{padding:8px 0 12px;border-bottom:1px solid var(--line)}
+[data-server-people] li p{margin:3px 0 8px}
+[data-server-people] .home-actions{margin:0}
+[data-server-confirm]{margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px}
+
 `);
   const dist=join(dir,'dist');
   writeFileSync(join(dir,'manage-frame.mjs'),`import {initWorkspaceHome} from './src/workspace-home.mjs';

@@ -98,6 +98,16 @@ export function service(store){
   const free=space(),settings=get('SELECT * FROM settings');
   const status={paused:free<=5,warning:Boolean(u.steward&&free<=10),allowExport:!!settings.allowExport};
   if(action==='home')return {...status,name:u.name,steward:!!u.steward,shared:!!u.granted,notice:u.notice};
+  if(action==='people'){
+   check(u.steward);
+   const people=all(`SELECT name,steward,granted AS studio,
+    CASE WHEN password IS NOT NULL AND secret IS NOT NULL THEN 'enrolled'
+    WHEN invite IS NOT NULL AND until>? THEN 'invited'
+    WHEN invite IS NOT NULL THEN 'expired'
+    ELSE 'notEnrolled' END AS enrollment
+    FROM accounts ORDER BY steward DESC,name`,now);
+   return {...status,people:people.map(({name,steward,studio,enrollment})=>({name,steward:!!steward,studio:!!studio,enrollment}))};
+  }
   if(action==='invite'||action==='grant'||action==='policy'){
    check(u.steward);
    if(action==='policy'){check(typeof input.allow==='boolean');run('UPDATE settings SET allowExport=?',Number(input.allow));return {}}
@@ -108,9 +118,12 @@ export function service(store){
     run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,1,?,?)',name,hash(invite),now+86400000);
     return {invite};
    }
-   check(account(name)&&typeof input.allow==='boolean');
-   run('UPDATE accounts SET granted=? WHERE name=?',Number(input.allow),name);
-   if(!input.allow)revoke(name);
+   const writer=account(name);
+   check(writer&&!writer.steward&&typeof input.allow==='boolean');
+   if(Boolean(writer.granted)!==input.allow){
+    run('UPDATE accounts SET granted=? WHERE name=?',Number(input.allow),name);
+    if(!input.allow)revoke(name);
+   }
    return {};
   }
   if(action==='studioList'||action==='studioCreate'){

@@ -35,7 +35,12 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  }
  const admin=enroll('steward',seed);
  const invite=name=>call('invite',{name},admin.cookie).invite;
- const a=enroll('alice',invite('alice')),b=enroll('blair',invite('blair'));
+ const aliceInvite=invite('alice'),blairInvite=invite('blair');
+ const people=()=>call('people',{},admin.cookie).people;
+ assert.deepEqual(people().find(row=>row.name==='alice'),{name:'alice',steward:false,studio:true,enrollment:'invited'});
+ const a=enroll('alice',aliceInvite),b=enroll('blair',blairInvite);
+ assert.equal(people().find(row=>row.name==='alice').enrollment,'enrolled');
+ assert.throws(()=>call('people',{},a.cookie),{status:403});
  assert.throws(()=>call('studioList',{},admin.cookie),{status:403});
  const id=call('studioCreate',{title:'X'},a.cookie).id;
  const other=call('studioCreate',{title:'Y'},b.cookie).id;
@@ -75,6 +80,13 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>open(b));
  assert.throws(()=>call('studioList',{},b.cookie),{status:401});
  assert.throws(()=>call('authorizeExport',{id,lease:next.lease,base:1,version:receipt},b.cookie),{status:401});
+ assert.deepEqual(people().find(row=>row.name==='blair'),{name:'blair',steward:false,studio:false,enrollment:'enrolled'});
+ const signedIn=call('login',{name:b.name,password,code:otp(b.secret)});
+ assert.equal(call('home',{},signedIn.cookie).shared,false);
+ assert.equal(call('open',{name:b.name,id:'private-'+b.name},signedIn.cookie).body,blank);
+ assert.throws(()=>call('studioList',{},signedIn.cookie),{status:403});
+ call('grant',{name:b.name,allow:true},admin.cookie);
+ assert.equal(call('studioList',{},signedIn.cookie).documents.length,2);
  assert.equal(open(a).body,body);
  const reset=call('recover',{name:a.name,password,code:a.codes[1]});
  assert.throws(()=>call('recover',{name:a.name,password,code:a.codes[1]}));
@@ -86,6 +98,12 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  call('secondConfirm',{code:otp(second.secret)},second.cookie);tick();
  const active=call('login',{name:a.name,password,code:otp(second.secret)});
  assert.match(call('home',{},active.cookie).notice,/Second/);
+ const pendingInvite=invite('late');
+ assert.equal(people().find(row=>row.name==='late').enrollment,'invited');
+ t.mock.timers.tick(86400000);
+ const returned=call('login',{name:admin.name,password,code:otp(admin.secret)});
+ assert.equal(call('people',{},returned.cookie).people.find(row=>row.name==='late').enrollment,'expired');
+ assert.throws(()=>call('setup',{name:'late',invite:pendingInvite,password}));
  const rows=()=>store.db.prepare('SELECT * FROM accounts ORDER BY name').all();
  const accounts=rows();
  const moved=c.path+'.moved';
