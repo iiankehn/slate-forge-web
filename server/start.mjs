@@ -1,7 +1,7 @@
 // The shared app is loaded only after a successful authenticated open.
 import {api} from './api.mjs';
 import {drafts} from './draft.mjs';
-import {library} from './workspace.mjs';
+import {library,isStudioId,resourcesId} from './workspace.mjs';
 
 function leave(reason){
  if(reason)sessionStorage.setItem('forge-message',reason);
@@ -12,7 +12,7 @@ async function enter(){
  const profile=await api('home');
  if(profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
  const route=location.hash.slice(1);
- const shared=/^studio-[A-Za-z0-9_-]{43}$/.test(route);
+ const shared=isStudioId(route);
  if(shared)sessionStorage.setItem('forge-return','studio');
  if(!shared&&location.hash!=='#privateDoc')return leave();
  const id=shared?route:'private-'+profile.name;
@@ -38,7 +38,7 @@ async function enter(){
    const model=await library(draft?.body??initial.body);
    let hooks,closing=false,durable=!!draft,blocked=false;
    const button=document.getElementById('connectionStatus');
-   const caption=shared?'Studio document':'My private library';
+   const caption=route===resourcesId?'Studio resources':shared?'Studio document':'My private library';
    const closeLabel=shared?'Close document':'Close library';
    const notice=document.getElementById('storageWarning');
    const status=document.getElementById('saveState');

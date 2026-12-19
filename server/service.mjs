@@ -1,4 +1,4 @@
-import {format,validate} from './workspace.mjs';
+import {format,validate,isStudioId,resourcesId} from './workspace.mjs';
 import {getSchema} from "@tiptap/core";
 import {extensions} from "./extensions.mjs";
 const schema=getSchema(extensions);
@@ -122,7 +122,7 @@ export function service(store){
    check(!status.paused,507,'Server saves paused. Storage is low.');
    const title=typeof input.title==='string'&&input.title.trim().slice(0,160);
    check(title,400,'Enter a document title.');
-   check(get("SELECT count(*) AS count FROM docs WHERE owner IS NULL AND id LIKE 'studio-%'").count<200,409,'Studio holds up to 200 documents.');
+   check(get("SELECT count(*) AS count FROM docs WHERE owner IS NULL AND id LIKE 'studio-%' AND id<>?",resourcesId).count<200,409,'Studio holds up to 200 documents.');
    const id='studio-'+token();
    const doc={id,title,content:JSON.parse(blank),layout:{font:'Arial'},history:[],updated:now};
    const body=JSON.stringify({format,state:{id,active:id,docs:[doc],trash:[],snippets:[],templates:[]},pdfs:[],ocr:null});
@@ -130,7 +130,7 @@ export function service(store){
    return {id};
   }
   const {id,lease,base,body,receipt,version}=input;
-  const studio=typeof id==='string'&&/^studio-[A-Za-z0-9_-]{43}$/.test(id);
+  const studio=isStudioId(id);
   check(studio?u.granted:id==='private-'+u.name);
   const doc=get('SELECT * FROM docs WHERE id=?',id);
   check(doc&&(studio?doc.owner===null:doc.owner===u.name),404,'Missing document');
@@ -155,7 +155,11 @@ export function service(store){
    if(studio){
     check(tree?.format===format,400,'Invalid Studio document.');
     validate(tree);
-    check(tree.state.id===id&&tree.state.active===id&&tree.state.docs.length===1&&tree.state.docs[0].id===id&&tree.state.trash.length===0,400,'A Studio save must contain only the open document.');
+    const previous=JSON.parse(doc.body).state;
+    check(tree.state.id===previous.id&&tree.state.active===previous.active&&
+     tree.state.docs.length===1&&tree.state.docs[0].id===previous.active&&
+     (id===resourcesId?JSON.stringify(tree.state.trash)===JSON.stringify(previous.trash):tree.state.trash.length===0),
+     400,'A Studio save must contain only the open document.');
    }else if(tree.format===format){validate(tree)}else{
    const parsed=schema.nodeFromJSON(tree);parsed.check();
    check(tree.type==='doc'&&Array.isArray(tree.content),400,'Invalid document');

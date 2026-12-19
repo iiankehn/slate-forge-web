@@ -194,6 +194,11 @@ def atomic(path, data):
         out.flush()
         os.fsync(out.fileno())
     os.replace(out.name, path)
+    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
 
 
 def validate(pair, host, local):
@@ -265,8 +270,14 @@ def probe(cfg, root):
 
 
 def setup(root, renew):
+    require(not (root/'update-pending.json').exists(), 'Resume the interrupted update before running setup or renewal.')
     settings = root/'installation.json'
     database = root/'state/forge.sqlite'
+    selected = {}
+    if (root/'compose.env').is_file() and 'FORGE_IMAGE=' in (root/'compose.env').read_text():
+        from update import active_env
+        selected = active_env(root)
+        database = Path(selected['STATE_DIR'])/'forge.sqlite'
     marker = root/'initialized'
     invitation = root/'steward-invitation'
     if settings.exists():
@@ -285,11 +296,12 @@ def setup(root, renew):
     print('Installation',root,'•',origin)
     env = {**os.environ, 'ORIGIN':origin,'INSTALLATION':cfg['id'],'PORT':str(cfg['port']),
            'FORGE_UID':str(os.getuid()),'FORGE_GID':str(os.getgid()),'BIND_IP':cfg['bind'],
-           'STATE_DIR':str(root/'state'),'TLS_DIR':str(root/'tls'),'BACKUP_DIR':str(root/'backup')}
+           'STATE_DIR':str(database.parent),'TLS_DIR':str(root/'tls'),'BACKUP_DIR':selected.get('BACKUP_DIR',str(root/'backup')),
+           'COMPOSE_PROJECT_NAME':project,**{k:selected[k] for k in ('FORGE_IMAGE','FORGE_REVISION') if k in selected}}
     args = ['docker','compose','--env-file','/dev/null','-p',project,'-f',str(HERE/'compose.yaml')]
     def compose(*cmd, **opts):
         return run(*args,*cmd,env=env,**opts)
-    for name in ('tls','backup','state','installation.json','initialized','steward-invitation','state/forge.sqlite'):
+    for name in ('tls','backup','state','installation.json','initialized','steward-invitation','state/forge.sqlite',str(database)):
         require(not (root/name).is_symlink(), 'Unexpected symbolic link in installation.')
     if marker.exists():
         require(marker.read_text()==json.dumps(cfg,sort_keys=True) and database.is_file() and
@@ -302,7 +314,7 @@ def setup(root, renew):
         require(database.stat().st_mode & 0o077 == 0, 'Database permissions must be owner-only.')
         with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as db:
             require(db.execute('SELECT id,origin FROM settings').fetchall()==[(cfg['id'],origin)]
-                    and db.execute('PRAGMA user_version').fetchone()==(1,)
+                    and db.execute('PRAGMA user_version').fetchone()==(2,)
                     and db.execute('PRAGMA integrity_check').fetchall()==[('ok',)], 'Storage does not match installation.')
         require((root/'tls').is_dir(),'Missing TLS directory. Restore it before continuing.')
     else:
@@ -332,7 +344,7 @@ def setup(root, renew):
         require(invitation.is_file() and invitation.stat().st_size>0, 'Setup was interrupted before invitation delivery. Preserve storage and investigate.')
         atomic(marker,json.dumps(cfg,sort_keys=True).encode())
     keys = ('ORIGIN','INSTALLATION','PORT','FORGE_UID','FORGE_GID','BIND_IP','STATE_DIR','TLS_DIR','BACKUP_DIR')
-    data = [f"COMPOSE_PROJECT_NAME={project}"]+[f"{key}='{env[key]}'" for key in keys]
+    data = [f"COMPOSE_PROJECT_NAME={project}"]+[f"{key}='{env[key]}'" for key in (*keys,'FORGE_IMAGE','FORGE_REVISION') if key in env]
     atomic(root/'compose.env', ('\n'.join(data)+'\n').encode())
     compose('up','-d','--no-build',*(['--force-recreate'] if renew else []))
     probe(cfg,root)
@@ -355,11 +367,19 @@ def setup(root, renew):
 
 def main():
     parser=argparse.ArgumentParser()
+    parser.add_argument('--update',metavar='COMMIT',help='install an explicitly approved commit with backup and verification')
+    parser.add_argument('--installation-dir',type=Path,help='existing installation directory for --update')
     parser.add_argument('--renew',action='store_true',help='rotate certificate for the existing origin')
     args=parser.parse_args()
     os.umask(0o077)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(line_buffering=True)
+    if args.update:
+        require(args.installation_dir and not args.renew,'Use --update COMMIT with --installation-dir PATH.')
+        from update import update
+        update(args.installation_dir,args.update)
+        return
+    require(not args.installation_dir,'--installation-dir is used with --update.')
     prerequisites()
     root=Path(ask('Private installation directory outside the checkout',str(DEFAULT))).expanduser().resolve()
     require(not any(c in str(root) for c in ("'",'\n','\r','\\')), 'Choose a simpler directory name.')

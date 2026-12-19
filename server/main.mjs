@@ -1,3 +1,4 @@
+import {upgrade} from './upgrade.mjs';
 import {staticSite} from './static.mjs';
 import {createServer} from 'node:https';
 import {readFileSync} from 'node:fs';
@@ -6,11 +7,13 @@ import {service} from './service.mjs';
 process.umask(0o077);
 const c=config(),command=process.argv[2];
 if(command==='init')console.log('Single-use steward invitation (24 hours)',initialize(c));
+else if(command==='upgrade')console.log('Validated candidate created. Studio records:',upgrade(c,'/legacy/forge.sqlite','/backup/forge.sqlite'));
 else if(['backup','restore'].includes(command))snapshot(c,'/backup/forge.sqlite',command==='restore');
 else{
  check(command==='serve');
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
- const call=service(connect(c)),host=new URL(c.origin).host;
+ const store=connect(c),call=service(store),host=new URL(c.origin).host;
+ const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
  const serve=staticSite('public');
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -20,7 +23,13 @@ else{
   res.setHeader('Referrer-Policy','no-referrer');
   try{
    check(req.headers.host===host);
+   if(req.method==='GET'&&req.url==='/health'){
+    const storage=store.transaction(()=>store.get('PRAGMA user_version').user_version);
+    res.setHeader('Content-Type','application/json');
+    return res.end(JSON.stringify({storage,revision:process.env.FORGE_REVISION||'unrecorded',maintenance:verifyOnly}));
+   }
    if(req.method==='GET'&&serve(req,res))return;
+   check(!verifyOnly,503,'Update verification is in progress.');
    check(req.method==='POST'&&req.headers.origin===c.origin&&req.headers['content-type']==='application/json'&&/^\/api\/[a-zA-Z]+$/.test(req.url));
    let bytes=0;const parts=[];
    for await(const part of req){bytes+=part.length;check(bytes<(req.url==='/api/save'?200000000:65536),413,'Document too large');parts.push(part)}

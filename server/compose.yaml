@@ -1,5 +1,6 @@
 services:
   forge:
+    image: "${FORGE_IMAGE:-${COMPOSE_PROJECT_NAME}-forge}"
     build:
       context: ..
       dockerfile: server/Dockerfile
@@ -10,6 +11,8 @@ services:
     ports:
       - "${BIND_IP:-127.0.0.1}:${PORT:-8443}:8443"
     environment:
+      FORGE_VERIFY_ONLY: ${FORGE_VERIFY_ONLY:-0}
+      FORGE_REVISION: ${FORGE_REVISION:-unrecorded}
       ORIGIN: ${ORIGIN:?Set the trusted HTTPS origin}
       INSTALLATION: ${INSTALLATION:?Set a persistent installation identifier}
     volumes:

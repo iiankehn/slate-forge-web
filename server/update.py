@@ -1,0 +1,216 @@
+"""Operator-initiated Compose cutover. The installation lock belongs to setup.py."""
+import fcntl
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import sqlite3
+import ssl
+import subprocess
+import tempfile
+import time
+
+from setup import HERE, ask, atomic, require, run, probe
+
+KEYS = ('COMPOSE_PROJECT_NAME','ORIGIN','INSTALLATION','PORT','BIND_IP','FORGE_UID','FORGE_GID',
+        'STATE_DIR','TLS_DIR','BACKUP_DIR','FORGE_IMAGE','FORGE_REVISION')
+COMMIT = re.compile(r'[a-f0-9]{40}')
+
+
+def active_env(root):
+    path = root/'compose.env'
+    require(path.is_file() and not path.is_symlink(), 'Restore the installation compose.env before updating.')
+    env = {}
+    for line in path.read_text().splitlines():
+        key, sep, value = line.partition('=')
+        require(sep and key in KEYS and key not in env, 'Unexpected installation configuration.')
+        value = value[1:-1] if value.startswith("'") and value.endswith("'") else value
+        require(value and not any(c in value for c in ("'",'\n','\r','\\')), 'Invalid installation configuration.')
+        env[key] = value
+    return env
+
+
+def publish_env(root, env):
+    atomic(root/'compose.env', ''.join(f"{key}='{env[key]}'\n" for key in KEYS if key in env).encode())
+
+
+def compose(env, *args, **opts):
+    # Inherited Compose overrides must not redirect the project or its mounts.
+    base = {k:v for k,v in os.environ.items() if not k.startswith(('COMPOSE_','FORGE_'))}
+    return run('docker','compose','--env-file','/dev/null','-p',env['COMPOSE_PROJECT_NAME'],
+               '-f',HERE/'compose.yaml',*args,env={**base,**env},**opts)
+
+
+def output(*args):
+    return run(*args,capture_output=True,text=True).stdout.strip()
+
+
+def image_id(tag):
+    return output('docker','image','inspect','--format','{{.Id}}',tag)
+
+
+def check_state(env):
+    directory = Path(env['STATE_DIR'])
+    path = directory/'forge.sqlite'
+    require(path.is_file() and path.resolve()==path and path.stat().st_mode & 0o077==0,
+            'Missing or unexpected database path.')
+    with sqlite3.connect(path.as_uri()+'?mode=ro',uri=True) as db:
+        require(db.execute('SELECT id,origin FROM settings').fetchall()==[(env['INSTALLATION'],env['ORIGIN'])]
+                and db.execute('PRAGMA quick_check').fetchall()==[('ok',)], 'Storage does not match installation.')
+        version, = db.execute('PRAGMA user_version').fetchone()
+        require(version in (1,2),'Unsupported storage version.')
+        expires, = db.execute('SELECT max(expires) FROM docs').fetchone()
+        return version, expires or 0
+
+
+def build(target, tag):
+    if subprocess.run(['git','-C',HERE.parent,'cat-file','-e',target+'^{commit}'],
+                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+        run('git','-C',HERE.parent,'fetch','https://github.com/iiankehn/slate-forge-web.git',target)
+    sha = output('git','-C',HERE.parent,'rev-parse','--verify',target+'^{commit}')
+    require(sha==target,'Provide the exact locally available approved Git commit.')
+    with tempfile.TemporaryDirectory(prefix='forge-build-') as work:
+        archive = Path(work)/'source.tar'
+        source = Path(work)/'source'
+        source.mkdir()
+        with archive.open('wb') as stream:
+            run('git','-C',HERE.parent,'archive',target,stdout=stream)
+        run('tar','-xf',archive,'-C',source)
+        args = ['docker','buildx','build','--load','-f',str(source/'server/Dockerfile'),'-t',tag,
+                '--label','org.opencontainers.image.revision='+target]
+        if Path('/etc/ssl/certs/ca-certificates.crt').is_file():
+            args += ['--secret','id=ca,src=/etc/ssl/certs/ca-certificates.crt']
+        run(*args,source)
+
+
+def verify(cfg, root, revision, maintenance):
+    probe(cfg,root)
+    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode']=='1' else None)
+    for path, expected in [('/health',None),('/','Slate Forge Server'),('/editor/','src="start.js"'),('/editor/app.js',None)]:
+        with socket.create_connection((cfg['bind'],cfg['port']),timeout=5) as raw:
+            with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
+                conn.sendall(f"GET {path} HTTP/1.1\r\nHost: {cfg['host']}:{cfg['port']}\r\nConnection: close\r\n\r\n".encode())
+                response = http.client.HTTPResponse(conn)
+                response.begin()
+                require(response.status==200,'Candidate HTTPS check failed for '+path)
+                body = response.read(16384)
+                if path=='/health':
+                    require(json.loads(body)=={'storage':2,'revision':revision,'maintenance':maintenance},
+                            'Candidate version, storage or maintenance mode did not match.')
+                elif expected:
+                    require(expected.encode() in body,'Unexpected app response for '+path)
+                else:
+                    require(bool(body),'Missing editor bundle.')
+
+
+def update(root, target):
+    require(os.getuid()!=0,'Run as the regular installation owner.')
+    require(output('docker','compose','version','--short').lstrip('v').startswith('2.'),'Use Docker Compose v2.')
+    output('docker','info','--format','{{.ServerVersion}}')
+    require(COMMIT.fullmatch(target),'Pass a full 40-character Git commit.')
+    root = root.expanduser().resolve()
+    require(root.is_dir() and root.stat().st_uid==os.getuid() and root.stat().st_mode & 0o077==0,
+            'Use the existing owner-only installation directory.')
+    require(not (root/'lock').is_symlink(),'Unexpected installation lock.')
+    with (root/'lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        cutover(root,target)
+
+
+def cutover(root, target):
+    cfg = json.loads((root/'installation.json').read_text())
+    require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True),'Installation marker mismatch.')
+    journal = root/'update-pending.json'
+    require(not journal.is_symlink(),'Unexpected update journal.')
+    previous = active_env(root)
+    require(previous['INSTALLATION']==cfg['id'] and previous['ORIGIN']==f"https://{cfg['host']}:{cfg['port']}" and
+            previous['COMPOSE_PROJECT_NAME']=='forge-'+cfg['id'] and previous['TLS_DIR']==str(root/'tls') and
+            previous['BIND_IP']==cfg['bind'] and previous['PORT']==str(cfg['port']) and
+            previous['FORGE_UID']==str(os.getuid()) and previous['FORGE_GID']==str(os.getgid()) and
+            Path(previous['STATE_DIR']).is_relative_to(root), 'Installation configuration mismatch.')
+    if journal.exists():
+        record = json.loads(journal.read_text())
+        require(record['target']==target,'Resume the pending update using its original commit.')
+        if record['phase']=='verify':
+            rollback(root,journal,cfg,record)
+            print('Previous version recovered. Run the update again when ready.')
+            return
+        promote(root,journal,cfg,record)
+        return
+
+    version,_ = check_state(previous)
+    if previous.get('FORGE_REVISION')==target:
+        verify(cfg,root,target,False)
+        print('That revision is already running.')
+        return
+    running = compose(previous,'ps','--status','running','-q','forge',capture_output=True,text=True).stdout.splitlines()
+    require(len(running)==1,'Start the existing installation before updating.')
+    old_id = output('docker','inspect','--format','{{.Image}}',running[0])
+    mounted = output('docker','inspect','--format','{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}',running[0])
+    require(mounted==previous['STATE_DIR'],'The running container uses a different data directory.')
+    project = previous['COMPOSE_PROJECT_NAME']
+    old_tag = project+'-forge:rollback-'+old_id.removeprefix('sha256:')[:16]
+    new_tag = project+'-forge:rev-'+target
+    build(target,new_tag)
+    new_id = image_id(new_tag)
+    run('docker','image','tag',old_id,old_tag)
+    require(ask('Save and close all Forge sessions now. Stop Server and update? Type yes')=='yes','Update cancelled.')
+    update_dir = Path(tempfile.mkdtemp(prefix='update-',dir=root))
+    for name in ('state','backup'):
+        (update_dir/name).mkdir()
+    fs_backup = str(update_dir/'backup')
+    candidate = {**previous,'STATE_DIR':str(update_dir/'state'),'BACKUP_DIR':fs_backup,
+                 'FORGE_IMAGE':new_tag,'FORGE_REVISION':target}
+    old = {**previous,'FORGE_IMAGE':old_tag}
+    record = {'phase':'verify','target':target,'old':old,'candidate':candidate,'oldId':old_id,'newId':new_id}
+    atomic(journal,json.dumps(record).encode())
+    try:
+        compose(old,'stop','forge')
+        stopped_version,expires = check_state(previous)
+        require(stopped_version==version,'Storage version changed during preparation.')
+        if version==1 and expires>time.time()*1000:
+            remaining = expires/1000-time.time()
+            require(remaining<=91,'Unexpected lease expiry. Check system time.')
+            print('Waiting for any remaining old document leases to expire.')
+            time.sleep(max(0,remaining)+0.1)
+        compose({**old,'BACKUP_DIR':fs_backup},'run','--rm','-T','--no-deps','forge','backup')
+        if version==1:
+            compose(candidate,'run','--rm','-T','--no-deps','-v',previous['STATE_DIR']+':/legacy:ro','forge','upgrade')
+        else:
+            compose(candidate,'run','--rm','-T','--no-deps','forge','restore')
+        require(check_state(candidate)[0]==2,'Candidate did not open in the expected format.')
+        compose({**candidate,'FORGE_VERIFY_ONLY':'1'},'up','-d','--no-build','--force-recreate','forge')
+        verify(cfg,root,target,True)
+    except (Exception, SystemExit, KeyboardInterrupt):
+        rollback(root,journal,cfg,record)
+        raise
+    # From this durable point on, a restart must finish promotion. Rolling
+    # back automatically could discard writes accepted by the new service.
+    record['phase']='promote'
+    atomic(journal,json.dumps(record).encode())
+    promote(root,journal,cfg,record)
+
+
+def rollback(root, journal, cfg, record):
+    old = record['old']
+    require(image_id(old['FORGE_IMAGE'])==record['oldId'],'Saved rollback image has changed.')
+    check_state(old)
+    compose(old,'up','-d','--no-build','--force-recreate','forge')
+    probe(cfg,root)
+    publish_env(root,old)
+    journal.unlink()
+    print('Previous image and database are running.')
+
+
+def promote(root, journal, cfg, record):
+    candidate = record['candidate']
+    require(image_id(candidate['FORGE_IMAGE'])==record['newId'],'Validated candidate image has changed.')
+    require(check_state(candidate)[0]==2,'Validated candidate data is missing or mismatched.')
+    publish_env(root,candidate)
+    compose(candidate,'up','-d','--no-build','--force-recreate','forge')
+    verify(cfg,root,record['target'],False)
+    journal.unlink()
+    print('Update verified at',candidate['ORIGIN'])
+    print('Previous data and verified backup retained. Do not roll back after new writes without reconciling them.')

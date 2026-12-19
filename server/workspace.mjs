@@ -3,6 +3,8 @@ import {validateWorkspaceCounts} from '../src/workspace-capacity.mjs';
 import {PDF_FILE_LIMIT,PDF_WORKSPACE_LIMIT} from '../src/pdf-capacity.mjs';
 
 export const format='forge-server-workspace-v1';
+export const resourcesId='studio-resources';
+export const isStudioId=id=>typeof id==='string'&&(id===resourcesId||/^studio-[A-Za-z0-9_-]{43}$/.test(id));
 export function validate(value){
  const {state,pdfs}=value;
  validateOCRBackup(value.ocr);
