@@ -177,7 +177,7 @@ def cutover(root, target):
     record = {'phase':'verify','target':target,'old':old,'candidate':candidate,'oldId':old_id,'newId':new_id}
     atomic(journal,json.dumps(record).encode())
     try:
-        compose(old,'stop','forge')
+        remove_writer(old)
         stopped_version,expires = check_state(previous)
         require(stopped_version==version,'Storage version changed during preparation.')
         if expires>time.time()*1000:
@@ -203,11 +203,19 @@ def cutover(root, target):
     promote(root,journal,cfg,record)
 
 
+def remove_writer(env):
+    # Compose VFS and rollback need space for one container at a time. Docker
+    # retains the pinned images and bind-mounted data when the container goes.
+    compose(env,'stop','forge')
+    compose(env,'rm','-f','forge')
+
+
 def rollback(root, journal, cfg, record):
     old = record['old']
     require(image_id(old['FORGE_IMAGE'])==record['oldId'],'Saved rollback image has changed.')
     check_state(old)
-    compose(old,'up','-d','--no-build','--force-recreate','forge')
+    remove_writer(old)
+    compose(old,'up','-d','--no-build','forge')
     probe(cfg,root)
     publish_env(root,old)
     journal.unlink()
@@ -219,7 +227,8 @@ def promote(root, journal, cfg, record):
     require(image_id(candidate['FORGE_IMAGE'])==record['newId'],'Validated candidate image has changed.')
     require(check_state(candidate)[0]==2,'Validated candidate data is missing or mismatched.')
     publish_env(root,candidate)
-    compose(candidate,'up','-d','--no-build','--force-recreate','forge')
+    remove_writer(candidate)
+    compose(candidate,'up','-d','--no-build','forge')
     verify(cfg,root,record['target'],False)
     journal.unlink()
     print('Update verified at',candidate['ORIGIN'])
