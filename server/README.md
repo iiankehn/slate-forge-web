@@ -13,7 +13,7 @@ The Server image builds a temporary copy of the same Web source, styles, images,
 **Studio** lists document titles for invited writers. Select or create a document there. A successful open leases that document to the authenticated session. Other writers can browse the list and work in other documents. Each Studio document has a separate revision, draft and history. Tool data (templates, snippets, PDFs and OCR drafts) created while editing belongs to that document. Use the private library for private work. Private libraries keep their existing whole-library lease, tools and revision. Studio import and deletion are unavailable in this preview. Saves remain bounded at 180 million characters and 200 MB per request.
 
 **Storage compatibility**. New instances initialize storage version 2. Use the offline updater below for the earlier whole-library Server version 1. The serving process refuses to open version 1. Backups retain their original format.
- 
+
 ### Update an existing installation
 
 From an updater-enabled checkout, run as the installation owner:
