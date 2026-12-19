@@ -48,25 +48,14 @@ async function home(){
  $('notice').textContent=profile.notice;
  $('shared').hidden=!profile.shared;
  $('manage').hidden=!profile.steward;
- $('policy').textContent=profile.allowExport?'Disable exports':'Enable exports';
 }
 bind('second',async()=>enroll(await api('second')));
 bind('logout',async()=>{await api('logout');location.reload()});
-bind('invite',async()=>{$('invitation').textContent=(await api('invite',{name:$('writer').value})).invite});
-for(const id of ['grant','remove'])bind(id,async()=>{
- await api('grant',{name:$('writer').value,allow:id==='grant'});message('Access updated.');
-});
-bind('policy',async()=>{await api('policy',{allow:!profile.allowExport});await manage()});
-async function manage(){
- await loadProfile();
- if(!profile.steward){await home();message('Server management is available to stewards.');return}
- page('managePage');status(profile);
- $('policy').textContent=profile.allowExport?'Disable exports':'Enable exports';
+function manage(){
+ if(!profile.steward){message('Server management is available to stewards.');return}
+ location.assign('/editor/#manage');
 }
 bind('manage',manage);
-bind('manageBack',home);
-bind('privateFromManage',()=>openEditor('privateDoc'));
-bind('privateFromStudio',()=>openEditor('privateDoc'));
 
 function openEditor(id){
  sessionStorage.setItem('forge-member',profile.name);
@@ -98,7 +87,7 @@ loadProfile().then(async()=>{
  sessionStorage.removeItem('forge-message');
  const view=new URLSearchParams(location.search).get('view');
  if(view==='studio'&&profile.shared)await studio();
- else if(view==='manage')await manage();
+ else if(view==='manage'){await home();manage();}
  else if(view==='account'||view==='studio'||reason)await home();
  else return openEditor('privateDoc');
  if(reason)message(reason);

@@ -1,7 +1,8 @@
 // Compile an isolated copy of the canonical Web source. No writes to Web's
 // checkout, build directory, service worker or installed dependencies.
-import {cpSync,readFileSync,writeFileSync,mkdtempSync,rmSync,symlinkSync,realpathSync} from 'node:fs';
+import {appendFileSync,cpSync,readFileSync,writeFileSync,mkdtempSync,rmSync,symlinkSync,realpathSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {buildSync} from 'esbuild';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
@@ -39,10 +40,16 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('src/workspace-home.mjs',[
    ['    <section class="home-start" aria-label="Start or open a document">',`    <section class="home-section" aria-label="Forge Server"><div class="home-actions">
     \${globalThis.forgeWorkspace.studioAccess?'<button type="button" data-home-action="serverStudio">Studio documents</button>':''}
-    \${globalThis.forgeWorkspace.steward?'<button type="button" data-home-action="serverManage">Manage Server</button>':''}
     <button type="button" data-home-action="serverAccount">Server account</button>
     </div></section>
     <section class="home-start" aria-label="Start or open a document">`],
+   ["const pages={Home:'Home',Documents:'Documents',Print:'Export and print',Settings:'Settings',Session:'Backups'};",
+    "const server=globalThis.forgeWorkspace;const pages=server.adminOnly?{ManageServer:'Manage Server'}:{Home:'Home',Documents:'Documents',Print:'Export and print',Settings:'Settings',Session:'Backups',...(server.steward?{ManageServer:'Manage Server'}:{})};"],
+   ["    <button type=\"button\" data-tour>Take a quick tour</button>","    ${server.adminOnly?'':'<button type=\"button\" data-tour>Take a quick tour</button>'}"],
+   ["${page==='Settings'?'':saveNotice}","${server.adminOnly||page==='Settings'?'':saveNotice}"],
+   ["home.querySelector('[data-home-save-help]').onclick=()=>run('appStatus');","const saveHelp=home.querySelector('[data-home-save-help]');if(saveHelp)saveHelp.onclick=()=>run('appStatus');"],
+   ["home.querySelector('[data-tour]').onclick=startTour;","const tourButton=home.querySelector('[data-tour]');if(tourButton)tourButton.onclick=startTour;"],
+   ["  if(page==='Home'){\n   content.innerHTML","  if(page==='ManageServer'&&server.steward)disposePanel=server.mountManagement(content);\n  if(page==='Home'){\n   content.innerHTML"],
    ['Your documents stay in this browser. Keep a backup before clearing site data or switching devices.','Changes save to the open Server library. Check save status before leaving.'],
    ['Check this browser’s saved workspaces, storage space and recovery options.','Check Server storage and encrypted draft recovery.'],
    ['Remove this workspace','Leave this library'],
@@ -56,7 +63,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('app.mjs',[
    ['import {Editor,generateText,generateHTML}',"import {workspaceHost as host} from './src/workspace-host.mjs';\nimport {Editor,getSchema,generateText,generateHTML}"],
    [original.split('\n').find(line=>line.startsWith("action('privacy',")),"action('privacy',()=>modal('About your workspace','<p>Documents, templates, PDFs and scans save to the open server library. Everyone granted access to Studio can read its shared library. This browser keeps interface preferences and encrypted pending drafts. Close the library and sign out before leaving.</p>'));"],
-   ["function runMenuAction(name){","function runMenuAction(name){if(name==='serverStudio')return host.close('studio');if(name==='serverManage')return host.close('manage');if(name==='serverAccount')return host.close('account');"],
+   ["function runMenuAction(name){","function runMenuAction(name){if(name==='serverStudio')return host.close('studio');if(name==='serverAccount')return host.close('account');"],
    ["function add(title,content){","function add(title,content){if(host.shared){toast('Close this document and use Create document in Studio.');return}"],
    ["function showTrash(){","function showTrash(){if(host.shared){toast('Studio document deletion is unavailable in this preview.');return}"],
    ["action('import',()=>{","action('import',()=>{if(host.shared){toast('Import into your private library. Studio import is unavailable in this preview.');return}"],
@@ -98,7 +105,19 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    ['Work saves on this browser. Keep independent backups before clearing browser data or moving devices.','Changes save to your open Server library.']
   ]);
   for(const script of ['build','licenses'])execFileSync(process.execPath,['scripts/'+script+'.mjs'],{cwd:dir,stdio:'inherit'});
+  appendFileSync(join(dir,'dist/app.css'),`
+[data-home-view="ManageServer"] #writer{display:block;width:min(100%,24rem);min-height:44px;margin:6px 0 14px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+[data-home-view="ManageServer"] #invitation{overflow-wrap:anywhere}
+`);
   const dist=join(dir,'dist');
+  writeFileSync(join(dir,'manage-frame.mjs'),`import {initWorkspaceHome} from './src/workspace-home.mjs';
+import {initAppearance} from './src/appearance.mjs';
+document.querySelector('.shell').remove();
+const appearance=initAppearance();
+const backstage=initWorkspaceHome({appearance,onFocus:()=>location.replace('/?view=account')});
+backstage.open('ManageServer',undefined,document.body);
+`);
+  buildSync({entryPoints:[join(dir,'manage-frame.mjs')],bundle:true,format:'esm',minify:true,outfile:join(dist,'manage-frame.js')});
   rmSync(join(dist,'build-meta.json'));
   const scripts=[...readFileSync(join(dist,'index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)];
   writeFileSync('editor-hashes.json',JSON.stringify(scripts.map(([,source])=>"'sha256-"+createHash('sha256').update(source).digest('base64')+"'")));

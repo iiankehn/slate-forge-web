@@ -1,5 +1,6 @@
 // The shared app is loaded only after a successful authenticated open.
 import {api} from './api.mjs';
+import {serverManagement} from './management.mjs';
 import {drafts} from './draft.mjs';
 import {library,isStudioId,resourcesId} from './workspace.mjs';
 
@@ -10,6 +11,12 @@ function leave(reason,view='account'){
 
 async function enter(){
  const profile=await api('home');
+ if(location.hash==='#manage'){
+  if(!profile.steward)return leave('Server management is available to stewards.');
+  globalThis.forgeWorkspace={steward:true,adminOnly:true,mountManagement:serverManagement(profile)};
+  await import('./manage-frame.js');
+  return;
+ }
  if(profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
  const route=location.hash.slice(1);
  const shared=isStudioId(route);
@@ -54,6 +61,7 @@ async function enter(){
     shared,
     studioAccess:profile.shared,
     steward:profile.steward,
+    mountManagement:profile.steward?serverManagement(profile):null,
     get pending(){return !!draft},
     label({failed,pending}){
      if(draft&&durable&&offline&&failed)return 'Private draft saved · sync pending';

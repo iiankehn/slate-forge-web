@@ -84,7 +84,7 @@ try{
  const b=await enroll(safari,devices['iPhone 13'],'blair',blair,'dark');
  const [x,y]=[a.page,b.page];
  await file(x);
- await expect(x.locator('[data-home-action=serverManage]')).toHaveCount(0);
+ await expect(x.locator('[data-home-page=ManageServer]')).toHaveCount(0);
  await tap(x,'Studio documents');
  await create(x,'Studio X','Chromium original');
  await viaFile(y,'Studio documents');
@@ -127,13 +127,13 @@ try{
 
  await admin.getByLabel('Writer account').fill(b.name);
  await tap(admin,'Remove access');
- await expect(admin.locator('#status')).toContainText('Access updated');
+ await expect(admin.locator('[data-server-feedback]')).toContainText('Studio access removed.');
  await y.goto(origin);
  await expect(y.getByRole('heading',{name:'Sign in'})).toBeVisible();
  await signIn(y,b);
  await file(y);
  await expect(y.locator('[data-home-action=serverStudio]')).toHaveCount(0);
- await expect(y.locator('[data-home-action=serverManage]')).toHaveCount(0);
+ await expect(y.locator('[data-home-page=ManageServer]')).toHaveCount(0);
  await y.goto(origin+'/?view=manage');
  await expect(y.locator('#status')).toContainText('available to stewards');
  await y.goto(origin);
