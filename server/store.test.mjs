@@ -41,6 +41,10 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  const a=enroll('alice',aliceInvite),b=enroll('blair',blairInvite);
  assert.equal(people().find(row=>row.name==='alice').enrollment,'enrolled');
  assert.throws(()=>call('people',{},a.cookie),{status:403});
+ assert.throws(()=>call('noticeFeed',{},null),{status:401});
+ assert.throws(()=>call('noticeList',{},a.cookie),{status:403});
+ assert.throws(()=>call('noticeSave',{},a.cookie),{status:403});
+ assert.throws(()=>call('noticeWithdraw',{},a.cookie),{status:403});
  assert.throws(()=>call('storageStatus',{},a.cookie),{status:403});
  for(const [available,warning,paused] of [[11,false,false],[10,true,false],[5,true,true],[6,true,false]]){
   free=available;

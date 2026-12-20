@@ -3,7 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {closeSync,existsSync,fsyncSync,mkdtempSync,openSync,readFileSync,readdirSync,linkSync,rmSync,statSync,statfsSync} from 'node:fs';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
-import {blank,check,connect,hash} from './store.mjs';
+import {blank,check,connect,hash,hasNotices} from './store.mjs';
 import {format,validate,resourcesId} from './workspace.mjs';
 
 
@@ -83,7 +83,7 @@ export function upgrade(c,sourcePath,backupPath){
     }finally{db.close()}
     const candidate=opened(c,path);
     try{
-     compare(source,candidate,[...all.slice(0,2),"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"]);
+     compare(source,candidate,[...all.slice(0,2),...(hasNotices(source)?['SELECT * FROM notices ORDER BY id']:[]),"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"]);
      check(candidate.get('SELECT count(*) AS count FROM docs WHERE owner IS NULL').count===docs.size,409,'Incomplete Studio conversion.');
      for(const [id,expected] of docs){
       const row=candidate.get('SELECT body,rev,receipt FROM docs WHERE id=?',id);

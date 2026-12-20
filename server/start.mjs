@@ -1,5 +1,6 @@
 // The shared app is loaded only after a successful authenticated open.
 import {api} from './api.mjs';
+import {connectNoticeFeed} from './notice-ui.mjs';
 import {serverManagement} from './management.mjs';
 import {drafts} from './draft.mjs';
 import {library,isStudioId,resourcesId} from './workspace.mjs';
@@ -149,11 +150,13 @@ async function enter(){
    }
    globalThis.forgeWorkspace=host;
    await import('./app.js');
+   const stopNotices=connectNoticeFeed();
    const timer=setInterval(heartbeat,25000);
    addEventListener('online',heartbeat);
    addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
    await new Promise(resolve=>addEventListener('pagehide',resolve,{once:true}));
    clearInterval(timer);
+   stopNotices();
   }catch(error){
    await request('close').catch(()=>{});
    throw error;

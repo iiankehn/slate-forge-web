@@ -99,6 +99,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    ['if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError){e.preventDefault()', 'if(!host.canLeave&&(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError)){e.preventDefault()']
   ]);
   edit('dist/index.html',[
+   ['<div id="recoveryWarning"', '<aside id="forgeServerNotices" role="status" aria-label="Server notices" tabindex="0" hidden></aside><div id="recoveryWarning"'],
    ['onclick="location.reload()"','id="retryServer"'],
    ['src="app.js"','src="start.js"'],
    ['<link rel="manifest" href="manifest.webmanifest">',''],
@@ -115,6 +116,17 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
 [data-server-people] li p{margin:3px 0 8px}
 [data-server-people] .home-actions{margin:0}
 [data-server-confirm]{margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px}
+[data-notice-form] label{display:block;margin:8px 0}
+[data-notice-form] :is(input,textarea,select){display:block;max-width:100%;min-height:42px;margin:3px 0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit}
+[data-notice-form] textarea{width:min(100%,34rem);resize:vertical}
+[data-notice-list] li{padding:8px 0;border-bottom:1px solid var(--line)}
+[data-notice-list] li p{margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+[data-notice-list] .home-actions{margin:0}
+#forgeServerNotices:not([hidden]){display:block;position:static;width:auto;height:auto;max-height:min(20dvh,120px);overflow:auto;flex-shrink:0;padding:7px 14px;margin:0;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px}
+#forgeServerNotices div+div{margin-top:7px}
+#forgeServerNotices p{margin:2px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+@media print{#forgeServerNotices{display:none!important}}
+
 
 `);
   const dist=join(dir,'dist');

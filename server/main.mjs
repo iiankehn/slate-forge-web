@@ -12,8 +12,8 @@ else if(['backup','restore'].includes(command))snapshot(c,'/backup/forge.sqlite'
 else{
  check(command==='serve');
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
- const store=connect(c),call=service(store),host=new URL(c.origin).host;
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
+ const store=connect(c,false,{prepareNotices:verifyOnly,requireNotices:true}),call=service(store),host=new URL(c.origin).host;
  const serve=staticSite('public');
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');

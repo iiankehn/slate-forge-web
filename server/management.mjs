@@ -1,4 +1,5 @@
 import {api} from './api.mjs';
+import {mountNoticeManager} from './notice-ui.mjs';
 
 const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',notEnrolled:'Not enrolled'};
 
@@ -78,7 +79,7 @@ export function serverManagement(profile){
    }
    view.list.append(row);
   }
-  for(const button of view.controls.querySelectorAll('button'))button.disabled=busy;
+  for(const button of view.controls.querySelectorAll('button'))if(!button.closest('[data-server-notices]'))button.disabled=busy;
   view.policy.disabled=busy||!roster;
   view.storageRefresh.disabled=storageBusy;
  }
@@ -145,6 +146,7 @@ export function serverManagement(profile){
     </div>
     <div class="home-actions"><button type="button" data-server-storage-refresh>Refresh storage status</button></div>
    </section>
+   <section class="home-action-section" aria-labelledby="serverNoticesHeading" data-server-notices></section>
    <section class="home-action-section" aria-labelledby="serverExportHeading">
     <h2 id="serverExportHeading">Export policy</h2>
     <p>Choose whether writers can export copies from this server.</p>
@@ -171,6 +173,7 @@ export function serverManagement(profile){
   sync();
   void refresh();
   void refreshStorage();
-  return ()=>{if(view===controls){view=null;confirmName=undefined}};
+  const disposeNotices=mountNoticeManager(one('[data-server-notices]'));
+  return ()=>{disposeNotices();if(view===controls){view=null;confirmName=undefined}};
  };
 }

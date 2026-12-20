@@ -1,3 +1,4 @@
+import {handleNotices,isNoticeAction} from './notices.mjs';
 import {format,validate,isStudioId,resourcesId} from './workspace.mjs';
 import {getSchema} from "@tiptap/core";
 import {extensions} from "./extensions.mjs";
@@ -90,6 +91,7 @@ export function service(store){
   const session=sessions.get(cookie);
   check(session,401,'Sign in again');
   const u=account(session.name);
+  if(isNoticeAction(action))return handleNotices(store,action,input,u,now);
   if(action==='second')return enroll(u,'second');
   if(action==='logout'){
    sessions.delete(cookie);

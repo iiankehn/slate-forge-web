@@ -14,6 +14,12 @@ The Server image builds a temporary copy of the same Web source, styles, images,
 
 **Storage compatibility**. New instances initialize storage version 2. Use the offline updater below for the earlier whole-library Server version 1. The serving process refuses to open version 1. Backups retain their original format.
 
+### Announcements and maintenance
+
+In File → Manage Server, stewards can create, update or withdraw plain-text notices. Enter start and end times in UTC. The form previews them in the device time zone. Announcements appear from start until end. Scheduled maintenance appears up to 24 hours ahead and remains visible during the window while the server is reachable. A notice never starts maintenance or triggers a reload. The editor checks for changes every 25 seconds while online. The server keeps up to 100 records and replaces the oldest ended or withdrawn record when that limit is reached.
+
+The updater prepares the notices table on a separate version 2 candidate while writes are disabled. The earlier database is retained. Server backups include the notices table when present.
+
 ### Update an existing installation
 
 From an updater-enabled checkout, run as the installation owner:
