@@ -1,7 +1,8 @@
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,createHash} from 'node:crypto';
-import {statSync,lstatSync,statfsSync,existsSync,readFileSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync} from 'node:fs';
+import {statSync,lstatSync,statfsSync,existsSync,readFileSync,readSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync,fsyncSync,mkdtempSync,rmSync} from 'node:fs';
 import {dirname,join} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 export const token=()=>randomBytes(32).toString('base64url');
 export const hash=value=>createHash('sha256').update(value).digest('hex');
 export const blank=JSON.stringify({type:'doc',content:[{type:'paragraph'}]});
@@ -94,23 +95,62 @@ export function connect(c,readonly=false,{prepareNotices=false,requireNotices=fa
  return {db,get,run,transaction,capacity,space,backup:()=>backupPresence('/backup/forge.sqlite'),
          all:(sql,...args)=>db.prepare(sql).all(...args)};
 }
+export function hashFile(path){
+ const file=openSync(path,'r'),hasher=createHash('sha256'),chunk=Buffer.allocUnsafe(1024*1024);
+ try{
+  for(let bytes;(bytes=readSync(file,chunk,0,chunk.length,null))>0;)hasher.update(chunk.subarray(0,bytes));
+  return hasher.digest('hex');
+ }finally{closeSync(file)}
+}
+
+export function syncPath(path){
+ const file=openSync(path,'r');
+ try{fsyncSync(file)}finally{closeSync(file)}
+}
+
+export function compareRecords(a,b,queries,message){
+ for(const sql of queries){
+  const left=a.db.prepare(sql).iterate(),right=b.db.prepare(sql).iterate();
+  try{
+   while(true){
+    const next=left.next(),expected=right.next();
+    check(next.done===expected.done&&isDeepStrictEqual(next.value,expected.value),409,message);
+    if(next.done)break;
+   }
+  }finally{left.return();right.return()}
+ }
+}
+
 export function snapshot(c,destination,restore=false){
  const source=restore?destination:c.path,target=restore?c.path:destination;
- check(!existsSync(target)&&!existsSync(source+'-wal')&&!existsSync(source+'-journal'),409,'Use stopped storage and an empty destination');
- const copy={...c,path:source},s=connect(copy,true);
+ check(!existsSync(target)&&(restore||!existsSync(target+'.sha256')),409,'Use an empty backup or restore destination.');
+ for(const suffix of ['-wal','-journal','-shm'])
+  check(!existsSync(source+suffix),409,'Stop the server before backup or restore.');
+ const s=connect({...c,path:source},true);
  try{
-  const digest=hash(readFileSync(source));
-  if(restore)check(readFileSync(source+'.sha256','utf8')===digest,409,'Checksum mismatch');
-  const tmp=target+'.partial';
-  s.run('VACUUM INTO ?',tmp);
-  const verified=connect({...c,path:tmp},true);
+  if(restore)check(readFileSync(source+'.sha256','utf8')===hashFile(source),409,'Checksum mismatch');
+  const parent=dirname(target);
+  const staging=mkdtempSync(join(parent,'.forge-snapshot-'));
   try{
-   for(const table of ['settings','accounts','docs',...(hasNotices(s)?['notices']:[])]){
-    const rows=db=>db.prepare('SELECT * FROM '+table+' ORDER BY 1').all();
-    check(JSON.stringify(rows(s.db))===JSON.stringify(rows(verified.db)),500,'Verification failed');
-   }
-  }finally{verified.db.close()}
-  if(!restore)writeFileSync(target+'.sha256',hash(readFileSync(tmp)),{flag:'wx',mode:0o600});
-  linkSync(tmp,target);unlinkSync(tmp);
+   const tmp=join(staging,'forge.sqlite');
+   s.run('VACUUM INTO ?',tmp);
+   const verified=connect({...c,path:tmp},true);
+   try{
+    const tables=['settings','accounts','docs',...(hasNotices(s)?['notices']:[])];
+    compareRecords(s,verified,tables.map(table=>'SELECT * FROM '+table+' ORDER BY 1'),'Snapshot verification failed.');
+   }finally{verified.db.close()}
+   syncPath(tmp);
+   if(!restore){
+    const digest=tmp+'.sha256';
+    writeFileSync(digest,hashFile(tmp),{flag:'wx',mode:0o600});
+    syncPath(digest);
+    // Publish the checksum first. An interruption leaves an incomplete
+    // pair that the restore path will reject, never an unchecked database.
+    linkSync(digest,target+'.sha256');
+    try{linkSync(tmp,target)}
+    catch(error){unlinkSync(target+'.sha256');throw error}
+   }else linkSync(tmp,target);
+   syncPath(parent);
+  }finally{rmSync(staging,{recursive:true,force:true})}
  }finally{s.db.close()}
 }

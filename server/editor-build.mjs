@@ -71,7 +71,8 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    [startup,`async function start(){
  state=host.restore({fresh,blank,normalizeLayout,cleanJSON,schema:getSchema(writingExtensions(normalizeLayout({}),true))});
  deviceWriter=new DeviceWriter(host);
- host.bind({flush:flushDeviceSave,status:renderSaveStatus,pending:()=>deviceDirty||toolsPending||templateWrite||toolsError});
+ host.bind({flush:flushDeviceSave,status:renderSaveStatus,pending:()=>deviceDirty||toolsPending||templateWrite||toolsError,
+  change:()=>state.modifiedAt,unstaged:()=>!!(toolsPending||toolsError||templateWrite||applyingRedactions)});
 `],
    [original.split('\n').find(line=>line.startsWith('function cacheTab()')), 'function cacheTab(){dirty=false;renderSaveStatus();return true}'],
    ['layout();stats();renderList();save();if(state.recoveryId)','layout();stats();renderList();if(host.pending)save();else renderSaveStatus();if(state.recoveryId)'],

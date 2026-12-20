@@ -37,7 +37,7 @@ async function enter(){
   try{
    const storage=await drafts(initial,profile.name,id);
    let draft=await storage.read();
-   if(draft&&draft.receipt===version&&draft.body===initial.body){await storage.clear();draft=null}
+   if(draft&&draft.receipt===version&&draft.body===initial.body){await storage.clear().catch(()=>{});draft=null}
    if(draft&&(draft.base!==base||draft.version!==version)){
     if(!draft.inFlight||draft.inFlight!==version||draft.base+1!==base)
      throw Error('A later revision exists. Your encrypted draft remains separate and was not uploaded.');
@@ -51,6 +51,8 @@ async function enter(){
    const status=document.getElementById('saveState');
    const fail=error=>error.status?error.message:'Connection interrupted. Retry after reconnecting.';
    let offline='',paused=initial.paused,uncertain=draft?.inFlight;
+   let writeGeneration=0,checkingLease=false,draftChange;
+   const hasCurrentDraft=()=>durable&&draft&&draftChange===hooks?.change()&&!hooks?.unstaged();
    function warning(error){
     offline=fail(error);
     if(error.status===507)paused=true;
@@ -67,7 +69,7 @@ async function enter(){
     get pending(){return !!draft},
     get storagePaused(){return paused},
     label({failed,pending}){
-     if(draft&&durable&&offline&&failed)return 'Private draft saved · sync pending';
+     if(hasCurrentDraft()&&offline&&failed)return 'Private draft saved · sync pending';
      if(failed)return 'Save problem';
      if(paused)return 'Server saves paused · low storage';
      if(pending)return 'Saving to server…';
@@ -95,11 +97,11 @@ async function enter(){
     },
     async put(snapshot){
      // DeviceWriter already captured a structured clone and serializes writes.
-     durable=false;
+     writeGeneration++;durable=false;
      const body=await model.pack(snapshot);
      const sent={body,base,version,receipt:crypto.randomUUID(),inFlight:uncertain};
      await storage.write(sent);
-     draft=sent;durable=true;
+     draft=sent;durable=true;draftChange=snapshot.modifiedAt;
      try{
       if(blocked)throw Object.assign(Error('Reopen the library to revalidate access.'),{status:423});
       if(uncertain){
@@ -116,11 +118,13 @@ async function enter(){
       uncertain=sent.receipt;
       const result=await request('save',{body,receipt:sent.receipt});
       paused=!!result.paused;uncertain=null;base=result.base;version=sent.receipt;offline='';draft=null;
-      await storage.clear();
+      // Cleanup failure cannot undo an acknowledged server save. On reopen,
+      // the identical receipt and body also allow this draft to be discarded.
+      await storage.clear().catch(()=>{});
       return base;
      }catch(error){
       warning(error);
-      throw Object.assign(Error((durable?'Private draft saved. ':'')+offline),{status:error.status});
+      throw Object.assign(Error((hasCurrentDraft()?'Private draft saved. ':'')+offline),{status:error.status});
      }
     },
     async close(view=shared?'studio':'account'){
@@ -129,9 +133,9 @@ async function enter(){
      document.body.inert=true;
      try{
       await hooks.flush();
-      if(hooks.pending()||draft)throw Error('Wait for pending edits to finish before closing.');
+      if(hooks.pending()||hooks.unstaged()||draft)throw Error('Wait for pending edits to finish before closing.');
      }catch(error){
-      if(!durable||!draft||!confirm('The server has not confirmed the save. Leave the encrypted draft on this browser and close?')){
+      if(!hasCurrentDraft()||!confirm('The server has not confirmed the save. Leave the encrypted draft on this browser and close?')){
        document.body.inert=false;closing=false;warning(error);return;
       }
      }
@@ -141,12 +145,22 @@ async function enter(){
     }
    };
    async function heartbeat(){
-    if(!hooks||closing||blocked)return;
+    if(!hooks||closing||blocked||checkingLease)return;
+    checkingLease=true;
+    const observedWrite=writeGeneration;
     try{
      if(draft||hooks.pending()){await hooks.flush();if(draft)return}
-     else paused=!!(await request('renew')).paused;
-     offline='';hooks.status();
-    }catch(error){warning(error)}
+     else{
+      const result=await request('renew');
+      if(observedWrite!==writeGeneration||closing||blocked)return;
+      paused=!!result.paused;
+     }
+     if(!closing){offline='';hooks.status()}
+    }catch(error){
+     // A lease check sent before this tab's own save can report a stale
+     // base. Only a check of the current generation may block this editor.
+     if(observedWrite===writeGeneration&&!closing)warning(error);
+    }finally{checkingLease=false}
    }
    globalThis.forgeWorkspace=host;
    await import('./app.js');

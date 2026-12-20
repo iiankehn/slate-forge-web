@@ -1,9 +1,8 @@
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {closeSync,existsSync,fsyncSync,mkdtempSync,openSync,readFileSync,readdirSync,linkSync,rmSync,statSync,statfsSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,readdirSync,linkSync,rmSync,statSync,statfsSync} from 'node:fs';
 import {join} from 'node:path';
-import {isDeepStrictEqual} from 'node:util';
-import {blank,check,connect,hash,hasNotices} from './store.mjs';
+import {blank,check,connect,hashFile,hasNotices,compareRecords,syncPath} from './store.mjs';
 import {format,validate,resourcesId} from './workspace.mjs';
 
 
@@ -12,17 +11,6 @@ function opened(c,path){
   check(!existsSync(path+suffix),409,'Stop the old server and use offline storage.');
  check(statSync(path).isFile(),409,'Expected a database file.');
  return connect({...c,path},true);
-}
-
-function compare(a,b,queries){
- for(const sql of queries){
-  const left=a.db.prepare(sql).iterate(),right=b.db.prepare(sql).iterate();
-  while(true){
-   const next=left.next(),expected=right.next();
-   check(next.done===expected.done&&isDeepStrictEqual(next.value,expected.value),409,'Backup does not match the stopped installation.');
-   if(next.done)break;
-  }
- }
 }
 
 export function splitStudio(row){
@@ -55,9 +43,9 @@ export function upgrade(c,sourcePath,backupPath){
   try{
    for(const s of [source,backup])
     check(s.get('PRAGMA user_version').user_version===1,409,'Expected earlier Forge Server storage version 1.');
-   check(readFileSync(backupPath+'.sha256','utf8')===hash(readFileSync(backupPath)),409,'Backup checksum mismatch.');
+   check(readFileSync(backupPath+'.sha256','utf8')===hashFile(backupPath),409,'Backup checksum mismatch.');
    const all=['SELECT * FROM accounts ORDER BY name','SELECT * FROM settings ORDER BY id','SELECT * FROM docs ORDER BY id'];
-   compare(source,backup,all);
+   compareRecords(source,backup,all,'Backup does not match the stopped installation.');
    check(!source.get('SELECT 1 FROM docs WHERE expires>?',Date.now()),409,'Wait for old leases to expire while the old server is stopped.');
    const shared=source.get("SELECT * FROM docs WHERE id='shared' AND owner IS NULL");
    check(shared&&!source.get("SELECT 1 FROM docs WHERE owner IS NULL AND id<>'shared'"),409,'Unexpected legacy Studio records.');
@@ -83,17 +71,17 @@ export function upgrade(c,sourcePath,backupPath){
     }finally{db.close()}
     const candidate=opened(c,path);
     try{
-     compare(source,candidate,[...all.slice(0,2),...(hasNotices(source)?['SELECT * FROM notices ORDER BY id']:[]),"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"]);
+     compareRecords(source,candidate,[...all.slice(0,2),...(hasNotices(source)?['SELECT * FROM notices ORDER BY id']:[]),"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"],'Candidate records do not match the stopped installation.');
      check(candidate.get('SELECT count(*) AS count FROM docs WHERE owner IS NULL').count===docs.size,409,'Incomplete Studio conversion.');
      for(const [id,expected] of docs){
       const row=candidate.get('SELECT body,rev,receipt FROM docs WHERE id=?',id);
       check(row?.body===JSON.stringify(expected)&&row.rev===shared.rev&&row.receipt===null,409,'Studio conversion verification failed.');
      }
     }finally{candidate.db.close()}
-    compare(source,backup,all);
+    compareRecords(source,backup,all,'Backup does not match the stopped installation.');
+    syncPath(path);
     linkSync(path,c.path);
-    const dir=openSync(c.dir,'r');
-    try{fsyncSync(dir)}finally{closeSync(dir)}
+    syncPath(c.dir);
     return docs.size;
    }finally{rmSync(staging,{recursive:true,force:true})}
   }finally{backup.db.close()}
