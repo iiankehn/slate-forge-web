@@ -2,9 +2,40 @@ import {api} from './api.mjs';
 
 const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',notEnrolled:'Not enrolled'};
 
+const backupLabels={
+ present:'Backup and checksum files are present. Their integrity and restorability have not been checked here.',
+ incomplete:'Backup set incomplete. A database or checksum file is missing.',
+ missing:'No backup set found in the configured backup folder.',
+ unknown:'Backup status unavailable.'
+};
+const gib=bytes=>(bytes/1073741824).toLocaleString(undefined,{maximumFractionDigits:2})+' GiB';
+
 // Keep a newly issued invitation in memory while navigating Backstage.
 export function serverManagement(profile){
- let roster=null,invitation='',invited='',message='',busy=false,view,confirmName;
+ let storage=null,storageBusy=false,storageFailed=false,roster=null,invitation='',invited='',message='',busy=false,view,confirmName;
+ function syncStorage(){
+  if(!view)return;
+  view.storageRefresh.disabled=storageBusy;
+  if(storage){
+   const {availableBytes,totalBytes}=storage.capacity;
+   view.capacity.textContent=gib(availableBytes)+' available of '+gib(totalBytes)+' · '+(100*availableBytes/totalBytes).toFixed(1)+'% free';
+   view.storageState.textContent=storage.paused?'Server saves paused.':storage.warning?'Low storage. Server saves are available.':'Server saves are available.';
+   view.backup.textContent=backupLabels[storage.backup]||backupLabels.unknown;
+  }else{
+   view.capacity.textContent=storageBusy?'Checking storage…':'Storage reading unavailable.';
+   view.storageState.textContent=storageFailed?'Try refreshing storage status.':'';
+   view.backup.textContent=backupLabels.unknown;
+  }
+ }
+ async function refreshStorage(){
+  if(storageBusy)return;
+  storage=null;storageBusy=true;storageFailed=false;syncStorage();
+  try{storage=await api('storageStatus')}
+  catch(error){
+   storageFailed=true;
+   if(error.status===401||error.status===403){setError(error);sync()}
+  }finally{storageBusy=false;syncStorage()}
+ }
  function clearInvitation(){invitation='';invited=''}
  function setError(error){
   if(error.status===401||error.status===403){profile={...profile,steward:false};roster=null;clearInvitation()}
@@ -49,6 +80,7 @@ export function serverManagement(profile){
   }
   for(const button of view.controls.querySelectorAll('button'))button.disabled=busy;
   view.policy.disabled=busy||!roster;
+  view.storageRefresh.disabled=storageBusy;
  }
  function focusPerson(name){
   if(view&&name)for(const choice of view.list.querySelectorAll('button')){
@@ -105,6 +137,14 @@ export function serverManagement(profile){
     </form>
     <div data-server-invite hidden><p data-server-invite-label></p><code id="invitation"></code></div>
    </section>
+   <section class="home-action-section" aria-labelledby="serverStorageHeading">
+    <h2 id="serverStorageHeading">Storage &amp; recovery</h2>
+    <div role="status">
+     <p data-server-capacity></p><p data-server-storage-state></p>
+     <p data-server-backup></p>
+    </div>
+    <div class="home-actions"><button type="button" data-server-storage-refresh>Refresh storage status</button></div>
+   </section>
    <section class="home-action-section" aria-labelledby="serverExportHeading">
     <h2 id="serverExportHeading">Export policy</h2>
     <p>Choose whether writers can export copies from this server.</p>
@@ -116,7 +156,9 @@ export function serverManagement(profile){
    controls:one('[data-server-controls]'),status:one('[data-server-feedback]'),notice:one('[data-server-notice]'),
    policy:one('#policy'),invite:one('[data-server-invite]'),label:one('[data-server-invite-label]'),code:one('#invitation'),
    list:one('[data-server-people]'),confirm:one('[data-server-confirm]'),confirmText:one('#serverConfirmText'),
-   cancel:one('[data-server-cancel]')
+   cancel:one('[data-server-cancel]'),capacity:one('[data-server-capacity]'),
+   storageState:one('[data-server-storage-state]'),backup:one('[data-server-backup]'),
+   storageRefresh:one('[data-server-storage-refresh]')
   };
   view=controls;
   const form=one('#serverWriterForm');
@@ -125,8 +167,10 @@ export function serverManagement(profile){
   controls.cancel.onclick=()=>{const name=confirmName;confirmName=undefined;sync();focusPerson(name)};
   one('[data-server-remove]').onclick=()=>{if(confirmName)void perform('grant',{name:confirmName,allow:false})};
   controls.policy.onclick=()=>{if(roster)void perform('policy',{allow:!roster.allowExport})};
+  controls.storageRefresh.onclick=refreshStorage;
   sync();
   void refresh();
+  void refreshStorage();
   return ()=>{if(view===controls){view=null;confirmName=undefined}};
  };
 }

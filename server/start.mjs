@@ -49,9 +49,10 @@ async function enter(){
    const notice=document.getElementById('storageWarning');
    const status=document.getElementById('saveState');
    const fail=error=>error.status?error.message:'Connection interrupted. Retry after reconnecting.';
-   let offline='',uncertain=draft?.inFlight;
+   let offline='',paused=initial.paused,uncertain=draft?.inFlight;
    function warning(error){
     offline=fail(error);
+    if(error.status===507)paused=true;
     if([401,403,409,423].includes(error.status))blocked=true;
     hooks?.status();
     if(notice){notice.hidden=false;notice.querySelector('span').textContent=offline}
@@ -63,9 +64,11 @@ async function enter(){
     steward:profile.steward,
     mountManagement:profile.steward?serverManagement(profile):null,
     get pending(){return !!draft},
+    get storagePaused(){return paused},
     label({failed,pending}){
      if(draft&&durable&&offline&&failed)return 'Private draft saved · sync pending';
      if(failed)return 'Save problem';
+     if(paused)return 'Server saves paused · low storage';
      if(pending)return 'Saving to server…';
      return offline?'Check server connection':'Saved on server · revision '+base;
     },
@@ -111,7 +114,7 @@ async function enter(){
       }
       uncertain=sent.receipt;
       const result=await request('save',{body,receipt:sent.receipt});
-      uncertain=null;base=result.base;version=sent.receipt;offline='';draft=null;
+      paused=!!result.paused;uncertain=null;base=result.base;version=sent.receipt;offline='';draft=null;
       await storage.clear();
       return base;
      }catch(error){
@@ -140,7 +143,7 @@ async function enter(){
     if(!hooks||closing||blocked)return;
     try{
      if(draft||hooks.pending()){await hooks.flush();if(draft)return}
-     else await request('renew');
+     else paused=!!(await request('renew')).paused;
      offline='';hooks.status();
     }catch(error){warning(error)}
    }

@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,createHash} from 'node:crypto';
-import {statSync,statfsSync,existsSync,readFileSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync} from 'node:fs';
-import {join} from 'node:path';
+import {statSync,lstatSync,statfsSync,existsSync,readFileSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync} from 'node:fs';
+import {dirname,join} from 'node:path';
 export const token=()=>randomBytes(32).toString('base64url');
 export const hash=value=>createHash('sha256').update(value).digest('hex');
 export const blank=JSON.stringify({type:'doc',content:[{type:'paragraph'}]});
@@ -36,6 +36,17 @@ export function initialize(c){
  linkSync(file,c.path);unlinkSync(file);
  return invite;
 }
+export function backupPresence(path){
+ const fileExists=name=>{
+  try{const file=lstatSync(name);return file.isFile()&&file.size>0}
+  catch(error){if(error.code==='ENOENT')return false;throw error}
+ };
+ try{
+  if(!lstatSync(dirname(path)).isDirectory())return 'unknown';
+  const data=fileExists(path),digest=fileExists(path+'.sha256');
+  return data&&digest?'present':data||digest?'incomplete':'missing';
+ }catch{return 'unknown'}
+}
 export function connect(c,readonly=false){
  const initial=identity(c.path);
  const db=new DatabaseSync(c.path,{readOnly:readonly});
@@ -57,12 +68,17 @@ export function connect(c,readonly=false){
   try{const result=fn();guard();db.exec('COMMIT');return result}
   catch(e){db.exec('ROLLBACK');throw e}
  }
- function space(){
-  const {bavail,blocks}=statfsSync(c.path);
-  check(blocks>0,503,'Storage unavailable');
-  return 100*bavail/blocks;
+ function capacity(){
+  const {bavail,blocks,bsize}=statfsSync(c.path);
+  check(blocks>0&&bsize>0,503,'Storage unavailable');
+  return {availableBytes:bavail*bsize,totalBytes:blocks*bsize};
  }
- return {db,get,run,transaction,space,all:(sql,...args)=>db.prepare(sql).all(...args)};
+ function space(){
+  const {availableBytes,totalBytes}=capacity();
+  return 100*availableBytes/totalBytes;
+ }
+ return {db,get,run,transaction,capacity,space,backup:()=>backupPresence('/backup/forge.sqlite'),
+         all:(sql,...args)=>db.prepare(sql).all(...args)};
 }
 export function snapshot(c,destination,restore=false){
  const source=restore?destination:c.path,target=restore?c.path:destination;

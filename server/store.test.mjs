@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {DatabaseSync} from 'node:sqlite';
 import {TOTP} from 'otpauth';
-import {config,connect,initialize,snapshot,blank,token} from './store.mjs';
+import {config,connect,initialize,snapshot,blank,token,backupPresence} from './store.mjs';
 import {service} from './service.mjs';
 
 test('invitation, exclusive reads, low storage, reconnect, MFA replacement and portable restore',t=>{
@@ -41,6 +41,23 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  const a=enroll('alice',aliceInvite),b=enroll('blair',blairInvite);
  assert.equal(people().find(row=>row.name==='alice').enrollment,'enrolled');
  assert.throws(()=>call('people',{},a.cookie),{status:403});
+ assert.throws(()=>call('storageStatus',{},a.cookie),{status:403});
+ for(const [available,warning,paused] of [[11,false,false],[10,true,false],[5,true,true],[6,true,false]]){
+  free=available;
+  const status=call('storageStatus',{},admin.cookie);
+  assert.equal(status.warning,warning);
+  assert.equal(status.paused,paused);
+  assert(status.capacity.availableBytes<=status.capacity.totalBytes);
+  assert(!('capacity' in call('home',{},a.cookie)));
+ }
+ free=80;
+ const backupPath=join(dir,'fixture-backup');
+ assert.equal(backupPresence(join(dir,'missing-mount','forge.sqlite')),'unknown');
+ assert.equal(backupPresence(backupPath),'missing');
+ appendFileSync(backupPath,'synthetic database');
+ assert.equal(backupPresence(backupPath),'incomplete');
+ appendFileSync(backupPath+'.sha256','unverified');
+ assert.equal(backupPresence(backupPath),'present');
  assert.throws(()=>call('studioList',{},admin.cookie),{status:403});
  const id=call('studioCreate',{title:'X'},a.cookie).id;
  const other=call('studioCreate',{title:'Y'},b.cookie).id;

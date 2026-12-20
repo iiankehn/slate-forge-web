@@ -144,6 +144,31 @@ def installed_writer(env):
     return container
 
 
+def require_update_space(destination, source, version):
+    """Budget for parallel on-disk copies and leave a writable reserve."""
+    database = source/'forge.sqlite'
+    size = database.stat().st_size
+    for suffix in ('-wal','-journal'):
+        try:
+            size += database.with_name(database.name+suffix).stat().st_size
+        except FileNotFoundError:
+            pass
+    filesystem = os.statvfs(destination)
+    blocks = filesystem.f_frsize
+    require(blocks>0 and filesystem.f_blocks>0,'Cannot measure available space for the update.')
+    available = filesystem.f_bavail * blocks
+    total = filesystem.f_blocks * blocks
+    mib = 1024*1024
+    # Backup, candidate, and temporary SQLite work. Conversion can hold
+    # old and new pages in the candidate while its rollback journal exists.
+    copies = 6 if version==1 else 4
+    reserve = max(64*mib,total//20+1)
+    needed = copies*size + reserve
+    require(available>=needed,
+            f'Insufficient space for the update in {destination}. Need at least {(needed+mib-1)//mib:,} MiB, '
+            f'with {available//mib:,} MiB available. Free space there and rerun. Server is still online.')
+
+
 def cutover(root, target):
     cfg = json.loads((root/'installation.json').read_text())
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True),'Installation marker mismatch.')
@@ -177,8 +202,11 @@ def cutover(root, target):
     new_tag = project+'-forge:rev-'+target
     build(target,new_tag)
     new_id = image_id(new_tag)
+    source = Path(previous['STATE_DIR'])
+    require_update_space(root,source,version)
     run('docker','image','tag',old_id,old_tag)
     require(ask('Save and close all Forge sessions now. Stop Server and update? Type yes')=='yes','Update cancelled.')
+    require_update_space(root,source,version)
     update_dir = Path(tempfile.mkdtemp(prefix='update-',dir=root))
     for name in ('state','backup'):
         (update_dir/name).mkdir()
@@ -205,6 +233,8 @@ def cutover(root, target):
         require(check_state(candidate)[0]==2,'Candidate did not open in the expected format.')
         compose({**candidate,'FORGE_VERIFY_ONLY':'1'},'up','-d','--no-build','--force-recreate','forge')
         verify(cfg,root,target,True)
+        room = os.statvfs(candidate['STATE_DIR'])
+        require(100*room.f_bavail>5*room.f_blocks,'Candidate data storage is at or below the save pause threshold.')
     except (Exception, SystemExit, KeyboardInterrupt):
         rollback(root,journal,cfg,record)
         raise

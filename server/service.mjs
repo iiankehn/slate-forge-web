@@ -98,6 +98,10 @@ export function service(store){
   const free=space(),settings=get('SELECT * FROM settings');
   const status={paused:free<=5,warning:Boolean(u.steward&&free<=10),allowExport:!!settings.allowExport};
   if(action==='home')return {...status,name:u.name,steward:!!u.steward,shared:!!u.granted,notice:u.notice};
+  if(action==='storageStatus'){
+   check(u.steward);
+   return {capacity:store.capacity(),paused:status.paused,warning:status.warning,backup:store.backup()};
+  }
   if(action==='people'){
    check(u.steward);
    const people=all(`SELECT name,steward,granted AS studio,

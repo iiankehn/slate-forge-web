@@ -82,6 +82,8 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
  if(token!==dialogVersion)return;
  let url`],
    ["$('printMeasuredPages').onclick=()=>{cleanupPrint?.();cleanupPrint=printPreview(root)","$('printMeasuredPages').onclick=async()=>{cleanupPrint?.();try{await host.authorizeExport()}catch(e){toast(e.message);return}if(token===dialogVersion)cleanupPrint=printPreview(root)"],
+   ["$('storageWarning').hidden=!failed;","$('storageWarning').hidden=!failed&&!host.storagePaused;"],
+   ["message=toolsError||deviceError||'This tab could not be saved. Export a backup before leaving.'","message=toolsError||deviceError||(host.storagePaused?'Server saves are paused because storage is low. New edits will wait to sync. Check save status before closing.':'This tab could not be saved. Export a backup before leaving.')"],
    [original.split('\n').find(line=>line.startsWith(' const label=failed?')), ' const label=host.label({failed,pending:deviceDirty});'],
    ["$('deviceStatus').textContent=deviceError?'Device save unavailable':deviceDirty?'Saving…':'Saved on this browser';","$('deviceStatus').textContent=label;"],
    ["toast('Workspace saved on this device.')","toast('Workspace saved on server.')"],
