@@ -9,7 +9,7 @@ export function deviceStore(factory=indexedDB){
 }
 export class DeviceWriter{
  constructor(store,revision=0){this.store=store;this.revision=revision;this.tail=Promise.resolve();this.ended=false}
- save(state){const snapshot=structuredClone(state);if(this.ended)return Promise.reject(Error('This workspace has ended.'));const task=this.tail.catch(()=>{}).then(async()=>{this.revision=await this.store.put(snapshot,this.revision)});this.tail=task;return task}
+ save(state,options){const snapshot=structuredClone(state);if(this.ended)return Promise.reject(Error('This workspace has ended.'));const task=this.tail.catch(()=>{}).then(async()=>{this.revision=await this.store.put(snapshot,this.revision,options)});this.tail=task;return task}
  end(id){this.ended=true;const task=this.tail.catch(()=>{}).then(()=>this.store.end(id));this.tail=task;return task}
 }
 export async function requestPersistence(storage){if(!storage?.persist)return 'unavailable';try{if(await storage.persisted?.())return 'granted';return await storage.persist()?'granted':'denied'}catch{return 'unavailable'}}

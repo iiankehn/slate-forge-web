@@ -699,15 +699,11 @@ body[data-ui-theme] .toolbar .color{border-bottom-color:var(--text-color,#242d2c
 img.forge-redaction-bar{display:inline-block;width:36px;height:12px;vertical-align:-1px}
 
 .saved-template-use small{display:block;font-weight:400}
-dialog.template-editor{width:min(760px,96vw);max-height:94dvh;padding:clamp(12px,3vw,26px);overflow:auto;overflow-wrap:anywhere}
-.template-editor h2{margin:0}
-.template-actions{display:flex;flex-wrap:wrap;gap:6px}
+#templateMode{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:6px 12px;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#templateMode p{margin:2px 0;font-size:12px}
+.template-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .template-actions button{min-height:40px;white-space:normal}
-.template-editor [data-content]{margin-top:10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:auto;max-height:48dvh}
-.template-editor [data-content]:focus-within{outline:2px solid var(--accent)}
-.template-editor .ProseMirror{padding:16px;min-height:25dvh;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
-.template-editor img{max-width:100%}
-.template-editor td,.template-editor th{border:1px solid var(--line);padding:4px}
+#templateMode[hidden],.template-actions[hidden]{display:none}
 
 footer #stats,footer #zoomLabel{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px}
 footer #stats span{font-size:11px;font-weight:400}
