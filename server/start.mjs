@@ -95,13 +95,17 @@ async function enter(){
     async authorizeExport(){
      await request('authorizeExport');
     },
-    async put(snapshot){
+    async put(snapshot,_revision,{stageDraft=true}={}){
      // DeviceWriter already captured a structured clone and serializes writes.
      writeGeneration++;durable=false;
      const body=await model.pack(snapshot);
      const sent={body,base,version,receipt:crypto.randomUUID(),inFlight:uncertain};
-     await storage.write(sent);
-     draft=sent;durable=true;draftChange=snapshot.modifiedAt;
+     // An explicit template save must never replay a rejected edit after
+     // the writer cancels it. Keep the editable template in the open editor.
+     if(stageDraft){
+      await storage.write(sent);
+      draft=sent;durable=true;draftChange=snapshot.modifiedAt;
+     }
      try{
       if(blocked)throw Object.assign(Error('Reopen the library to revalidate access.'),{status:423});
       if(uncertain){
@@ -113,7 +117,7 @@ async function enter(){
         base++;version=uncertain;
        }
        sent.base=base;sent.version=version;delete sent.inFlight;
-       await storage.write(sent);
+       if(stageDraft)await storage.write(sent);
       }
       uncertain=sent.receipt;
       const result=await request('save',{body,receipt:sent.receipt});
