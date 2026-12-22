@@ -13,7 +13,8 @@ else{
  check(command==='serve');
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
- const store=connect(c,false,{prepareNotices:verifyOnly,requireNotices:true}),call=service(store),host=new URL(c.origin).host;
+ const revision=process.env.FORGE_REVISION||'unrecorded';
+ const store=connect(c,false,{prepareNotices:verifyOnly,requireNotices:true}),call=service(store,{revision}),host=new URL(c.origin).host;
  const serve=staticSite('public');
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -26,7 +27,7 @@ else{
    if(req.method==='GET'&&req.url==='/health'){
     const storage=store.transaction(()=>store.get('PRAGMA user_version').user_version);
     res.setHeader('Content-Type','application/json');
-    return res.end(JSON.stringify({storage,revision:process.env.FORGE_REVISION||'unrecorded',maintenance:verifyOnly}));
+    return res.end(JSON.stringify({storage,revision,maintenance:verifyOnly}));
    }
    if(req.method==='GET'&&serve(req,res))return;
    check(!verifyOnly,503,'Update verification is in progress.');

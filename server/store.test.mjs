@@ -19,7 +19,8 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>connect({...c,id:token()}));
  const store=connect(c);
  let free=80;
- const call=service({...store,space:()=>free});
+ const revision='a'.repeat(40),startedAt=Date.now();
+ const call=service({...store,space:()=>free},{revision});
  const tick=()=>t.mock.timers.tick(31000);
  const otp=secret=>new TOTP({secret}).generate();
  const password=token();
@@ -34,6 +35,9 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
   return {...setup,name,cookie:login.cookie};
  }
  const admin=enroll('steward',seed);
+ const diagnostics=()=>call('serverDiagnostics',{},admin.cookie);
+ assert.deepEqual(diagnostics(),{revision,startedAt,activity:[]});
+ assert.throws(()=>call('serverDiagnostics',{},null),{status:401});
  const invite=name=>call('invite',{name},admin.cookie).invite;
  const aliceInvite=invite('alice'),blairInvite=invite('blair');
  const people=()=>call('people',{},admin.cookie).people;
@@ -46,6 +50,24 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>call('noticeSave',{},a.cookie),{status:403});
  assert.throws(()=>call('noticeWithdraw',{},a.cookie),{status:403});
  assert.throws(()=>call('storageStatus',{},a.cookie),{status:403});
+ assert.throws(()=>call('serverDiagnostics',{},a.cookie),{status:403});
+ assert.throws(()=>invite('alice'),{status:409});
+ call('policy',{allow:true},admin.cookie);
+ assert.deepEqual(diagnostics().activity.map(({kind})=>kind),['invitationCreated','invitationCreated']);
+ for(let i=0;i<52;i++)call('policy',{allow:i%2===1},admin.cookie);
+ const recent=diagnostics().activity;
+ assert.equal(recent.length,50);
+ assert.deepEqual(recent.slice(0,2),[{kind:'exportsEnabled',at:Date.now()},{kind:'exportsDisabled',at:Date.now()}]);
+ assert(recent.every(event=>Object.keys(event).sort().join(',')==='at,kind'));
+ const notice={kind:'announcement',message:'Private fixture message',
+  starts:new Date(Math.ceil(Date.now()/60000)*60000).toISOString(),
+  ends:new Date(Math.ceil(Date.now()/60000)*60000+3600000).toISOString()};
+ call('noticeSave',notice,admin.cookie);
+ const {id:noticeId,revision:noticeRevision}=call('noticeList',{},admin.cookie).notices[0];
+ call('noticeSave',{...notice,id:noticeId,revision:noticeRevision},admin.cookie);
+ call('noticeWithdraw',{id:noticeId,revision:noticeRevision+1},admin.cookie);
+ assert.deepEqual(diagnostics().activity.slice(0,3).map(({kind})=>kind),['noticeWithdrawn','noticeUpdated','noticeCreated']);
+ assert(!JSON.stringify(diagnostics()).includes(notice.message));
  for(const [available,warning,paused] of [[11,false,false],[10,true,false],[5,true,true],[6,true,false]]){
   free=available;
   const status=call('storageStatus',{},admin.cookie);
@@ -107,6 +129,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.equal(call('open',{name:b.name,id:'private-'+b.name},signedIn.cookie).body,blank);
  assert.throws(()=>call('studioList',{},signedIn.cookie),{status:403});
  call('grant',{name:b.name,allow:true},admin.cookie);
+ assert.deepEqual(diagnostics().activity.slice(0,2).map(({kind})=>kind),['studioGranted','studioRemoved']);
  assert.equal(call('studioList',{},signedIn.cookie).documents.length,2);
  assert.equal(open(a).body,body);
  const reset=call('recover',{name:a.name,password,code:a.codes[1]});

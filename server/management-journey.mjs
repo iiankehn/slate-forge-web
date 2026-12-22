@@ -15,6 +15,8 @@ const doc=page=>page.locator('#document-content');
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const feedback=page=>page.locator('[data-server-feedback]');
 const panel=page=>page.locator('#workspaceHome [data-home-view=ManageServer]');
+const diagnostics=page=>panel(page).getByRole('region',{name:'Server diagnostics'});
+const recent=page=>diagnostics(page).getByRole('list',{name:'Recent server activity'});
 
 async function enroll(page,name,invite){
  await page.goto(origin);
@@ -61,10 +63,16 @@ try{
   await button(admin,'Manage Server').click();
   await expect(panel(admin)).toBeVisible();
   await expect(admin).toHaveURL(initialURL);
+  await expect(diagnostics(admin).getByText('No administrative changes recorded.')).toBeVisible();
+  await expect(diagnostics(admin).locator('[data-diagnostics-revision]')).toHaveText(process.env.EXPECT_REVISION??/^(?:[a-f0-9]{40}|Unrecorded)$/);
   await admin.getByLabel('Writer account').fill('writer');
   await button(admin,'Invite writer').click();
   await expect(admin.locator('#invitation')).toHaveText(/^[a-zA-Z0-9_-]+$/);
   const invite=await admin.locator('#invitation').textContent();
+  await button(admin,'Refresh diagnostics').click();
+  await expect(recent(admin).getByRole('listitem').first()).toContainText('Writer invitation created');
+  await expect(recent(admin)).not.toContainText(invite);
+  await expect(recent(admin)).not.toContainText('Draft stays open during management.');
   await button(admin,'Home').click();
   await expect(admin.locator('#workspaceHomeTitle')).toHaveText('Home');
   await button(admin,'Manage Server').click();
@@ -85,6 +93,9 @@ try{
  await writer.locator('#backstageToggle').click();
  await expect(writer.locator('[data-home-page=ManageServer]')).toHaveCount(0);
  await expect(writer.getByLabel('Writer account')).toHaveCount(0);
+ await expect(writer.getByRole('heading',{name:'Server diagnostics'})).toHaveCount(0);
+ const deniedDiagnostics=await writer.request.post(origin+'/api/serverDiagnostics',{headers:{Origin:origin},data:{}});
+ assert.equal(deniedDiagnostics.status(),403);
  await writer.locator('#closeBackstage').click();
  const denied=await writer.context().newPage();
  await denied.goto(origin+'/editor/#manage');
@@ -131,6 +142,9 @@ try{
  await expect(feedback(mobile)).toContainText('Exports disabled.');
  await button(mobile,'Enable exports').tap();
  await expect(feedback(mobile)).toContainText('Exports enabled.');
+ await button(mobile,'Refresh diagnostics').tap();
+ await expect(recent(mobile).getByRole('listitem').first()).toContainText('Exports enabled');
+ await expect(recent(mobile)).toContainText('Studio access removed');
  await mobile.locator('#closeBackstage').tap();
  await expect(mobile.getByRole('heading',{name:'Server account'})).toBeVisible();
  await admin.locator('#closeBackstage').click();

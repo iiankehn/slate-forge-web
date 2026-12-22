@@ -4,7 +4,9 @@ Dedicated HTTPS origin and build, one Linux Compose service and one SQLite write
 
 Provisional roles are writer and Space steward. A steward can invite writers into their Space, withdraw grants and set export policy. A steward needs an explicit grant to read the shared library. Each account also gets a private library. Infrastructure operators necessarily control host files. Export policy controls the product download, not screenshots or copying readable content.
 
-Before a schema change require a verified offline backup and a restore drill. There is no migration or automatic database creation on startup. Later work includes additional Spaces and document management, scheduled notices, independent recovery notifications and operational monitoring.
+Before a schema change require a verified offline backup and a restore drill. There is no migration or automatic database creation on startup. Later work includes additional Spaces and document management, independent recovery notifications and external operational monitoring.
+
+In **File → Manage Server → Server diagnostics**, stewards can see the running build revision, the process start time, and up to 50 recent changes to invitations, Studio access, notices and export policy. Refresh to check the latest activity. The list contains event types and times only. It is held in memory, clears on restart, and is excluded from backups. It does not retain account names, credentials, notice text, document information or request data.
 
 ## Server editor boundary
 

@@ -1,5 +1,6 @@
 import {api} from './api.mjs';
 import {mountNoticeManager} from './notice-ui.mjs';
+import {mountServerDiagnostics} from './diagnostics-ui.mjs';
 
 const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',notEnrolled:'Not enrolled'};
 
@@ -152,6 +153,7 @@ export function serverManagement(profile){
     <p>Choose whether writers can export copies from this server.</p>
     <div class="home-actions"><button id="policy" type="button"></button></div>
    </section>
+   <section class="home-action-section" aria-labelledby="serverDiagnosticsHeading" data-server-diagnostics></section>
   </div>`;
   const one=selector=>content.querySelector(selector);
   const controls={
@@ -174,6 +176,7 @@ export function serverManagement(profile){
   void refresh();
   void refreshStorage();
   const disposeNotices=mountNoticeManager(one('[data-server-notices]'));
-  return ()=>{disposeNotices();if(view===controls){view=null;confirmName=undefined}};
+  const disposeDiagnostics=mountServerDiagnostics(one('[data-server-diagnostics]'));
+  return ()=>{disposeNotices();disposeDiagnostics();if(view===controls){view=null;confirmName=undefined}};
  };
 }

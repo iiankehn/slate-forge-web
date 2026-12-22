@@ -14,9 +14,11 @@ function verify(secret,code,step){
  const next=Math.floor(now/30000)+delta;
  return delta!==null&&next>(step??-1)?next:null;
 }
-export function service(store){
+export function service(store,{revision}={}){
  const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=new Map();
+ const startedAt=Date.now(),activity=[];
+ const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
  function revoke(name){
   for(const [id,s] of sessions)if(s.name===name){
@@ -25,7 +27,7 @@ export function service(store){
   }
   for(const [id,s] of pending)if(s.name===name)pending.delete(id);
  }
- function handle(action,input,cookie){
+ function handle(action,input,cookie,note){
   const now=Date.now();
   for(const map of [sessions,pending,attempts])for(const [k,v] of map)if(v.until<=now)map.delete(k);
   const {name,password,code}=input;
@@ -91,7 +93,16 @@ export function service(store){
   const session=sessions.get(cookie);
   check(session,401,'Sign in again');
   const u=account(session.name);
-  if(isNoticeAction(action))return handleNotices(store,action,input,u,now);
+  if(action==='serverDiagnostics'){
+   check(u.steward);
+   return {revision:build,startedAt,activity:activity.slice()};
+  }
+  if(isNoticeAction(action)){
+   const result=handleNotices(store,action,input,u,now);
+   if(action==='noticeSave')note(input.id===undefined?'noticeCreated':'noticeUpdated');
+   if(action==='noticeWithdraw')note('noticeWithdrawn');
+   return result;
+  }
   if(action==='second')return enroll(u,'second');
   if(action==='logout'){
    sessions.delete(cookie);
@@ -116,12 +127,20 @@ export function service(store){
   }
   if(action==='invite'||action==='grant'||action==='policy'){
    check(u.steward);
-   if(action==='policy'){check(typeof input.allow==='boolean');run('UPDATE settings SET allowExport=?',Number(input.allow));return {}}
+   if(action==='policy'){
+    check(typeof input.allow==='boolean');
+    if(status.allowExport!==input.allow){
+     run('UPDATE settings SET allowExport=?',Number(input.allow));
+     note(input.allow?'exportsEnabled':'exportsDisabled');
+    }
+    return {};
+   }
    check(typeof name==='string'&&/^[a-z][a-z0-9_-]{1,31}$/.test(name)&&name!=='steward');
    if(action==='invite'){
     check(!account(name),409,'Name already taken');
     const invite=token();
     run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,1,?,?)',name,hash(invite),now+86400000);
+    note('invitationCreated');
     return {invite};
    }
    const writer=account(name);
@@ -129,6 +148,7 @@ export function service(store){
    if(Boolean(writer.granted)!==input.allow){
     run('UPDATE accounts SET granted=? WHERE name=?',Number(input.allow),name);
     if(!input.allow)revoke(name);
+    note(input.allow?'studioGranted':'studioRemoved');
    }
    return {};
   }
@@ -188,5 +208,14 @@ export function service(store){
   run('UPDATE docs SET expires=? WHERE id=?',now+90000,id);
   return {...status,base:doc.rev+Number(action==='save')};
  }
- return (action,input,cookie)=>transaction(()=>handle(action,input,cookie));
+ return (action,input,cookie)=>{
+  let event;
+  const result=transaction(()=>handle(action,input,cookie,kind=>{event={kind,at:Date.now()}}));
+  if(event){
+   // Log fixed event types after the storage commit. Never retain request values.
+   activity.unshift(event);
+   if(activity.length>50)activity.pop();
+  }
+  return result;
+ };
 }

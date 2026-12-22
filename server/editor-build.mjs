@@ -116,6 +116,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
 [data-server-people] li{padding:8px 0 12px;border-bottom:1px solid var(--line)}
 [data-server-people] li p{margin:3px 0 8px}
 [data-server-people] .home-actions{margin:0}
+[data-diagnostics-revision]{overflow-wrap:anywhere}
 [data-server-confirm]{margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px}
 [data-notice-form] label{display:block;margin:8px 0}
 [data-notice-form] :is(input,textarea,select){display:block;max-width:100%;min-height:42px;margin:3px 0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit}
