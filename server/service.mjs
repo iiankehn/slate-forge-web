@@ -20,6 +20,7 @@ export function service(store,{revision}={}){
  const startedAt=Date.now();
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
+ const access=name=>get('SELECT state FROM account_access WHERE name=?',name)?.state;
  function revoke(name,afterCommit=finish=>finish()){
   for(const [id,s] of sessions)if(s.name===name){
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
@@ -63,6 +64,7 @@ export function service(store,{revision}={}){
    }
    const proof=derive(password,user?.salt||'invalid-account');
    check(user?.password&&timingSafeEqual(proof,Buffer.from(user.password,'hex')));
+   check(access(name)!=='suspended',403,'Account suspended. Contact the steward.');
    if(action==='recover'){
     const codes=JSON.parse(user.codes);
     check(typeof code==='string'&&codes.includes(hash(code)));
@@ -81,7 +83,7 @@ export function service(store,{revision}={}){
    const p=pending.get(cookie);
    check(p&&((p.kind==='second')===(action==='secondConfirm')));
    const user=account(p.name),step=verify(p.secret,code);
-   check(user.secret===p.version&&user.invite===p.invite&&step!==null);
+   check(user.secret===p.version&&user.invite===p.invite&&step!==null&&access(p.name)!=='suspended');
    if(p.kind==='second'){
     check(sessions.get(p.parent)?.name===p.name);
     run("UPDATE accounts SET second=?,secondStep=?,notice='Second authenticator enrolled.' WHERE name=?",p.secret,step,p.name);
@@ -100,6 +102,7 @@ export function service(store,{revision}={}){
   const session=sessions.get(cookie);
   check(session,401,'Sign in again');
   const u=account(session.name);
+  check(u&&access(u.name)!=='suspended',401,'Sign in again');
   if(action==='serverDiagnostics'){
    check(u.steward);
    return {revision:build,startedAt,activity:all('SELECT kind,at FROM admin_activity ORDER BY id DESC LIMIT 50')};
@@ -124,15 +127,18 @@ export function service(store,{revision}={}){
   }
   if(action==='people'){
    check(u.steward);
-   const people=all(`SELECT name,steward,granted AS studio,
+   const people=all(`SELECT accounts.name,steward,granted AS studio,
     CASE WHEN password IS NOT NULL AND secret IS NOT NULL THEN 'enrolled'
     WHEN invite IS NOT NULL AND until>? THEN 'invited'
     WHEN invite IS NOT NULL THEN 'expired'
+    WHEN state='invitationRevoked' THEN 'revoked'
     ELSE 'notEnrolled' END AS enrollment
-    FROM accounts ORDER BY steward DESC,name`,now);
-   return {...status,people:people.map(({name,steward,studio,enrollment})=>({name,steward:!!steward,studio:!!studio,enrollment}))};
+    ,coalesce(state='suspended',0) AS suspended
+    FROM accounts LEFT JOIN account_access USING(name) ORDER BY steward DESC,accounts.name`,now);
+   return {...status,people:people.map(({name,steward,studio,enrollment,suspended})=>
+    ({name,steward:!!steward,studio:!!studio,enrollment,suspended:!!suspended}))};
   }
-  if(action==='invite'||action==='grant'||action==='policy'){
+  if(['invite','grant','policy','revokeInvitation','setWriterSuspended'].includes(action)){
    check(u.steward);
    if(action==='policy'){
     check(typeof input.allow==='boolean');
@@ -143,15 +149,38 @@ export function service(store,{revision}={}){
     return {};
    }
    check(typeof name==='string'&&/^[a-z][a-z0-9_-]{1,31}$/.test(name)&&name!=='steward');
+   const writer=account(name),state=access(name);
    if(action==='invite'){
-    check(!account(name),409,'Name already taken');
+    check(!writer||(!writer.steward&&!writer.password&&!writer.secret&&state==='invitationRevoked'),409,'Name already taken');
     const invite=token();
-    run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,1,?,?)',name,hash(invite),now+86400000);
+    if(writer){
+     run('UPDATE accounts SET invite=?,until=? WHERE name=?',hash(invite),now+86400000,name);
+     run('DELETE FROM account_access WHERE name=?',name);
+    }else run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,1,?,?)',name,hash(invite),now+86400000);
     note('invitationCreated');
     return {invite};
    }
-   const writer=account(name);
-   check(writer&&!writer.steward&&typeof input.allow==='boolean');
+   check(writer&&!writer.steward);
+   if(action==='revokeInvitation'){
+    check(writer.invite&&!writer.password&&!writer.secret,409,'This invitation is no longer unused. Refresh people.');
+    run('UPDATE accounts SET invite=NULL,until=NULL WHERE name=?',name);
+    run("INSERT INTO account_access(name,state) VALUES(?,'invitationRevoked')",name);
+    revoke(name,afterCommit);
+    note('invitationRevoked');
+    return {};
+   }
+   if(action==='setWriterSuspended'){
+    check(typeof input.suspended==='boolean',400,'Choose whether the writer can sign in.');
+    check(writer.password&&writer.secret,409,'Only enrolled writers can be suspended.');
+    if(input.suspended===(state==='suspended'))return {};
+    if(input.suspended){
+     run("INSERT INTO account_access(name,state) VALUES(?,'suspended')",name);
+     revoke(name,afterCommit);
+    }else run('DELETE FROM account_access WHERE name=?',name);
+    note(input.suspended?'writerSuspended':'writerReactivated');
+    return {};
+   }
+   check(typeof input.allow==='boolean');
    if(Boolean(writer.granted)!==input.allow){
     run('UPDATE accounts SET granted=? WHERE name=?',Number(input.allow),name);
     if(!input.allow)revoke(name,afterCommit);

@@ -2,7 +2,7 @@ import {api} from './api.mjs';
 import {mountNoticeManager} from './notice-ui.mjs';
 import {mountServerDiagnostics} from './diagnostics-ui.mjs';
 
-const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',notEnrolled:'Not enrolled'};
+const enrollmentLabels={enrolled:'Enrolled',invited:'Invitation pending',expired:'Invitation expired',revoked:'Invitation revoked',notEnrolled:'Not enrolled'};
 
 const backupLabels={
  present:'Backup and checksum files are present. Their integrity and restorability have not been checked here.',
@@ -14,7 +14,7 @@ const gib=bytes=>(bytes/1073741824).toLocaleString(undefined,{maximumFractionDig
 
 // Keep a newly issued invitation in memory while navigating Backstage.
 export function serverManagement(profile){
- let storage=null,storageBusy=false,storageFailed=false,roster=null,invitation='',invited='',message='',busy=false,view,confirmName;
+ let storage=null,storageBusy=false,storageFailed=false,roster=null,invitation='',invited='',message='',busy=false,view,confirmation;
  function syncStorage(){
   if(!view)return;
   view.storageRefresh.disabled=storageBusy;
@@ -56,27 +56,47 @@ export function serverManagement(profile){
   view.invite.hidden=!invitation;
   view.label.textContent=invited?'Invitation for '+invited:'';
   view.code.textContent=invitation;
-  view.confirm.hidden=!confirmName;
-  view.confirmText.textContent=confirmName
-   ?`Remove Studio access for ${confirmName}? They’ll be signed out of Forge Server and their open Studio sessions will end. Their account, saved work and private library will be kept. Unsynced drafts stay in their browser.`:'';
+  view.confirm.hidden=!confirmation;
+  view.confirmText.textContent=confirmation?.description??'';
+  view.confirmButton.textContent=confirmation?.label??'';
   view.list.replaceChildren();
   for(const person of roster?.people??[]){
    const row=document.createElement('li');
    const name=document.createElement('strong');name.textContent=person.name;
    const detail=document.createElement('p');
-   detail.textContent=`${person.steward?'Steward':'Writer'} · ${enrollmentLabels[person.enrollment]} · Studio access: ${person.studio?'Granted':'No access'}`;
+   detail.textContent=`${person.steward?'Steward':'Writer'} · ${enrollmentLabels[person.enrollment]}${person.suspended?' · Sign-in suspended':''} · Studio access: ${person.studio?'Granted':'No access'}`;
    row.append(name,detail);
    if(!person.steward){
-    const action=document.createElement('button');
-    action.type='button';action.dataset.person=person.name;
-    action.textContent=person.studio?'Remove Studio access':'Grant Studio access';
-    action.setAttribute('aria-label',action.textContent+' for '+person.name);
-    action.onclick=()=>{
-     if(person.studio){confirmName=person.name;sync();view.cancel.focus()}
-     else void perform('grant',{name:person.name,allow:true});
-    };
     const actions=document.createElement('div');actions.className='home-actions';
-    actions.append(action);row.append(actions);
+    function add(label,action,values={},confirm){
+     const button=document.createElement('button');
+     button.type='button';button.dataset.person=person.name;button.dataset.action=action;
+     button.textContent=label;
+     button.setAttribute('aria-label',label+' for '+person.name);
+     const request={name:person.name,...values};
+     button.onclick=()=>{
+      if(confirm){confirmation={action,request,...confirm};sync();view.cancel.focus()}
+      else void perform(action,request);
+     };
+     actions.append(button);
+    }
+    if(person.enrollment==='enrolled'){
+     if(person.suspended)add('Reactivate writer','setWriterSuspended',{suspended:false});
+     else add('Suspend writer','setWriterSuspended',{suspended:true},{
+      label:'Confirm writer suspension',
+      description:`Suspend sign-in for ${person.name}? Their open sessions will end. Their documents, MFA and Studio grant will be kept. Unsynced drafts stay in their browser.`
+     });
+    }
+    if(['invited','expired'].includes(person.enrollment))add('Revoke invitation','revokeInvitation',{},{
+     label:'Confirm invitation revocation',
+     description:`Revoke the unused invitation for ${person.name}? The invitation code will stop working.`
+    });
+    if(person.enrollment==='revoked')add('Issue new invitation','invite');
+    add(person.studio?'Remove Studio access':'Grant Studio access','grant',{allow:!person.studio},person.studio?{
+     label:'Confirm removal of Studio access',
+     description:`Remove Studio access for ${person.name}? They’ll be signed out of Forge Server and their open Studio sessions will end. Their account, saved work and private library will be kept. Unsynced drafts stay in their browser.`
+    }:null);
+    row.append(actions);
    }
    view.list.append(row);
   }
@@ -84,10 +104,9 @@ export function serverManagement(profile){
   view.policy.disabled=busy||!roster;
   view.storageRefresh.disabled=storageBusy;
  }
- function focusPerson(name){
-  if(view&&name)for(const choice of view.list.querySelectorAll('button')){
-   if(choice.dataset.person===name){choice.focus();break}
-  }
+ function focusPerson(name,action){
+  const choices=[...view?.list.querySelectorAll('button')??[]].filter(choice=>choice.dataset.person===name);
+  (choices.find(choice=>choice.dataset.action===action)??choices[0])?.focus();
  }
  async function refresh(){
   if(busy)return;
@@ -97,7 +116,7 @@ export function serverManagement(profile){
  }
  async function perform(action,values){
   if(busy)return;
-  busy=true;message='';confirmName=undefined;sync();
+  busy=true;message='';confirmation=undefined;sync();
   try{
    const result=await api(action,values);
    if(action==='invite'){
@@ -105,13 +124,15 @@ export function serverManagement(profile){
     message='Invitation created. Share it privately with this writer.';
    }else if(action==='grant'){
     message=values.allow?'Studio access granted.':'Studio access removed.';
-   }else message=values.allow?'Exports enabled.':'Exports disabled.';
+   }else if(action==='revokeInvitation')message='Invitation revoked.';
+   else if(action==='setWriterSuspended')message=values.suspended?'Writer suspended.':'Writer reactivated.';
+   else message=values.allow?'Exports enabled.':'Exports disabled.';
    try{await readPeople()}catch(error){
     if(error.status===401||error.status===403)setError(error);
     else{roster=null;message+=' Select Refresh people to reload current permissions.'}
    }
   }catch(error){setError(error)}
-  finally{busy=false;sync();if(action==='grant')focusPerson(values.name)}
+  finally{busy=false;sync();focusPerson(values.name,action)}
  }
  return function mount(content){
   content.innerHTML=`<p role="status" data-server-feedback></p><p data-server-notice></p>
@@ -125,7 +146,7 @@ export function serverManagement(profile){
      <p id="serverConfirmText"></p>
      <div class="home-actions">
       <button type="button" data-server-cancel>Cancel</button>
-      <button type="button" data-server-remove aria-describedby="serverConfirmText">Confirm removal of Studio access</button>
+      <button type="button" data-server-remove aria-describedby="serverConfirmText"></button>
      </div>
     </div>
    </section>
@@ -160,7 +181,7 @@ export function serverManagement(profile){
    controls:one('[data-server-controls]'),status:one('[data-server-feedback]'),notice:one('[data-server-notice]'),
    policy:one('#policy'),invite:one('[data-server-invite]'),label:one('[data-server-invite-label]'),code:one('#invitation'),
    list:one('[data-server-people]'),confirm:one('[data-server-confirm]'),confirmText:one('#serverConfirmText'),
-   cancel:one('[data-server-cancel]'),capacity:one('[data-server-capacity]'),
+   cancel:one('[data-server-cancel]'),confirmButton:one('[data-server-remove]'),capacity:one('[data-server-capacity]'),
    storageState:one('[data-server-storage-state]'),backup:one('[data-server-backup]'),
    storageRefresh:one('[data-server-storage-refresh]')
   };
@@ -168,8 +189,8 @@ export function serverManagement(profile){
   const form=one('#serverWriterForm');
   form.onsubmit=event=>{event.preventDefault();void perform('invite',{name:form.elements.writer.value.trim()})};
   one('[data-server-refresh]').onclick=refresh;
-  controls.cancel.onclick=()=>{const name=confirmName;confirmName=undefined;sync();focusPerson(name)};
-  one('[data-server-remove]').onclick=()=>{if(confirmName)void perform('grant',{name:confirmName,allow:false})};
+  controls.cancel.onclick=()=>{const previous=confirmation;confirmation=undefined;sync();focusPerson(previous?.request.name,previous?.action)};
+  controls.confirmButton.onclick=()=>{if(confirmation)void perform(confirmation.action,confirmation.request)};
   controls.policy.onclick=()=>{if(roster)void perform('policy',{allow:!roster.allowExport})};
   controls.storageRefresh.onclick=refreshStorage;
   sync();
@@ -177,6 +198,6 @@ export function serverManagement(profile){
   void refreshStorage();
   const disposeNotices=mountNoticeManager(one('[data-server-notices]'));
   const disposeDiagnostics=mountServerDiagnostics(one('[data-server-diagnostics]'));
-  return ()=>{disposeNotices();disposeDiagnostics();if(view===controls){view=null;confirmName=undefined}};
+  return ()=>{disposeNotices();disposeDiagnostics();if(view===controls){view=null;confirmation=undefined}};
  };
 }

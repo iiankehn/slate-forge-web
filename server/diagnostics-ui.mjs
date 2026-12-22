@@ -2,6 +2,9 @@ import {api} from './api.mjs';
 
 const labels={
  invitationCreated:'Writer invitation created',
+ invitationRevoked:'Writer invitation revoked',
+ writerSuspended:'Writer suspended',
+ writerReactivated:'Writer reactivated',
  studioGranted:'Studio access granted',
  studioRemoved:'Studio access removed',
  exportsEnabled:'Exports enabled',

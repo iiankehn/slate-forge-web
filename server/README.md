@@ -4,6 +4,8 @@ Dedicated HTTPS origin and build, one Linux Compose service and one SQLite write
 
 Provisional roles are writer and Space steward. A steward can invite writers into their Space, withdraw grants and set export policy. A steward needs an explicit grant to read the shared library. Each account also gets a private library. Infrastructure operators necessarily control host files. Export policy controls the product download, not screenshots or copying readable content.
 
+**File → Manage Server → People and permissions** lets stewards revoke unused writer invitations and issue replacements. Only the replacement code works. Confirming writer suspension ends that account's sessions and leases and prevents sign-in and recovery until reactivation. Account credentials, MFA, private documents, Studio grants, and browser drafts are retained. Reactivated writers sign in again with their existing credentials. These controls apply only to writers.
+
 Before a schema change require a verified offline backup and a restore drill. There is no migration or automatic database creation on startup. Later work includes additional Spaces and document management, independent recovery notifications and external operational monitoring.
 
 In **File → Manage Server → Server diagnostics**, stewards can see the running build revision, the process start time, and the latest 50 changes to invitations, Studio access, notices and export policy. Refresh to check the latest activity. The server records event types and times in the same transaction as each change. The history survives restarts and verified backups and restores. Earlier in-memory activity is unavailable after upgrading.
@@ -20,7 +22,7 @@ The Server image builds a temporary copy of the same Web source, styles, images,
 
 In File → Manage Server, stewards can create, update or withdraw plain-text notices. Enter start and end times in UTC. The form previews them in the device time zone. Announcements appear from start until end. Scheduled maintenance appears up to 24 hours ahead and remains visible during the window while the server is reachable. A notice never starts maintenance or triggers a reload. The editor checks for changes every 25 seconds while online. The server keeps up to 100 records and replaces the oldest ended or withdrawn record when that limit is reached.
 
-The updater prepares missing notices and administrative activity tables on a separate version 2 candidate while writes are disabled. The earlier database is retained. Server backups verify and preserve both tables when present.
+The updater prepares missing notices, administrative activity, and account access tables on a separate version 2 candidate while writes are disabled. It retains earlier history when expanding the supported activity event types. The earlier database is retained. Server backups verify and preserve these tables when present.
 
 ### Update an existing installation
 

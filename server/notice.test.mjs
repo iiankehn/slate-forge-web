@@ -90,3 +90,32 @@ test('activity upgrade preserves existing v2 notices and leaves the prior databa
  reopened.db.close();
  assert.deepEqual(readFileSync(source.path),original);
 });
+
+test('prepares lifecycle controls with the previous activity table and retains its history',t=>{
+ const source=temp(t);initialize(source);
+ const previous=new DatabaseSync(source.path);
+ previous.exec(`
+  DROP TABLE account_access;
+  DROP TABLE admin_activity;
+  CREATE TABLE admin_activity(id INTEGER PRIMARY KEY,kind TEXT NOT NULL CHECK(kind='invitationCreated'),at INTEGER NOT NULL) STRICT;
+  INSERT INTO admin_activity VALUES(42,'invitationCreated',1234)`);
+ previous.close();
+ const original=readFileSync(source.path);
+ const backup=join(source.dir,'previous'),candidate={...source,path:join(source.dir,'candidate')};
+ snapshot(source,backup);
+ snapshot(candidate,backup,true);
+ assert.throws(()=>connect(candidate,false,{requireCurrent:true}),/offline updater/);
+ const prepared=connect(candidate,false,{prepareCandidate:true,requireCurrent:true});
+ assert.deepEqual({...prepared.get('SELECT * FROM admin_activity')},{id:42,kind:'invitationCreated',at:1234});
+ prepared.run("INSERT INTO account_access VALUES('steward','suspended')");
+ prepared.run("INSERT INTO admin_activity(kind,at) VALUES('writerSuspended',5678)");
+ prepared.db.close();
+ const saved=join(source.dir,'next'),restored={...source,path:join(source.dir,'restored')};
+ snapshot(candidate,saved);
+ snapshot(restored,saved,true);
+ const opened=connect(restored,false,{requireCurrent:true});
+ assert.equal(opened.get('SELECT state FROM account_access').state,'suspended');
+ assert.equal(opened.get('SELECT count(*) AS count FROM admin_activity').count,2);
+ opened.db.close();
+ assert.deepEqual(readFileSync(source.path),original);
+});

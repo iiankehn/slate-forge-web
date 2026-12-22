@@ -26,14 +26,21 @@ export const hasNotices=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE na
 const activityTable=`CREATE TABLE admin_activity(
  id INTEGER PRIMARY KEY,
  kind TEXT NOT NULL CHECK(kind IN ('invitationCreated','studioGranted','studioRemoved',
-  'exportsEnabled','exportsDisabled','noticeCreated','noticeUpdated','noticeWithdrawn')),
+  'exportsEnabled','exportsDisabled','noticeCreated','noticeUpdated','noticeWithdrawn',
+  'invitationRevoked','writerSuspended','writerReactivated')),
  at INTEGER NOT NULL CHECK(at BETWEEN 0 AND 8640000000000000)
 ) STRICT`;
 const hasActivity=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='admin_activity' AND type='table'");
+const accessTable=`CREATE TABLE account_access(
+ name TEXT PRIMARY KEY NOT NULL REFERENCES accounts(name),
+ state TEXT NOT NULL CHECK(state IN ('invitationRevoked','suspended'))
+) STRICT`;
+const hasAccountAccess=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='account_access' AND type='table'");
 export function optionalTableQueries(store){
  return [
   ...(hasNotices(store)?['SELECT * FROM notices ORDER BY id']:[]),
   ...(hasActivity(store)?['SELECT * FROM admin_activity ORDER BY id']:[]),
+  ...(hasAccountAccess(store)?['SELECT * FROM account_access ORDER BY name']:[]),
  ];
 }
 
@@ -50,6 +57,7 @@ export function initialize(c){
  lease TEXT,holder TEXT,expires INTEGER,receipt TEXT);
  ${noticesTable};
  ${activityTable};
+ ${accessTable};
  PRAGMA user_version=2;`);
  db.prepare('INSERT INTO settings VALUES(?,?,1)').run(c.id,c.origin);
  db.prepare('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,1,0,?,?)').run('steward',hash(invite),Date.now()+86400000);
@@ -86,7 +94,16 @@ export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=
   if(!readonly){
    db.exec('PRAGMA synchronous=FULL');
    if(requireCurrent){
-    const missing=[!hasNotices({get})&&noticesTable,!hasActivity({get})&&activityTable].filter(Boolean);
+    const activityExists=hasActivity({get}),accessExists=hasAccountAccess({get});
+    const missing=[!hasNotices({get})&&noticesTable,!activityExists&&activityTable].filter(Boolean);
+    if(!accessExists){
+     missing.push(accessTable);
+     // The lifecycle controls add event types to the existing bounded history.
+     if(activityExists)missing.push(
+      'ALTER TABLE admin_activity RENAME TO earlier_admin_activity',activityTable,
+      'INSERT INTO admin_activity(id,kind,at) SELECT id,kind,at FROM earlier_admin_activity',
+      'DROP TABLE earlier_admin_activity');
+    }
     if(missing.length){
      check(prepareCandidate,503,'Use the offline updater to prepare the candidate for this Server version.');
      db.exec('BEGIN IMMEDIATE; '+missing.join('; ')+'; COMMIT');
