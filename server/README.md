@@ -6,7 +6,7 @@ Provisional roles are writer and Space steward. A steward can invite writers int
 
 Before a schema change require a verified offline backup and a restore drill. There is no migration or automatic database creation on startup. Later work includes additional Spaces and document management, independent recovery notifications and external operational monitoring.
 
-In **File → Manage Server → Server diagnostics**, stewards can see the running build revision, the process start time, and up to 50 recent changes to invitations, Studio access, notices and export policy. Refresh to check the latest activity. The list contains event types and times only. It is held in memory, clears on restart, and is excluded from backups. It does not retain account names, credentials, notice text, document information or request data.
+In **File → Manage Server → Server diagnostics**, stewards can see the running build revision, the process start time, and the latest 50 changes to invitations, Studio access, notices and export policy. Refresh to check the latest activity. The server records event types and times in the same transaction as each change. The history survives restarts and verified backups and restores. Earlier in-memory activity is unavailable after upgrading.
 
 ## Server editor boundary
 
@@ -20,7 +20,7 @@ The Server image builds a temporary copy of the same Web source, styles, images,
 
 In File → Manage Server, stewards can create, update or withdraw plain-text notices. Enter start and end times in UTC. The form previews them in the device time zone. Announcements appear from start until end. Scheduled maintenance appears up to 24 hours ahead and remains visible during the window while the server is reachable. A notice never starts maintenance or triggers a reload. The editor checks for changes every 25 seconds while online. The server keeps up to 100 records and replaces the oldest ended or withdrawn record when that limit is reached.
 
-The updater prepares the notices table on a separate version 2 candidate while writes are disabled. The earlier database is retained. Server backups include the notices table when present.
+The updater prepares missing notices and administrative activity tables on a separate version 2 candidate while writes are disabled. The earlier database is retained. Server backups verify and preserve both tables when present.
 
 ### Update an existing installation
 

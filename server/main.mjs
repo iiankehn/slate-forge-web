@@ -14,7 +14,7 @@ else{
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
  const revision=process.env.FORGE_REVISION||'unrecorded';
- const store=connect(c,false,{prepareNotices:verifyOnly,requireNotices:true}),call=service(store,{revision}),host=new URL(c.origin).host;
+ const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision}),host=new URL(c.origin).host;
  const serve=staticSite('public');
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');

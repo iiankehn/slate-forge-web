@@ -23,6 +23,19 @@ const noticesTable=`CREATE TABLE notices(
  starts INTEGER NOT NULL, ends INTEGER NOT NULL, withdrawn INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 1
 )`;
 export const hasNotices=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='notices' AND type='table'");
+const activityTable=`CREATE TABLE admin_activity(
+ id INTEGER PRIMARY KEY,
+ kind TEXT NOT NULL CHECK(kind IN ('invitationCreated','studioGranted','studioRemoved',
+  'exportsEnabled','exportsDisabled','noticeCreated','noticeUpdated','noticeWithdrawn')),
+ at INTEGER NOT NULL CHECK(at BETWEEN 0 AND 8640000000000000)
+) STRICT`;
+const hasActivity=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='admin_activity' AND type='table'");
+export function optionalTableQueries(store){
+ return [
+  ...(hasNotices(store)?['SELECT * FROM notices ORDER BY id']:[]),
+  ...(hasActivity(store)?['SELECT * FROM admin_activity ORDER BY id']:[]),
+ ];
+}
 
 export function initialize(c){
  check(!existsSync(c.path),409,'Already provisioned');
@@ -36,6 +49,7 @@ export function initialize(c){
  CREATE TABLE docs(id TEXT PRIMARY KEY,owner TEXT REFERENCES accounts(name),rev INTEGER,body TEXT,
  lease TEXT,holder TEXT,expires INTEGER,receipt TEXT);
  ${noticesTable};
+ ${activityTable};
  PRAGMA user_version=2;`);
  db.prepare('INSERT INTO settings VALUES(?,?,1)').run(c.id,c.origin);
  db.prepare('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,1,0,?,?)').run('steward',hash(invite),Date.now()+86400000);
@@ -55,7 +69,7 @@ export function backupPresence(path){
   return data&&digest?'present':data||digest?'incomplete':'missing';
  }catch{return 'unknown'}
 }
-export function connect(c,readonly=false,{prepareNotices=false,requireNotices=false}={}){
+export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=false}={}){
  const initial=identity(c.path);
  const db=new DatabaseSync(c.path,{readOnly:readonly});
  const get=(sql,...args)=>db.prepare(sql).get(...args);
@@ -71,9 +85,12 @@ export function connect(c,readonly=false,{prepareNotices=false,requireNotices=fa
   check(get('PRAGMA integrity_check').integrity_check==='ok'&&!get('PRAGMA foreign_key_check'),503,'Storage damaged');
   if(!readonly){
    db.exec('PRAGMA synchronous=FULL');
-   if(requireNotices&&!hasNotices({get})){
-    check(prepareNotices,503,'Use the offline updater to prepare the candidate for notices.');
-    db.exec('BEGIN IMMEDIATE; '+noticesTable+'; COMMIT');
+   if(requireCurrent){
+    const missing=[!hasNotices({get})&&noticesTable,!hasActivity({get})&&activityTable].filter(Boolean);
+    if(missing.length){
+     check(prepareCandidate,503,'Use the offline updater to prepare the candidate for this Server version.');
+     db.exec('BEGIN IMMEDIATE; '+missing.join('; ')+'; COMMIT');
+    }
    }
    db.exec('UPDATE docs SET lease=NULL,holder=NULL,expires=NULL');
   }
@@ -136,8 +153,8 @@ export function snapshot(c,destination,restore=false){
    s.run('VACUUM INTO ?',tmp);
    const verified=connect({...c,path:tmp},true);
    try{
-    const tables=['settings','accounts','docs',...(hasNotices(s)?['notices']:[])];
-    compareRecords(s,verified,tables.map(table=>'SELECT * FROM '+table+' ORDER BY 1'),'Snapshot verification failed.');
+    const tables=['settings','accounts','docs'].map(table=>'SELECT * FROM '+table+' ORDER BY 1');
+    compareRecords(s,verified,[...tables,...optionalTableQueries(s)],'Snapshot verification failed.');
    }finally{verified.db.close()}
    syncPath(tmp);
    if(!restore){

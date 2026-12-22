@@ -21,7 +21,7 @@ function time(value){
 export function mountServerDiagnostics(section){
  section.innerHTML=`
   <h2 id="serverDiagnosticsHeading">Server diagnostics</h2>
-  <p>Recent administrative changes since this Server process started. The latest 50 changes are kept in memory.</p>
+  <p>The server keeps the latest 50 administrative changes across restarts. Entries show the change type and time.</p>
   <p role="status" data-diagnostics-status></p>
   <div data-diagnostics-details hidden>
    <p>Running revision <code data-diagnostics-revision></code></p>

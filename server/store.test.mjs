@@ -57,7 +57,8 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  for(let i=0;i<52;i++)call('policy',{allow:i%2===1},admin.cookie);
  const recent=diagnostics().activity;
  assert.equal(recent.length,50);
- assert.deepEqual(recent.slice(0,2),[{kind:'exportsEnabled',at:Date.now()},{kind:'exportsDisabled',at:Date.now()}]);
+ assert.deepEqual(recent.slice(0,2).map(event=>({...event})),[{kind:'exportsEnabled',at:Date.now()},{kind:'exportsDisabled',at:Date.now()}]);
+ assert.equal(store.get('SELECT count(*) AS count FROM admin_activity').count,50);
  assert(recent.every(event=>Object.keys(event).sort().join(',')==='at,kind'));
  const notice={kind:'announcement',message:'Private fixture message',
   starts:new Date(Math.ceil(Date.now()/60000)*60000).toISOString(),
@@ -119,6 +120,14 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(save,{status:423});
  assert.throws(()=>call('save',{id,lease:next.lease,base:0,version:null,body,receipt:token()},b.cookie),{status:409});
  assert.equal(open(a,other).body,bodyY);
+ const beforeFailure=diagnostics().activity;
+ store.db.exec(`CREATE TEMP TRIGGER reject_activity BEFORE INSERT ON admin_activity
+ WHEN NEW.kind='studioRemoved' BEGIN SELECT RAISE(ABORT,'Fixture activity write rejected'); END`);
+ assert.throws(()=>call('grant',{name:b.name,allow:false},admin.cookie),/Fixture activity write rejected/);
+ assert.equal(call('home',{},b.cookie).shared,true);
+ assert.equal(call('open',{name:b.name,id,lease:next.lease},b.cookie).lease,next.lease);
+ assert.deepEqual(diagnostics().activity,beforeFailure);
+ store.db.exec('DROP TRIGGER reject_activity');
  call('grant',{name:b.name,allow:false},admin.cookie);
  assert.throws(()=>open(b));
  assert.throws(()=>call('studioList',{},b.cookie),{status:401});
@@ -150,6 +159,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>call('setup',{name:'late',invite:pendingInvite,password}));
  const rows=()=>store.db.prepare('SELECT * FROM accounts ORDER BY name').all();
  const accounts=rows();
+ const activity=call('serverDiagnostics',{},returned.cookie).activity;
  const moved=c.path+'.moved';
  renameSync(c.path,moved);
  assert.throws(()=>call('home',{},active.cookie));
@@ -160,6 +170,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>snapshot(fresh,backup,true));
  const restored=connect(fresh);
  assert.deepEqual(restored.db.prepare('SELECT * FROM accounts ORDER BY name').all(),accounts);
+ assert.deepEqual(restored.all('SELECT kind,at FROM admin_activity ORDER BY id DESC'),activity);
  assert.equal(restored.get("SELECT body FROM docs WHERE id=?",id).body,body);
  assert.equal(restored.get("SELECT rev FROM docs WHERE id=?",id).rev,1);
  assert.equal(restored.get('SELECT body FROM docs WHERE id=?',other).body,bodyY);

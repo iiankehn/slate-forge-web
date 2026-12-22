@@ -14,7 +14,7 @@ test('version 1 Studio converts to a separate candidate, keeping original IDs an
  const c=config({DATA:root,ORIGIN:'https://forge.example',INSTALLATION:token()});
  initialize(c);
  const db=new DatabaseSync(c.path);
- db.exec('PRAGMA user_version=1; UPDATE settings SET allowExport=0');
+ db.exec('PRAGMA user_version=1; DROP TABLE notices; DROP TABLE admin_activity; UPDATE settings SET allowExport=0');
  const doc={id:'original-id',title:'Writing sample',content:{type:'doc',content:[{type:'paragraph'}]},history:[{title:'Earlier title'}]};
  const other={...doc,id:'other-id',title:'Other sample'};
  const workspace={format,state:{id:'studio-workspace',docs:[doc,other],active:doc.id,
@@ -47,7 +47,8 @@ test('version 1 Studio converts to a separate candidate, keeping original IDs an
  assert.equal(upgrade(candidate,c.path,fresh),3);
  assert.throws(()=>upgrade(candidate,c.path,fresh),/empty candidate/);
  assert.deepEqual(readFileSync(c.path),sourceBytes);
- const converted=connect(candidate);
+ const converted=connect(candidate,false,{requireCurrent:true,prepareCandidate:true});
+ assert.equal(converted.get('SELECT count(*) AS count FROM admin_activity').count,0);
  const rows=converted.all('SELECT id,body,rev,receipt,holder FROM docs ORDER BY id');
  for(const row of rows){
   assert.equal(row.rev,7);

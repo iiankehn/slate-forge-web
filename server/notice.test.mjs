@@ -48,15 +48,15 @@ test('validates UTC, boundaries, roles and concurrent changes',t=>{
 test('prepares an older v2 candidate and verifies round-trip notices in backup',t=>{
  const source=temp(t);initialize(source);
  const previous=new DatabaseSync(source.path);
- previous.exec('DROP TABLE notices');
+ previous.exec('DROP TABLE notices; DROP TABLE admin_activity');
  previous.close();
  const original=readFileSync(source.path);
  const backup=join(source.dir,'previous');
  snapshot(source,backup);
  const candidate={...source,path:join(source.dir,'candidate')};
  snapshot(candidate,backup,true);
- assert.throws(()=>connect(candidate,false,{requireNotices:true}),/offline updater/);
- const store=connect(candidate,false,{requireNotices:true,prepareNotices:true});
+ assert.throws(()=>connect(candidate,false,{requireCurrent:true}),/offline updater/);
+ const store=connect(candidate,false,{requireCurrent:true,prepareCandidate:true});
  assert.deepEqual(readFileSync(source.path),original);
  handleNotices({...store,space:()=>20},'noticeSave',{kind:'maintenance',message:'Maintenance',starts:iso(now),ends:iso(now+h)},steward,now);
  const rows=store.all('SELECT * FROM notices');
@@ -64,7 +64,29 @@ test('prepares an older v2 candidate and verifies round-trip notices in backup',
  const newer=join(source.dir,'newer'),restored={...source,path:join(source.dir,'restored')};
  snapshot(candidate,newer);
  snapshot(restored,newer,true);
- const opened=connect(restored,false,{requireNotices:true});
+ const opened=connect(restored,false,{requireCurrent:true});
  assert.deepEqual(opened.all('SELECT * FROM notices'),rows);
  opened.db.close();
+});
+
+test('activity upgrade preserves existing v2 notices and leaves the prior database untouched',t=>{
+ const source=temp(t);initialize(source);
+ const previous=new DatabaseSync(source.path);
+ previous.exec('DROP TABLE admin_activity');
+ previous.prepare('INSERT INTO notices(id,kind,message,starts,ends) VALUES(?,?,?,?,?)')
+  .run('earlier','announcement','Previously saved',now,now+h);
+ previous.close();
+ const original=readFileSync(source.path);
+ const backup=join(source.dir,'previous'),candidate={...source,path:join(source.dir,'candidate')};
+ snapshot(source,backup);
+ snapshot(candidate,backup,true);
+ assert.throws(()=>connect(candidate,false,{requireCurrent:true}),/offline updater/);
+ const prepared=connect(candidate,false,{requireCurrent:true,prepareCandidate:true});
+ assert.equal(prepared.get("SELECT message FROM notices WHERE id='earlier'").message,'Previously saved');
+ assert.equal(prepared.get('SELECT count(*) AS count FROM admin_activity').count,0);
+ prepared.db.close();
+ const reopened=connect(candidate,false,{requireCurrent:true});
+ assert.equal(reopened.get('SELECT count(*) AS count FROM admin_activity').count,0);
+ reopened.db.close();
+ assert.deepEqual(readFileSync(source.path),original);
 });

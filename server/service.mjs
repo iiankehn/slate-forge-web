@@ -17,18 +17,25 @@ function verify(secret,code,step){
 export function service(store,{revision}={}){
  const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=new Map();
- const startedAt=Date.now(),activity=[];
+ const startedAt=Date.now();
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
- function revoke(name){
+ function revoke(name,afterCommit=finish=>finish()){
   for(const [id,s] of sessions)if(s.name===name){
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
-   sessions.delete(id);
   }
-  for(const [id,s] of pending)if(s.name===name)pending.delete(id);
+  afterCommit(()=>{
+   for(const [id,s] of sessions)if(s.name===name)sessions.delete(id);
+   for(const [id,s] of pending)if(s.name===name)pending.delete(id);
+  });
  }
- function handle(action,input,cookie,note){
+ function handle(action,input,cookie,afterCommit){
   const now=Date.now();
+  function note(kind){
+   // The admin change and its fixed event type share the same commit.
+   run('INSERT INTO admin_activity(kind,at) VALUES(?,?)',kind,now);
+   run('DELETE FROM admin_activity WHERE id <= (SELECT id FROM admin_activity ORDER BY id DESC LIMIT 1 OFFSET 50)');
+  }
   for(const map of [sessions,pending,attempts])for(const [k,v] of map)if(v.until<=now)map.delete(k);
   const {name,password,code}=input;
   if(['login','setup','recover','confirm','secondConfirm'].includes(action)){
@@ -95,7 +102,7 @@ export function service(store,{revision}={}){
   const u=account(session.name);
   if(action==='serverDiagnostics'){
    check(u.steward);
-   return {revision:build,startedAt,activity:activity.slice()};
+   return {revision:build,startedAt,activity:all('SELECT kind,at FROM admin_activity ORDER BY id DESC LIMIT 50')};
   }
   if(isNoticeAction(action)){
    const result=handleNotices(store,action,input,u,now);
@@ -147,7 +154,7 @@ export function service(store,{revision}={}){
    check(writer&&!writer.steward&&typeof input.allow==='boolean');
    if(Boolean(writer.granted)!==input.allow){
     run('UPDATE accounts SET granted=? WHERE name=?',Number(input.allow),name);
-    if(!input.allow)revoke(name);
+    if(!input.allow)revoke(name,afterCommit);
     note(input.allow?'studioGranted':'studioRemoved');
    }
    return {};
@@ -209,13 +216,9 @@ export function service(store,{revision}={}){
   return {...status,base:doc.rev+Number(action==='save')};
  }
  return (action,input,cookie)=>{
-  let event;
-  const result=transaction(()=>handle(action,input,cookie,kind=>{event={kind,at:Date.now()}}));
-  if(event){
-   // Log fixed event types after the storage commit. Never retain request values.
-   activity.unshift(event);
-   if(activity.length>50)activity.pop();
-  }
+  let finish;
+  const result=transaction(()=>handle(action,input,cookie,task=>{finish=task}));
+  finish?.();
   return result;
  };
 }

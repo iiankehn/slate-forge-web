@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {existsSync,mkdtempSync,readFileSync,readdirSync,linkSync,rmSync,statSync,statfsSync} from 'node:fs';
 import {join} from 'node:path';
-import {blank,check,connect,hashFile,hasNotices,compareRecords,syncPath} from './store.mjs';
+import {blank,check,connect,hashFile,optionalTableQueries,compareRecords,syncPath} from './store.mjs';
 import {format,validate,resourcesId} from './workspace.mjs';
 
 
@@ -44,7 +44,8 @@ export function upgrade(c,sourcePath,backupPath){
    for(const s of [source,backup])
     check(s.get('PRAGMA user_version').user_version===1,409,'Expected earlier Forge Server storage version 1.');
    check(readFileSync(backupPath+'.sha256','utf8')===hashFile(backupPath),409,'Backup checksum mismatch.');
-   const all=['SELECT * FROM accounts ORDER BY name','SELECT * FROM settings ORDER BY id','SELECT * FROM docs ORDER BY id'];
+   const sharedRecords=['SELECT * FROM accounts ORDER BY name','SELECT * FROM settings ORDER BY id',...optionalTableQueries(source)];
+   const all=[...sharedRecords,'SELECT * FROM docs ORDER BY id'];
    compareRecords(source,backup,all,'Backup does not match the stopped installation.');
    check(!source.get('SELECT 1 FROM docs WHERE expires>?',Date.now()),409,'Wait for old leases to expire while the old server is stopped.');
    const shared=source.get("SELECT * FROM docs WHERE id='shared' AND owner IS NULL");
@@ -71,7 +72,7 @@ export function upgrade(c,sourcePath,backupPath){
     }finally{db.close()}
     const candidate=opened(c,path);
     try{
-     compareRecords(source,candidate,[...all.slice(0,2),...(hasNotices(source)?['SELECT * FROM notices ORDER BY id']:[]),"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"],'Candidate records do not match the stopped installation.');
+     compareRecords(source,candidate,[...sharedRecords,"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"],'Candidate records do not match the stopped installation.');
      check(candidate.get('SELECT count(*) AS count FROM docs WHERE owner IS NULL').count===docs.size,409,'Incomplete Studio conversion.');
      for(const [id,expected] of docs){
       const row=candidate.get('SELECT body,rev,receipt FROM docs WHERE id=?',id);
