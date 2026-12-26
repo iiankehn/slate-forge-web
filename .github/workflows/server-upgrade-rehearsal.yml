@@ -14,3 +14,65 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 server/check_populated_upgrade.py
+  passkey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+    env:
+      FORGE_REVISION: 7a87a3e8c1b2985ab5c630dba6b1576b0ecd770e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.FORGE_REVISION }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - shell: bash
+        run: |
+          set -eu
+          chown "$(id -u):$(id -g)" "$HOME"
+          if ! command -v certutil; then
+            apt-get update -qq
+            apt-get install -qq -y --no-install-recommends libnss3-tools
+          fi
+          npm ci
+          cd server
+          npm ci
+          node build.mjs
+          umask 077
+          mkdir /tls /backup
+          cd /tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout ca.key -out ca.crt -subj '/CN=Disposable Forge Chromium fixture' 2>ssl.log
+          openssl req -newkey rsa:2048 -nodes -keyout key.pem -out csr -subj '/CN=forge.test' 2>>ssl.log
+          printf '%s\n' 'subjectAltName=DNS:forge.test' 'extendedKeyUsage=serverAuth' >ext
+          openssl x509 -req -in csr -CA ca.crt -CAkey ca.key -CAcreateserial -out fullchain.pem -days 1 -extfile ext
+          for db in "$HOME/.pki/nssdb" "$HOME/.local/share/pki/nssdb"; do
+            mkdir -p "$db"
+            certutil -N --empty-password -d "sql:$db"
+            certutil -A -d "sql:$db" -n fixture -t 'C,,' -i ca.crt
+          done
+          cd "$GITHUB_WORKSPACE/server"
+          export DATA=$(mktemp -d) INSTALLATION=$(openssl rand -hex 16) ORIGIN=https://forge.test:8443
+          node runtime.cjs init >/tls/invitation
+          start() {
+            node runtime.cjs serve &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            curl --resolve forge.test:8443:127.0.0.1 --cacert /tls/ca.crt --retry 5 --retry-connrefused -fsS "$ORIGIN/health"
+          }
+          start
+          # Pause only the browser fixture after reactivation for a cold restore.
+          sed '/const sent=writer.waitForRequest/i\ const fs=await import("node:fs");fs.writeFileSync("/tmp/ready","");while(!fs.existsSync("/tmp/resumed"))await new Promise(resolve=>setTimeout(resolve,100));' passkey-journey.mjs > restored-key.mjs
+          node restored-key.mjs </tls/invitation &
+          browser=$!
+          until test -e /tmp/ready; do kill -0 "$browser" || { wait "$browser"; exit 1; }; sleep 1; done
+          kill "$pid"
+          wait "$pid" || true
+          node runtime.cjs backup
+          export DATA=$(mktemp -d)
+          node runtime.cjs restore
+          start
+          touch /tmp/resumed
+          wait "$browser"
