@@ -212,12 +212,14 @@ export function service(store,{revision}={}){
   check(studio?u.granted:id==='private-'+u.name);
   const doc=get('SELECT * FROM docs WHERE id=?',id);
   check(doc&&(studio?doc.owner===null:doc.owner===u.name),404,'Missing document');
+  // A lease can only be renewed or released by its authenticated owner.
+  const leaseUntil=Math.min(now+90000,session.until);
   const held=doc.expires>now,ours=held&&doc.holder===hash(cookie)&&lease===doc.lease;
   if(action==='open'){
    check(name===u.name);
    check(!held||ours,423,'Already open. Retry after the other writer closes or the lease expires.');
    const key=ours?lease:token();
-   run('UPDATE docs SET lease=?,holder=?,expires=? WHERE id=?',key,hash(cookie),now+90000,id);
+   run('UPDATE docs SET lease=?,holder=?,expires=? WHERE id=?',key,hash(cookie),leaseUntil,id);
    return {...status,lease:key,base:doc.rev,body:doc.body,receipt:doc.receipt,key:u.draftKey,installation:settings.id};
   }
   check(ours,423,'Lease lost. Reopen to check the current revision.');
@@ -244,7 +246,7 @@ export function service(store,{revision}={}){
    }
    run('UPDATE docs SET body=?,receipt=?,rev=rev+1 WHERE id=?',body,receipt,id);
   }
-  run('UPDATE docs SET expires=? WHERE id=?',now+90000,id);
+  run('UPDATE docs SET expires=? WHERE id=?',leaseUntil,id);
   return {...status,base:doc.rev+Number(action==='save')};
  }
  return (action,input,cookie)=>{

@@ -294,3 +294,81 @@ test('checksum failures never alter the backup pair',async t=>{
  assert.equal(readFileSync(path,'utf8'),'synthetic');
  assert.equal(readFileSync(path+'.sha256','utf8'),'0'.repeat(64));
 });
+
+test('session boundaries release private and Studio leases and restrict metadata',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-sessions-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ t.mock.timers.enable({apis:['Date'],now:Date.now()});
+ const configData=config({DATA:dir,ORIGIN:'https://forge.example',INSTALLATION:token()});
+ const invitation=initialize(configData);
+ const store=connect(configData);
+ t.after(()=>store.db.close());
+ const call=service({...store,space:()=>80});
+ const password=token();
+ const adminActions=['people','invite','grant','policy','revokeInvitation','setWriterSuspended',
+  'storageStatus','checkBackup','serverDiagnostics','noticeList','noticeSave','noticeWithdraw'];
+ function requireSignIn(cookie){
+  for(const action of [...adminActions,'home','noticeFeed','studioList','studioCreate','open','close',
+   'save','renew','authorizeExport','export','second']){
+   assert.throws(()=>call(action,{},cookie),{status:401},action);
+  }
+ }
+ requireSignIn(undefined);
+ function enroll(name,invite){
+  const setup=call('setup',{name,invite,password});
+  requireSignIn(setup.cookie);
+  const otp=new TOTP({secret:setup.secret});
+  call('confirm',{savedCode:setup.codes[0],code:otp.generate()},setup.cookie);
+  return ()=>{
+   t.mock.timers.tick(31000);
+   return call('login',{name,password,code:otp.generate()}).cookie;
+  };
+ }
+ const stewardSignIn=enroll('steward',invitation);
+ const admin=stewardSignIn();
+ const signIn=enroll('writer',call('invite',{name:'writer'},admin).invite);
+ const first=signIn();
+ const firstExpiry=Date.now()+3600000;
+ const second=signIn();
+ for(const action of adminActions)assert.throws(()=>call(action,{},first),{status:403},action);
+ assert.deepEqual(Object.keys(call('home',{},first)).sort(),['allowExport','name','notice','paused','shared','steward','warning']);
+ const studio=call('studioCreate',{title:'First'},first).id;
+ const ids=['private-writer',studio];
+ const open=(id,cookie)=>call('open',{name:'writer',id},cookie);
+ assert.throws(()=>call('open',{name:'writer',id:'private-steward'},first),{status:403});
+ t.mock.timers.tick(firstExpiry-Date.now()-10000);
+ const references=ids.map(id=>{
+  const {lease,base,receipt}=open(id,first);
+  const ref={id,lease,base,version:receipt};
+  call('renew',ref,first);
+  assert.throws(()=>open(id,second),{status:423});
+  for(const action of ['save','close','renew','export','authorizeExport']){
+   assert.throws(()=>call(action,ref,second),{status:423},action);
+  }
+  return ref;
+ });
+ t.mock.timers.tick(10000);
+ requireSignIn(first);
+ for(const ref of references){
+  const replacement=open(ref.id,second);
+  assert.notEqual(replacement.lease,ref.lease);
+  assert.throws(()=>call('save',ref,second),{status:423});
+ }
+ call('logout',{},second);
+ requireSignIn(second);
+ const renewed=signIn();
+ for(const id of ids)assert.equal(open(id,renewed).base,0);
+ const otherSession=signIn();
+ const newAdmin=stewardSignIn();
+ call('setWriterSuspended',{name:'writer',suspended:true},newAdmin);
+ requireSignIn(renewed);
+ requireSignIn(otherSession);
+ call('setWriterSuspended',{name:'writer',suspended:false},newAdmin);
+ const restored=signIn();
+ for(const id of ids)assert.equal(open(id,restored).base,0);
+ call('grant',{name:'writer',allow:false},newAdmin);
+ requireSignIn(restored);
+ const privateOnly=signIn();
+ assert.equal(open('private-writer',privateOnly).base,0);
+ assert.throws(()=>open(studio,privateOnly),{status:403});
+});
