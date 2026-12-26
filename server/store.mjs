@@ -1,3 +1,4 @@
+import {compareBackup} from './backup-check.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,createHash} from 'node:crypto';
 import {statSync,lstatSync,statfsSync,existsSync,readFileSync,readSync,writeFileSync,linkSync,unlinkSync,openSync,closeSync,fsyncSync,mkdtempSync,rmSync} from 'node:fs';
@@ -126,7 +127,12 @@ export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=
   const {availableBytes,totalBytes}=capacity();
   return 100*availableBytes/totalBytes;
  }
- return {db,get,run,transaction,capacity,space,backup:()=>backupPresence('/backup/forge.sqlite'),
+ let checking;
+ function checkBackup(){
+  checking??=compareBackup('/backup/forge.sqlite').finally(()=>{checking=undefined});
+  return checking;
+ }
+ return {db,get,run,transaction,capacity,space,checkBackup,backup:()=>backupPresence('/backup/forge.sqlite'),
          all:(sql,...args)=>db.prepare(sql).all(...args)};
 }
 export function hashFile(path){

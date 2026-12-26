@@ -1,3 +1,4 @@
+import {compareBackup} from './backup-check.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,renameSync,appendFileSync,rmSync,readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {TOTP} from 'otpauth';
 import {config,connect,initialize,snapshot,blank,token,backupPresence} from './store.mjs';
 import {service} from './service.mjs';
 
-test('invitation, exclusive reads, low storage, reconnect, MFA replacement and portable restore',t=>{
+test('invitation, exclusive reads, low storage, reconnect, MFA replacement and portable restore',async t=>{
  const dir=mkdtempSync(join(tmpdir(),'forge-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  t.mock.timers.enable({apis:['Date'],now:Date.now()});
@@ -20,7 +21,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  const store=connect(c);
  let free=80;
  const revision='a'.repeat(40),startedAt=Date.now();
- const call=service({...store,space:()=>free},{revision});
+ const call=service({...store,space:()=>free,checkBackup:async()=>'match'},{revision});
  const tick=()=>t.mock.timers.tick(31000);
  const otp=secret=>new TOTP({secret}).generate();
  const password=token();
@@ -50,6 +51,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>call('noticeSave',{},a.cookie),{status:403});
  assert.throws(()=>call('noticeWithdraw',{},a.cookie),{status:403});
  assert.throws(()=>call('storageStatus',{},a.cookie),{status:403});
+ assert.throws(()=>call('checkBackup',{},a.cookie),{status:403});
  assert.throws(()=>call('serverDiagnostics',{},a.cookie),{status:403});
  assert.throws(()=>invite('alice'),{status:409});
  call('policy',{allow:true},admin.cookie);
@@ -184,7 +186,9 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.match(call('home',{},active.cookie).notice,/Second/);
  const pendingInvite=invite('late');
  assert.equal(people().find(row=>row.name==='late').enrollment,'invited');
+ const delayed=call('checkBackup',{},admin.cookie);
  t.mock.timers.tick(86400000);
+ await assert.rejects(delayed,{status:401});
  const returned=call('login',{name:admin.name,password,code:otp(admin.secret)});
  assert.equal(call('people',{},returned.cookie).people.find(row=>row.name==='late').enrollment,'expired');
  assert.throws(()=>call('setup',{name:'late',invite:pendingInvite,password}));
@@ -197,7 +201,9 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  renameSync(moved,c.path);
  store.db.close();
  const backup=join(dir,'backup'),fresh={...c,path:join(dir,'fresh')};
- snapshot(c,backup);snapshot(fresh,backup,true);
+ snapshot(c,backup);
+ assert.equal(await compareBackup(backup),'match');
+ snapshot(fresh,backup,true);
  assert.throws(()=>snapshot(fresh,backup,true));
  const restored=connect(fresh);
  assert.deepEqual(restored.db.prepare('SELECT * FROM accounts ORDER BY name').all(),accounts);
@@ -209,6 +215,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>service(restored)('home',{},active.cookie));
  restored.db.close();
  appendFileSync(backup+'.sha256','bad');
+ assert.equal(await compareBackup(backup),'invalid');
  assert.throws(()=>snapshot({...c,path:join(dir,'another')},backup,true));
 });
 
@@ -264,4 +271,16 @@ test('prior storage fails closed while staying available for offline backup and 
  const read=connect(restored,true);
  assert.deepEqual({...read.get("SELECT rev,body FROM docs WHERE id='shared'")},{rev:7,body:metadata});
  read.db.close();
+});
+
+test('checksum failures never alter the backup pair',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-check-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const path=join(dir,'forge.sqlite');
+ assert.equal(await compareBackup(path),'unknown');
+ appendFileSync(path,'synthetic');
+ appendFileSync(path+'.sha256','0'.repeat(64));
+ assert.equal(await compareBackup(path),'mismatch');
+ assert.equal(readFileSync(path,'utf8'),'synthetic');
+ assert.equal(readFileSync(path+'.sha256','utf8'),'0'.repeat(64));
 });

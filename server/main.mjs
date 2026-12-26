@@ -35,7 +35,7 @@ else{
    let bytes=0;const parts=[];
    for await(const part of req){bytes+=part.length;check(bytes<(req.url==='/api/save'?200000000:65536),413,'Document too large');parts.push(part)}
    const cookie=req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
-   const result=call(req.url.slice(5),JSON.parse(Buffer.concat(parts)),cookie);
+   const result=await call(req.url.slice(5),JSON.parse(Buffer.concat(parts)),cookie);
    if('cookie' in result){
     res.setHeader('Set-Cookie','__Host-forge='+result.cookie+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(result.cookie?3600:0));
     delete result.cookie;

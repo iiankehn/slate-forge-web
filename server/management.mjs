@@ -10,6 +10,14 @@ const backupLabels={
  missing:'No backup set found in the configured backup folder.',
  unknown:'Backup status unavailable.'
 };
+const outcomes={
+ match:'The backup matches its saved SHA-256 checksum. Restore and installation identity remain untested.',
+ mismatch:'Checksum mismatch. Keep the last good copy and investigate before restoring.',
+ invalid:'Invalid backup or checksum file. Check the backup set before restoring.',
+ changed:'Backup files changed while checking. Refresh and try again.',
+ timeout:'The check took too long. Use the offline recovery check.',
+ unknown:'Unable to check this backup. Check the files and try again.'
+};
 const gib=bytes=>(bytes/1073741824).toLocaleString(undefined,{maximumFractionDigits:2})+' GiB';
 
 // Keep a newly issued invitation in memory while navigating Backstage.
@@ -18,21 +26,25 @@ export function serverManagement(profile){
  function syncStorage(){
   if(!view)return;
   view.storageRefresh.disabled=storageBusy;
+  view.checkBackup.disabled=storageBusy||storage?.backup!=='present';
   if(storage){
    const {availableBytes,totalBytes}=storage.capacity;
    view.capacity.textContent=gib(availableBytes)+' available of '+gib(totalBytes)+' · '+(100*availableBytes/totalBytes).toFixed(1)+'% free';
    view.storageState.textContent=storage.paused?'Server saves paused.':storage.warning?'Low storage. Server saves are available.':'Server saves are available.';
-   view.backup.textContent=backupLabels[storage.backup]||backupLabels.unknown;
+   view.backup.textContent=storage.outcome?
+    (outcomes[storage.outcome]||outcomes.unknown)+' Checked '+new Date(storage.checkedAt).toLocaleString()+'.':
+    backupLabels[storage.backup]||backupLabels.unknown;
   }else{
    view.capacity.textContent=storageBusy?'Checking storage…':'Storage reading unavailable.';
    view.storageState.textContent=storageFailed?'Try refreshing storage status.':'';
    view.backup.textContent=backupLabels.unknown;
   }
  }
- async function refreshStorage(){
+ async function refreshStorage(check=false){
   if(storageBusy)return;
   storage=null;storageBusy=true;storageFailed=false;syncStorage();
-  try{storage=await api('storageStatus')}
+  if(check&&view)view.backup.textContent='Checking backup checksum…';
+  try{storage=await api(check?'checkBackup':'storageStatus')}
   catch(error){
    storageFailed=true;
    if(error.status===401||error.status===403){setError(error);sync()}
@@ -103,6 +115,7 @@ export function serverManagement(profile){
   for(const button of view.controls.querySelectorAll('button'))if(!button.closest('[data-server-notices]'))button.disabled=busy;
   view.policy.disabled=busy||!roster;
   view.storageRefresh.disabled=storageBusy;
+  view.checkBackup.disabled=storageBusy||storage?.backup!=='present';
  }
  function focusPerson(name,action){
   const choices=[...view?.list.querySelectorAll('button')??[]].filter(choice=>choice.dataset.person===name);
@@ -166,7 +179,7 @@ export function serverManagement(profile){
      <p data-server-capacity></p><p data-server-storage-state></p>
      <p data-server-backup></p>
     </div>
-    <div class="home-actions"><button type="button" data-server-storage-refresh>Refresh storage status</button></div>
+    <div class="home-actions"><button type="button" data-server-storage-refresh>Refresh storage status</button> <button type="button" data-server-check-backup>Check backup checksum</button></div>
    </section>
    <section class="home-action-section" aria-labelledby="serverNoticesHeading" data-server-notices></section>
    <section class="home-action-section" aria-labelledby="serverExportHeading">
@@ -183,7 +196,7 @@ export function serverManagement(profile){
    list:one('[data-server-people]'),confirm:one('[data-server-confirm]'),confirmText:one('#serverConfirmText'),
    cancel:one('[data-server-cancel]'),confirmButton:one('[data-server-remove]'),capacity:one('[data-server-capacity]'),
    storageState:one('[data-server-storage-state]'),backup:one('[data-server-backup]'),
-   storageRefresh:one('[data-server-storage-refresh]')
+   checkBackup:one('[data-server-check-backup]'),storageRefresh:one('[data-server-storage-refresh]')
   };
   view=controls;
   const form=one('#serverWriterForm');
@@ -192,7 +205,8 @@ export function serverManagement(profile){
   controls.cancel.onclick=()=>{const previous=confirmation;confirmation=undefined;sync();focusPerson(previous?.request.name,previous?.action)};
   controls.confirmButton.onclick=()=>{if(confirmation)void perform(confirmation.action,confirmation.request)};
   controls.policy.onclick=()=>{if(roster)void perform('policy',{allow:!roster.allowExport})};
-  controls.storageRefresh.onclick=refreshStorage;
+  controls.storageRefresh.onclick=()=>refreshStorage();
+  controls.checkBackup.onclick=()=>refreshStorage(true);
   sync();
   void refresh();
   void refreshStorage();

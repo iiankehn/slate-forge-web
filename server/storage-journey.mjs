@@ -51,6 +51,10 @@ try{
  const refresh=()=>button(admin,'Refresh storage status').click();
  await expect(capacity).toContainText('11.0% free');
  await expect(admin.locator('[data-server-backup]')).toContainText('have not been checked');
+ await button(admin,'Check backup checksum').click();
+ await expect(admin.locator('[data-server-backup]')).toContainText('matches its saved SHA-256 checksum');
+ await refresh();
+ await expect(admin.locator('[data-server-backup]')).toContainText('have not been checked');
  await admin.getByLabel('Writer account').fill('writer');
  await button(admin,'Invite writer').click();
  const code=admin.locator('#invitation');
@@ -58,6 +62,8 @@ try{
  const writer=await enroll('writer',await code.textContent());
  await writer.locator('#backstageToggle').click();
  await expect(writer.getByRole('heading',{name:'Storage & recovery'})).toHaveCount(0);
+ await expect(button(writer,'Check backup checksum')).toHaveCount(0);
+ assert.equal(await writer.evaluate(async()=> (await fetch('/api/checkBackup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status),403);
  await writer.locator('#closeBackstage').click();
  await editor(writer).fill('First revision');
  await expect(save(writer)).toContainText('revision 1');
