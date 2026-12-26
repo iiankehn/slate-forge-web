@@ -1,0 +1,55 @@
+name: Server WebKit authentication rehearsal
+on:
+  push:
+    branches: [test/server-webkit-auth]
+permissions:
+  contents: read
+jobs:
+  authentication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - shell: bash
+        run: |
+          set -eu
+          export FORGE_REVISION=f47458eb19007fa82103a99860643d24d367dbee
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git diff --exit-code "$FORGE_REVISION" HEAD -- . ':!.github/workflows/server-auth.yml' ':!server/webkit-auth.mjs'
+          chown "$(id -u):$(id -g)" "$HOME"
+          npm ci
+          cd server
+          npm ci
+          node build.mjs
+          umask 077
+          mkdir /tls
+          cd /tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout ca.key -out ca.crt -subj '/CN=Disposable Forge WebKit fixture' 2>openssl.log
+          openssl req -newkey rsa:2048 -nodes -keyout key.pem -out csr -subj '/CN=localhost' 2>>openssl.log
+          printf '%s\n' 'subjectAltName=DNS:localhost' 'extendedKeyUsage=serverAuth' >ext
+          openssl x509 -req -in csr -CA ca.crt -CAkey ca.key -CAcreateserial -out fullchain.pem -days 1 -extfile ext
+          install -m 644 ca.crt /usr/local/share/ca-certificates/fixture.crt
+          update-ca-certificates
+          openssl verify -verify_hostname localhost fullchain.pem
+          cd "$GITHUB_WORKSPACE/server"
+          export ORIGIN=https://localhost:8443
+          for profile in desktop phone; do
+            export DATA=$(mktemp -d) INSTALLATION=$(openssl rand -hex 16)
+            node runtime.cjs init > /tls/invitation
+            node runtime.cjs serve &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            curl --retry 5 --retry-connrefused -fsS "$ORIGIN/health"
+            node webkit-auth.mjs "$profile" </tls/invitation
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+          done
