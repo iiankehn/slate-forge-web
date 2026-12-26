@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import PurePosixPath
 import re
+import runpy
 import subprocess
 
 
@@ -68,6 +69,27 @@ def presentation_only(before, after):
     return True
 
 
+def server_only(paths):
+    policy = {'.github/workflows/ci.yml', 'scripts/ci_plan.py', 'test/ci_tools_test.py'}
+    return any(p.startswith('server/') for p in paths) and all(
+        p.startswith('server/') or p in policy for p in paths)
+
+
+def full_web_evidence(base):
+    # Reuse the release validator for all eleven jobs, including Office.
+    evidence = runpy.run_path(os.path.join(os.path.dirname(__file__), 'promote-pages.py'))
+    api = evidence['api']
+    actions = 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/'
+    runs = api(actions + 'workflows/ci.yml/runs?event=push&branch=main&status=success&head_sha=' + base)
+    for run in runs['workflow_runs']:
+        if (run['head_sha'] == base and run['event'] == 'push' and run['head_branch'] == 'main'
+                and run['status'] == 'completed' and run['conclusion'] == 'success'):
+            jobs = api(actions + 'runs/' + str(run['id']) + '/jobs?per_page=100')
+            if evidence['verified_lane'](jobs) == 'full':
+                return str(run['id'])
+    raise ValueError('Missing full Web verification for this base. Server verification blocked.')
+
+
 def classify(base, event):
     if event not in {'push', 'pull_request'} or not base:
         return 'full'
@@ -83,6 +105,8 @@ def classify(base, event):
         if new != b'100644' or (old, status) not in {(b':000000', b'A'), (b':100644', b'M')}:
             return 'full'
         paths.append(os.fsdecode(name))
+    if event == 'pull_request' and os.getenv('SERVER_PR') == 'true' and server_only(paths):
+        return 'server'
     if documentation_only(paths):
         return 'docs'
     if paths == ['dist/app.css'] and status == b'M':
@@ -96,10 +120,12 @@ def classify(base, event):
 def gate(needs):
     plan = needs.get('plan', {})
     lane = plan.get('outputs', {}).get('lane')
-    if plan.get('result') != 'success' or lane not in {'full', 'ui', 'docs'}:
+    if lane == 'server' and not re.fullmatch('[1-9][0-9]*', plan['outputs'].get('web_run', '')):
+        raise ValueError('Missing verified Web baseline.')
+    if plan.get('result') != 'success' or lane not in {'full', 'ui', 'docs', 'server'}:
         raise ValueError('Check planning did not complete; verification is blocked.')
     for name in ['build', 'node', 'tooling', 'browser', 'office']:
-        skip = lane == 'docs' or (lane == 'ui' and name == 'office')
+        skip = lane == 'docs' or (lane in {'ui', 'server'} and name == 'office')
         if needs.get(name, {}).get('result') != ('skipped' if skip else 'success'):
             raise ValueError(name + ' did not complete as required; verification is blocked.')
     return lane
@@ -127,6 +153,10 @@ def plan(base, event):
         whitespace = ['git', 'show', '--check', '--format=', 'HEAD', '--', '.', ':!dist/*.js', ':!dist/chunks/*', ':!test/fixtures/office-probes/OpenDocument-v1.3-schema.rng']
     subprocess.run(whitespace, check=True)
     with open(os.environ['GITHUB_OUTPUT'], 'a') as file:
+        if lane == 'server':
+            run = full_web_evidence(base)
+            summary(f'Unchanged Web verified on main {base} in full run {run}.')
+            file.write('web_run=' + run + '\n')
         file.write('lane=' + lane + '\n')
     summary('Verification lane: **' + lane + '**. Source whitespace passed.')
 
