@@ -60,6 +60,12 @@ try{
  await credentials(desktop,replacement);
  await click(desktop,'Continue');
  await expect(desktop.locator('#status')).toContainText('Access denied');
+ const denied=await desktop.locator('#status').innerText();
+ await desktop.getByLabel('Account',{exact:true}).fill('unregistered');
+ const failed=desktop.waitForResponse(origin+'/api/beginLogin');
+ await click(desktop,'Continue');
+ assert.equal((await failed).status(),403);
+ await expect(desktop.locator('#status')).toHaveText(denied);
  await credentials(desktop,password);
  await click(desktop,'Continue');
  await expect(desktop.locator('#mfa')).toBeVisible();
