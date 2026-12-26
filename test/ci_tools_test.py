@@ -73,11 +73,25 @@ class CIPlanTests(unittest.TestCase):
         for change in ['.ribbon-tabs{gap:6px}', before+'\n', '.ribbon-controls{display:none}', '']:
             self.assertFalse(plan.presentation_only(before, change))
 
+    def test_only_use_main_parent_of_the_tested_pr_merge(self):
+        self.assertEqual(plan.tested_base(['main', 'head'], 'head'), 'main')
+        for parents in [['main'], ['head', 'main'], ['main', 'other'], ['main', 'head', 'third']]:
+            with self.assertRaises(ValueError):
+                plan.tested_base(parents, 'head')
+
+    def test_server_scope(self):
+        self.assertTrue(plan.server_only(['server/service.mjs', 'scripts/ci_plan.py']))
+        self.assertFalse(plan.server_only(['scripts/ci_plan.py']))
+        for other in ['server.js', 'dist/index.html', 'scripts/promote-pages.py', 'e2e/release.spec.mjs']:
+            self.assertFalse(plan.server_only(['server/api.mjs', other]))
+        with self.assertRaisesRegex(ValueError, 'baseline'):
+            plan.gate({'plan': {'result': 'success', 'outputs': {'lane': 'server'}}})
+
     def test_gate_requires_each_exact_lane_outcome(self):
-        for lane in ['docs', 'ui', 'full']:
-            needs = {'plan': {'result': 'success', 'outputs': {'lane': lane}}}
+        for lane in ['docs', 'ui', 'full', 'server']:
+            needs = {'plan': {'result': 'success', 'outputs': {'lane': lane, 'web_run': '123'}}}
             for name in ['build', 'node', 'tooling', 'browser', 'office']:
-                skip = lane == 'docs' or (lane == 'ui' and name == 'office')
+                skip = lane == 'docs' or (lane in {'ui', 'server'} and name == 'office')
                 needs[name] = {'result': 'skipped' if skip else 'success'}
             self.assertEqual(plan.gate(needs), lane)
             for name in needs:

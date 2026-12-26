@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {config,connect,initialize,snapshot,token} from './store.mjs';
+import {upgrade,splitStudio} from './upgrade.mjs';
+import {format,resourcesId} from './workspace.mjs';
+
+test('version 1 Studio converts to a separate candidate, keeping original IDs and assets',t=>{
+ const root=mkdtempSync(join(tmpdir(),'forge-upgrade-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const c=config({DATA:root,ORIGIN:'https://forge.example',INSTALLATION:token()});
+ initialize(c);
+ const db=new DatabaseSync(c.path);
+ db.exec('PRAGMA user_version=1; DROP TABLE notices; DROP TABLE admin_activity; UPDATE settings SET allowExport=0');
+ const doc={id:'original-id',title:'Writing sample',content:{type:'doc',content:[{type:'paragraph'}]},history:[{title:'Earlier title'}]};
+ const other={...doc,id:'other-id',title:'Other sample'};
+ const workspace={format,state:{id:'studio-workspace',docs:[doc,other],active:doc.id,
+  trash:[{...doc,id:'trash-id'}],templates:[doc],snippets:['sample']},pdfs:[{id:'pdf-id',name:'fixture.pdf',bytes:'JVBERg=='}],ocr:{text:'sample scan'}};
+ const body=JSON.stringify(workspace);
+ db.prepare("INSERT INTO docs(id,rev,body,expires,receipt) VALUES('shared',7,?,?,?)").run(body,Date.now()+60000,'old-receipt');
+ db.prepare("UPDATE accounts SET draftKey=?,granted=1 WHERE name='steward'").run(token());
+ db.close();
+ const backup=join(root,'previous.sqlite');
+ snapshot(c,backup);
+ const target=join(root,'candidate');
+ mkdirSync(target);
+ const candidate={...c,dir:target,path:join(target,'forge.sqlite')};
+ const original=readFileSync(c.path);
+ assert.throws(()=>upgrade(candidate,c.path,backup),/leases/);
+ assert(!existsSync(candidate.path));
+ const stopped=new DatabaseSync(c.path);
+ stopped.exec('UPDATE docs SET expires=0');
+ stopped.close();
+ assert.throws(()=>upgrade(candidate,c.path,backup),/does not match/);
+ const fresh=join(root,'stopped.sqlite');
+ snapshot(c,fresh);
+ const verified=readFileSync(fresh+'.sha256','utf8');
+ writeFileSync(fresh+'.sha256','damaged');
+ assert.throws(()=>upgrade(candidate,c.path,fresh),/checksum/);
+ writeFileSync(fresh+'.sha256',verified);
+ assert.throws(()=>upgrade({...candidate,id:token()},c.path,fresh),/Storage mismatch/);
+ const sourceBytes=readFileSync(c.path);
+ assert.notDeepEqual(sourceBytes,original);
+ assert.equal(upgrade(candidate,c.path,fresh),3);
+ assert.throws(()=>upgrade(candidate,c.path,fresh),/empty candidate/);
+ assert.deepEqual(readFileSync(c.path),sourceBytes);
+ const converted=connect(candidate,false,{requireCurrent:true,prepareCandidate:true});
+ assert.equal(converted.get('SELECT count(*) AS count FROM admin_activity').count,0);
+ const rows=converted.all('SELECT id,body,rev,receipt,holder FROM docs ORDER BY id');
+ for(const row of rows){
+  assert.equal(row.rev,7);
+  assert.equal(row.receipt,null);
+  assert.equal(row.holder,null);
+  const payload=JSON.parse(row.body);
+  if(row.id===resourcesId){
+   assert.deepEqual(payload.state.trash,workspace.state.trash);
+   assert.deepEqual(payload.state.templates,workspace.state.templates);
+   assert.deepEqual(payload.state.snippets,workspace.state.snippets);
+   assert.deepEqual(payload.pdfs,workspace.pdfs);
+   assert.deepEqual(payload.ocr,workspace.ocr);
+  }else assert.deepEqual(payload.state.docs,[payload.state.active===doc.id?doc:other]);
+ }
+ const prior=connect(c,true);
+ assert.deepEqual(converted.all('SELECT * FROM accounts'),prior.all('SELECT * FROM accounts'));
+ assert.deepEqual(converted.all('SELECT * FROM settings'),prior.all('SELECT * FROM settings'));
+ prior.db.close();
+ converted.db.close();
+ assert.throws(()=>splitStudio({body:JSON.stringify({...workspace,state:{...workspace.state,docs:[doc,doc]}})}),/Duplicate/);
+});
