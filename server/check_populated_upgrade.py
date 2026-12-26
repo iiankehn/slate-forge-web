@@ -22,8 +22,8 @@ from urllib.request import build_opener, HTTPCookieProcessor, HTTPSHandler, Requ
 from setup import certificate
 import update
 
-BASE = 'b519f4b7c36eeea626ba57fd2e2dc5b3fdecc000'
-TARGET = '915c9b2e384edc7b4955ec1048eba7d2c4e36bc2'
+BASE = '2bc389c6e04a0833bafd92126ae85458a668cdb2'
+TARGET = 'f47458eb19007fa82103a99860643d24d367dbee'
 ORIGIN = 'https://127.0.0.1:18443'
 RUN = ('run', '--rm', '-T', '--no-deps', 'forge')
 
@@ -64,11 +64,17 @@ class Account:
         credentials = dict(name=self.name, password=self.password)
         setup = self.api('setup', invite=invite, **credentials)
         self.secret = setup['secret']
+        self.recovery = setup['codes'][1]
         self.api('confirm', code=self.code(previous=True), savedCode=setup['codes'][0])
         self.login()
 
     def login(self, expected=200):
         self.api('login', expected, name=self.name, password=self.password, code=self.code())
+
+    def sign_in(self):
+        pending = self.api('beginLogin', name=self.name, password=self.password)
+        self.api('home', 401)
+        self.api('verifyLogin', challenge=pending['challenge'], method='primary', code=self.code())
 
     def save(self, doc_id, text, studio=False):
         opened = self.api('open', name=self.name, id=doc_id)
@@ -174,6 +180,14 @@ def exercise(root):
         assert roster[suspended.name]['suspended'] and roster[suspended.name]['studio']
         assert admin.api('checkBackup')['outcome'] == 'match'
         print('Populated update preserved MFA, both libraries, access, notices and activity')
+        writer.password = secrets.token_hex(24)
+        writer.api('resetPassword', name=writer.name, password=writer.password,
+                   code=writer.code(), savedCode=writer.recovery)
+        writer.sign_in()
+        writer.read_saved('private-writer', 'Private manuscript of writer')
+        assert writer.api('home')['shared']
+        assert admin.api('serverDiagnostics')['activity'][0]['kind'] == 'passwordReset'
+        print('Prior recovery material worked and the new sign-in retained private data and Studio access')
 
         update.compose(promoted, 'stop', 'forge')
         backup = {**promoted, 'BACKUP_DIR': str(root / 'verified')}
@@ -198,7 +212,7 @@ def exercise(root):
         assert rows(valid_db) == rows(root / 'restored/forge.sqlite') == after
         update.compose(restored, 'up', '-d', '--no-build', '--force-recreate', 'forge')
         update.verify(cfg, root, TARGET, False)
-        writer.login()
+        writer.sign_in()
         writer.read_saved(studio, 'Saved Studio manuscript')
         print('Offline restore rejected corruption and served the restored Studio revision over HTTPS')
     finally:
