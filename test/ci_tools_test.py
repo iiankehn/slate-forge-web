@@ -73,6 +73,12 @@ class CIPlanTests(unittest.TestCase):
         for change in ['.ribbon-tabs{gap:6px}', before+'\n', '.ribbon-controls{display:none}', '']:
             self.assertFalse(plan.presentation_only(before, change))
 
+    def test_only_use_main_parent_of_the_tested_pr_merge(self):
+        self.assertEqual(plan.tested_base(['main', 'head'], 'head'), 'main')
+        for parents in [['main'], ['head', 'main'], ['main', 'other'], ['main', 'head', 'third']]:
+            with self.assertRaises(ValueError):
+                plan.tested_base(parents, 'head')
+
     def test_server_scope(self):
         self.assertTrue(plan.server_only(['server/service.mjs', 'scripts/ci_plan.py']))
         self.assertFalse(plan.server_only(['scripts/ci_plan.py']))

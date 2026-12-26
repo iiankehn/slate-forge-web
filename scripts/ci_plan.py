@@ -139,7 +139,17 @@ def summary(text):
     print(text)
 
 
+def tested_base(parents, head):
+    # The event base may predate the main commit used for refs/pull/*/merge.
+    if len(parents) != 2 or parents[1] != head:
+        raise ValueError('Expected a checkout of the current PR merge.')
+    return parents[0]
+
+
 def plan(base, event):
+    if event == 'pull_request' and os.getenv('SERVER_PR') == 'true':
+        parents = subprocess.check_output(['git', 'show', '-s', '--format=%P', 'HEAD'], text=True).split()
+        base = tested_base(parents, os.getenv('PR_HEAD'))
     valid = bool(re.fullmatch(r'[a-f0-9]{40}', base or '') and set(base) != {'0'})
     reliable = valid and subprocess.run(['git', 'cat-file', '-e', base + '^{commit}'], capture_output=True).returncode == 0
     lane = classify(base if reliable else None, event)
