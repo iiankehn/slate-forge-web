@@ -1,6 +1,7 @@
 import {api} from './api.mjs';
 
 const labels={
+ passwordReset:'Password reset',
  invitationCreated:'Writer invitation created',
  invitationRevoked:'Writer invitation revoked',
  writerSuspended:'Writer suspended',

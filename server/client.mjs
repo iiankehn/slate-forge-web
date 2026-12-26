@@ -3,19 +3,33 @@ const $=id=>document.getElementById(id);
 const message=text=>$('status').textContent=text;
 
 function page(id){
+ const heading=$(id).querySelector('h1');
+ heading.tabIndex=-1;
  for(const section of document.querySelectorAll('section'))section.hidden=section.id!==id;
  message('');
+ heading.focus();
 }
 function bind(id,fn,form=false){
  const el=$(id);
  el[form?'onsubmit':'onclick']=async event=>{
   event.preventDefault();
   const button=event.submitter||el;
-  if(button.disabled)return;
+  if(button.disabled||el.closest("section").inert)return;
+  const section=el.closest("section");
+  section.inert=true;
   button.disabled=true;
   try{await fn(form?Object.fromEntries(new FormData(el)):null,button.value)}
   catch(e){message(e.message)}
-  finally{button.disabled=false}
+  finally{
+   button.disabled=false;
+   section.inert=false;
+   if(!section.hidden){
+    if($('status').textContent){
+     $('status').tabIndex=-1;
+     $('status').focus();
+    }else section.querySelector('h1').focus();
+   }
+  }
  };
 }
 function enroll(data){
@@ -24,16 +38,82 @@ function enroll(data){
  $('codes').textContent=data.codes.join('\n');
  $('recovery').hidden=!data.codes.length;
 }
-bind('signin',async(data,action)=>{
- const result=await api(action,data);
+const recoveryHelp='Recovery requires a saved code. If you lost both your password and your authenticators, a saved code alone cannot restore access.';
+const modes={
+ beginLogin:['Sign in','Continue',''],
+ setup:['Set up account','Set up MFA','Enter your invitation and choose a password of at least 14 characters.'],
+ recover:['Replace your authenticator','Replace authenticator',
+  'Use your password and one unused recovery code. Continuing spends the code and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
+ resetPassword:['Forgot password','Reset password',
+  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting ends all sessions. '+recoveryHelp]
+};
+let mode='beginLogin',challenge;
+function showAuth(next='beginLogin'){
+ mode=next;
+ challenge=undefined;
+ for(const form of ['signin','verify','challenge'])$(form).reset();
+ $('secret').textContent=$('codes').textContent='';
+ const [title,action,help]=modes[mode];
+ $('authTitle').textContent=title;
+ $('continue').textContent=action;
+ $('instructions').textContent=help;
+ $('instructions').hidden=!help;
+ const fresh=mode==='setup'||mode==='resetPassword';
+ const password=$('signin').elements.password;
+ password.autocomplete=fresh?'new-password':'current-password';
+ password.minLength=fresh?14:1;
+ $('passwordLabel').textContent=fresh?'New password':'Password';
+ for(const [field,visible] of [['inviteField',mode==='setup'],['resetCode',mode==='resetPassword'],
+  ['savedField',mode==='recover'||mode==='resetPassword']]){
+  $(field).hidden=!visible;
+  const input=$(field).querySelector('input');
+  input.disabled=!visible;
+  input.required=visible;
+ }
+ $('authLinks').hidden=mode!=='beginLogin';
+ $('back').hidden=mode==='beginLogin';
+ page('auth');
+}
+async function cancel(next){
+ try{await api('cancelAuth')}finally{showAuth(next)}
+}
+bind('create',()=>showAuth('setup'));
+bind('forgot',()=>showAuth('resetPassword'));
+bind('lost',()=>showAuth('recover'));
+bind('back',()=>showAuth());
+bind('retryLogin',()=>cancel());
+bind('lostMfa',()=>cancel('recover'));
+bind('cancelSetup',()=>cancel());
+bind('signin',async data=>{
+ if(mode==='recover')data.code=data.savedCode;
+ const result=await api(mode,data);
  $('signin').reset();
- if(action==='login'){await loadProfile();openEditor('privateDoc');}
- else enroll(result);
+ if(mode==='beginLogin'){
+  challenge=result.challenge;
+  $('methods').hidden=!result.second;
+  page('mfa');
+  $('challenge').elements.code.focus();
+ }else if(mode==='resetPassword'){
+  showAuth();
+  message('Password reset. Sign in with your new password and the next authenticator code.');
+ }else enroll(result);
+},true);
+bind('challenge',async data=>{
+ try{await api('verifyLogin',{challenge,...data})}
+ catch(error){
+  $('challenge').elements.code.value='';
+  if(error.status===401)showAuth();
+  throw error;
+ }
+ challenge=undefined;
+ $('challenge').reset();
+ await loadProfile();
+ openEditor('privateDoc');
 },true);
 bind('verify',async data=>{
  await api($('recovery').hidden?'secondConfirm':'confirm',data);
- $('secret').textContent=$('codes').textContent='';
- $('verify').reset();page('auth');message('MFA enrolled. Sign in with the next code.');
+ showAuth();
+ message('MFA enrolled. Sign in with the next code.');
 },true);
 let profile;
 function status(data){
@@ -91,4 +171,4 @@ loadProfile().then(async()=>{
  else if(view==='account'||view==='studio'||reason)await home();
  else return openEditor('privateDoc');
  if(reason)message(reason);
-}).catch(e=>{page('auth');if(e.status!==401)message(e.message)});
+}).catch(e=>{showAuth();if(e.status!==401)message(e.message)});

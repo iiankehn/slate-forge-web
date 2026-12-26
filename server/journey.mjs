@@ -22,8 +22,9 @@ async function enroll(name,invite){
   await page.getByLabel('Account',{exact:true}).fill(name);
   await page.getByLabel('Password',{exact:true}).fill(password);
  };
- await credentials();
- await page.getByText('Accept invitation').click();
+ await page.getByRole('button',{name:'Set up account'}).click();
+ await page.getByLabel('Account',{exact:true}).fill(name);
+ await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
  await click(page,'Set up MFA');
  await page.locator('#secret').waitFor();
@@ -32,7 +33,8 @@ async function enroll(name,invite){
  await page.getByLabel('New authenticator code').fill(otp.generate({timestamp:Date.now()-30000}));
  await click(page,'Confirm MFA');
  await credentials();
- await page.getByLabel('Authenticator or backup code').fill(otp.generate());
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(otp.generate());
  await click(page,'Sign in');
  await expect(page).toHaveURL(origin+'/editor/#privateDoc');
  await expect(editor(page)).toBeVisible();

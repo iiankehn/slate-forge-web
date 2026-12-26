@@ -28,7 +28,7 @@ const activityTable=`CREATE TABLE admin_activity(
  id INTEGER PRIMARY KEY,
  kind TEXT NOT NULL CHECK(kind IN ('invitationCreated','studioGranted','studioRemoved',
   'exportsEnabled','exportsDisabled','noticeCreated','noticeUpdated','noticeWithdrawn',
-  'invitationRevoked','writerSuspended','writerReactivated')),
+  'invitationRevoked','writerSuspended','writerReactivated','passwordReset')),
  at INTEGER NOT NULL CHECK(at BETWEEN 0 AND 8640000000000000)
 ) STRICT`;
 const hasActivity=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='admin_activity' AND type='table'");
@@ -97,10 +97,10 @@ export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=
    if(requireCurrent){
     const activityExists=hasActivity({get}),accessExists=hasAccountAccess({get});
     const missing=[!hasNotices({get})&&noticesTable,!activityExists&&activityTable].filter(Boolean);
-    if(!accessExists){
-     missing.push(accessTable);
-     // The lifecycle controls add event types to the existing bounded history.
-     if(activityExists)missing.push(
+    if(!accessExists)missing.push(accessTable);
+    // Expand the event allowlist only on the updater's separate candidate.
+    if(activityExists&&!get("SELECT sql FROM sqlite_schema WHERE name='admin_activity'").sql.includes("'passwordReset'")){
+     missing.push(
       'ALTER TABLE admin_activity RENAME TO earlier_admin_activity',activityTable,
       'INSERT INTO admin_activity(id,kind,at) SELECT id,kind,at FROM earlier_admin_activity',
       'DROP TABLE earlier_admin_activity');

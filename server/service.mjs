@@ -8,7 +8,7 @@ import {scryptSync,timingSafeEqual} from 'node:crypto';
 import {blank,check,hash,token} from './store.mjs';
 const derive=(password,salt)=>scryptSync(password,salt,32,{N:65536,maxmem:128*1024*1024});
 function verify(secret,code,step){
- if(!secret||!/^\d{6}$/.test(code))return null;
+ if(!secret||typeof code!=='string'||!/^\d{6}$/.test(code))return null;
  const now=Date.now();
  const delta=new TOTP({secret}).validate({token:code,timestamp:now,window:1});
  const next=Math.floor(now/30000)+delta;
@@ -39,7 +39,40 @@ export function service(store,{revision}={}){
   }
   for(const map of [sessions,pending,attempts])for(const [k,v] of map)if(v.until<=now)map.delete(k);
   const {name,password,code}=input;
-  if(['login','setup','recover','confirm','secondConfirm'].includes(action)){
+  if(action==='cancelAuth'){
+   pending.delete(cookie);
+   return {};
+  }
+  function authenticate(user,method='either'){
+   check(['either','primary','second'].includes(method));
+   const first=method==='second'?null:verify(user.secret,code,user.step);
+   const second=method==='primary'?null:verify(user.second,code,user.secondStep);
+   if(first===null&&second===null){
+    if(action==='verifyLogin'){
+     check(pending.has(cookie),401,'Too many attempts. Sign in again.');
+     check(false,403,'Check your authenticator code and try again.');
+    }
+    check(false);
+   }
+   run('UPDATE accounts SET step=?,secondStep=? WHERE name=?',first??user.step,second??user.secondStep,user.name);
+   const id=token();
+   afterCommit(()=>{
+    pending.delete(cookie);
+    sessions.set(id,{name:user.name,until:now+3600000});
+    attempts.delete(user.name);
+   });
+   return {cookie:id};
+  }
+  if(action==='verifyLogin'){
+   const challenge=pending.get(cookie);
+   check(challenge?.kind==='signin'&&challenge.id===input.challenge,401,'Sign in again to request a new verification.');
+   if(++challenge.tries>=5)pending.delete(cookie);
+   const user=account(challenge.name);
+   check(user&&user.password===challenge.password&&user.secret===challenge.version&&access(user.name)!=='suspended');
+   return authenticate(user,input.method);
+  }
+  if(['login','beginLogin','resetPassword','setup','recover','confirm','secondConfirm'].includes(action)){
+   if(!['confirm','secondConfirm'].includes(action))check(typeof name==='string'&&name.length<=32);
    const key=action==='confirm'||action==='secondConfirm'?cookie:name;
    const limit=attempts.get(key)||{count:0,until:now+300000};
    check(++limit.count<=10&&attempts.size<10000,429,'Wait before trying again');
@@ -51,7 +84,25 @@ export function service(store,{revision}={}){
    pending.set(id,{name:user.name,kind,secret,codes,until:now+600000,version:user.secret,invite:user.invite,parent:cookie});
    return {cookie:id,secret,codes};
   }
-  if(action==='setup'||action==='recover'||action==='login'){
+  if(action==='resetPassword'){
+   check(typeof password==='string'&&password.length>=14&&password.length<=256,400,'Use 14 to 256 characters for your new password.');
+   const user=account(name);
+   const salt=token();
+   const replacement=derive(password,salt).toString('hex');
+   const first=verify(user?.secret,code,user?.step);
+   const second=verify(user?.second,code,user?.secondStep);
+   const saved=typeof input.savedCode==='string'?hash(input.savedCode):null;
+   const codes=JSON.parse(user?.codes||'[]');
+   check(user?.password&&access(name)!=='suspended'&&codes.includes(saved)&&(first!==null||second!==null),
+    403,'Check the account and both codes. Use a fresh authenticator code.');
+   run('UPDATE accounts SET salt=?,password=?,step=?,secondStep=?,codes=?,notice=? WHERE name=?',
+    salt,replacement,first??user.step,second??user.secondStep,JSON.stringify(codes.filter(value=>value!==saved)),
+    'Password reset. All previous sessions ended and one recovery code was used.',name);
+   revoke(name,afterCommit);
+   note('passwordReset');
+   return {cookie:''};
+  }
+  if(['setup','recover','login','beginLogin'].includes(action)){
    check(typeof password==='string'&&password.length<=256&&typeof name==='string');
    const user=account(name);
    if(action==='setup'){
@@ -72,16 +123,19 @@ export function service(store,{revision}={}){
     revoke(name);
     return enroll(user,'recover');
    }
-   const first=verify(user.secret,code,user.step),second=verify(user.second,code,user.secondStep);
-   check(first!==null||second!==null);
-   run('UPDATE accounts SET step=?,secondStep=? WHERE name=?',first??user.step,second??user.secondStep,name);
-   const id=token();sessions.set(id,{name,until:now+3600000});
-   attempts.delete(name);
-   return {cookie:id};
+   if(action==='beginLogin'){
+    const id=token(),challenge=token();
+    afterCommit(()=>{
+     pending.delete(cookie);
+     pending.set(id,{kind:'signin',name,id:challenge,version:user.secret,password:user.password,tries:0,until:now+180000});
+    });
+    return {cookie:id,challenge,second:Boolean(user.second)};
+   }
+   return authenticate(user);
   }
   if(action==='confirm'||action==='secondConfirm'){
    const p=pending.get(cookie);
-   check(p&&((p.kind==='second')===(action==='secondConfirm')));
+   check(p&&(action==='secondConfirm'?p.kind==='second':['setup','recover'].includes(p.kind)));
    const user=account(p.name),step=verify(p.secret,code);
    check(user.secret===p.version&&user.invite===p.invite&&step!==null&&access(p.name)!=='suspended');
    if(p.kind==='second'){

@@ -21,7 +21,8 @@ const viaFile=async(page,name)=>{await file(page);await tap(page,name)};
 async function signIn(page,{name,password,otp}){
  await page.getByLabel('Account',{exact:true}).fill(name);
  await page.getByLabel('Password',{exact:true}).fill(password);
- await page.getByLabel('Authenticator or backup code').fill(otp.generate());
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(otp.generate());
  await tap(page,'Sign in');
  await expect(page).toHaveURL(origin+'/editor/#privateDoc');
  await expect(editor(page)).toBeVisible();
@@ -35,9 +36,9 @@ async function enroll(engine,device,name,invite,scheme='light'){
  assert(await page.locator('header img').evaluate(img=>img.complete&&img.naturalWidth>0));
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const password=randomBytes(24).toString('hex');
+ await page.getByRole('button',{name:'Set up account'}).tap();
  await page.getByLabel('Account',{exact:true}).fill(name);
- await page.getByLabel('Password',{exact:true}).fill(password);
- await page.getByText('Accept invitation').tap();
+ await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
  await tap(page,'Set up MFA');
  await page.locator('#secret').waitFor();

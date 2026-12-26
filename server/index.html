@@ -4,16 +4,38 @@
 <img src="/editor/brand/sf-wordmark-horizontal-on-light.svg" alt="Slate Forge" width="164" height="32">
 </picture><span>Server</span></header><main>
 <p id="status" role="status"></p>
-<section id="auth" hidden><h1>Sign in</h1>
-<form id="signin"><label>Account<input name="name" required autocomplete="username"></label>
-<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-<label>Authenticator or backup code<input name="code" autocomplete="one-time-code"></label>
-<button value="login">Sign in</button><button value="recover">Recover with backup code</button>
-<details><summary>Accept invitation</summary><p>Enter your account and a new password of at least 14 characters above.</p>
-<label>Invitation<input name="invite" type="password"></label><button value="setup">Set up MFA</button></details></form></section>
+<section id="auth" hidden>
+<h1 id="authTitle">Sign in</h1>
+<p id="instructions" hidden></p>
+<form id="signin">
+ <label>Account<input name="name" required autocomplete="username" maxlength="32" autocapitalize="none" spellcheck="false"></label>
+ <label id="inviteField" hidden>Invitation code<input name="invite" type="password" autocomplete="off"></label>
+ <label><span id="passwordLabel">Password</span><input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+ <label id="resetCode" hidden>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+ <label id="savedField" hidden>Recovery code<input name="savedCode" type="password" autocomplete="off"></label>
+ <button id="continue">Continue</button>
+</form>
+<div id="authLinks">
+ <button id="forgot">Forgot password?</button>
+ <button id="lost">Lost your authenticator?</button>
+ <button id="create">Set up account</button>
+</div>
+<button id="back" hidden>Back to sign in</button>
+</section>
+<section id="mfa" hidden>
+<h1>Verify your sign-in</h1>
+<p>Enter a six-digit code from your authenticator app within three minutes.</p>
+<form id="challenge">
+ <label id="methods" hidden>Authenticator<select name="method"><option value="primary">Primary authenticator</option><option value="second">Second authenticator</option></select></label>
+ <label>Authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+ <button>Sign in</button>
+</form>
+<button id="retryLogin">Back to sign in</button>
+<button id="lostMfa">Lost your authenticator?</button>
+</section>
 <section id="setup" hidden><h1>Enroll authenticator</h1><p>Enter this setup key in your authenticator app (time-based, six digits).</p><code id="secret"></code>
-<form id="verify"><div id="recovery"><p>Save these one-time recovery codes privately. Confirm one below to activate the others. The confirmation code is consumed.</p><pre id="codes"></pre><label>Saved code<input name="savedCode"></label></div>
-<label>New authenticator code<input name="code" required></label><button>Confirm MFA</button></form></section>
+<form id="verify"><div id="recovery"><p>Save these one-time recovery codes privately. Confirm one below to activate the others. The confirmation code is consumed.</p><pre id="codes"></pre><label>Saved code<input name="savedCode" autocomplete="off"></label></div>
+<label>New authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label><button>Confirm MFA</button></form><button id="cancelSetup">Cancel</button></section>
 <section id="home" hidden><h1>Server account</h1><p id="who"></p><p id="notice"></p>
 <button id="privateDoc">Back to Forge</button><button id="shared">Studio · Shared library</button>
 <button id="manage" hidden>Manage Server</button>

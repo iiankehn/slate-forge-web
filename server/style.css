@@ -7,9 +7,9 @@ header img{display:block;max-width:100%;object-fit:contain}
 main{margin:clamp(1rem,5vw,3rem) auto;width:min(94%,48rem)}
 section{padding:clamp(1rem,4vw,2rem);background:var(--surface);border-radius:12px}
 h1{margin:0 0 1rem;font-size:1.65rem}
-button,input{font:inherit;min-height:44px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:7px}
+button,input,select{font:inherit;min-height:44px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:7px}
 button{margin:.25rem .25rem .25rem 0;background:var(--surface);color:var(--ink)}
-button[value=login],button[value=setup],#verify button{background:var(--accent);color:#fff}
+form button{background:var(--accent);color:#fff}
 button,summary{cursor:pointer}
 button:disabled{cursor:wait}
 label,input{display:block}
@@ -20,3 +20,13 @@ pre{overflow:auto}
 #status{color:var(--notice);font-weight:600}
 #status:empty{display:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+:is(#auth,#mfa,#setup){max-width:30rem;margin:auto}
+main:has(:is(#auth,#mfa,#setup):not([hidden])){max-width:30rem}
+:is(#auth,#mfa,#setup) form button,#create{width:100%}
+#authLinks{margin-top:.65rem}
+#authLinks button:not(#create),#retryLogin,#lostMfa,#back,#cancelSetup{padding-inline:.25rem;border:0;text-decoration:underline;text-underline-offset:.2em}
+select{display:block;width:100%;margin-top:.35rem;background:var(--surface);color:var(--ink)}
+#codes{white-space:pre-wrap;overflow-wrap:anywhere}
+button:hover{border-color:var(--focus)}
+[hidden]{display:none!important}

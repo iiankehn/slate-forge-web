@@ -23,8 +23,9 @@ async function enroll(page,name,invite){
   await page.getByLabel('Account',{exact:true}).fill(name);
   await page.getByLabel('Password',{exact:true}).fill(password);
  };
- await credentials();
- await page.getByText('Accept invitation').click();
+ await page.getByRole('button',{name:'Set up account'}).click();
+ await page.getByLabel('Account',{exact:true}).fill(name);
+ await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
  await button(page,'Set up MFA').click();
  await page.locator('#secret').waitFor();
@@ -33,14 +34,16 @@ async function enroll(page,name,invite){
  await page.getByLabel('New authenticator code').fill(otp.generate({timestamp:Date.now()-30000}));
  await button(page,'Confirm MFA').click();
  await credentials();
- await page.getByLabel('Authenticator or backup code').fill(otp.generate());
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(otp.generate());
  await button(page,'Sign in').click();
  await expect(doc(page)).toBeVisible();
  return async()=>{
   await credentials();
   // The verifier accepts the next authenticator window. Use it here to
   // ensure the synthetic re-login does not repeat the first sign-in code.
-  await page.getByLabel('Authenticator or backup code').fill(otp.generate({timestamp:Date.now()+30000}));
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(otp.generate({timestamp:Date.now()+30000}));
   await button(page,'Sign in').click();
   await expect(doc(page)).toBeVisible();
  };
@@ -71,9 +74,9 @@ try{
  await expect(button(admin,'Issue new invitation for sample-writer')).toBeVisible();
  const writer=await chrome.newPage();
  await writer.goto(origin);
+ await writer.getByRole('button',{name:'Set up account'}).click();
  await writer.getByLabel('Account',{exact:true}).fill('sample-writer');
- await writer.getByLabel('Password',{exact:true}).fill(randomBytes(24).toString('hex'));
- await writer.getByText('Accept invitation').click();
+ await writer.getByLabel('New password',{exact:true}).fill(randomBytes(24).toString('hex'));
  await writer.locator('[name=invite]').fill(original);
  await button(writer,'Set up MFA').click();
  await expect(writer.locator('#status')).toHaveText('Access denied');

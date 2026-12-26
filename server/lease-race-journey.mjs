@@ -12,7 +12,8 @@ try{
  await page.goto(origin);
  await page.getByLabel('Account',{exact:true}).fill(writer.name);
  await page.getByLabel('Password',{exact:true}).fill(writer.password);
- await page.getByLabel('Authenticator or backup code').fill(new TOTP({secret:writer.secret}).generate());
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(new TOTP({secret:writer.secret}).generate());
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  const editor=page.locator('#document-content'),status=page.locator('#saveState');
  await expect(editor).toHaveText('Private record already saved on the earlier preview.');
