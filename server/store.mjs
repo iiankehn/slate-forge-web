@@ -37,10 +37,16 @@ const accessTable=`CREATE TABLE account_access(
  state TEXT NOT NULL CHECK(state IN ('invitationRevoked','suspended'))
 ) STRICT`;
 const hasAccountAccess=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='account_access' AND type='table'");
+const passkeysTable=`CREATE TABLE passkeys(
+ id TEXT PRIMARY KEY,ref TEXT UNIQUE NOT NULL,name TEXT NOT NULL REFERENCES accounts(name),
+ handle TEXT NOT NULL,label TEXT NOT NULL,publicKey BLOB NOT NULL,counter INTEGER NOT NULL,created INTEGER NOT NULL
+) STRICT`;
+const hasPasskeys=store=>!!store.get("SELECT 1 FROM sqlite_schema WHERE name='passkeys' AND type='table'");
 export function optionalTableQueries(store){
  return [
   ...(hasNotices(store)?['SELECT * FROM notices ORDER BY id']:[]),
   ...(hasActivity(store)?['SELECT * FROM admin_activity ORDER BY id']:[]),
+  ...(hasPasskeys(store)?['SELECT * FROM passkeys ORDER BY id']:[]),
   ...(hasAccountAccess(store)?['SELECT * FROM account_access ORDER BY name']:[]),
  ];
 }
@@ -59,6 +65,7 @@ export function initialize(c){
  ${noticesTable};
  ${activityTable};
  ${accessTable};
+ ${passkeysTable};
  PRAGMA user_version=2;`);
  db.prepare('INSERT INTO settings VALUES(?,?,1)').run(c.id,c.origin);
  db.prepare('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,1,0,?,?)').run('steward',hash(invite),Date.now()+86400000);
@@ -97,6 +104,7 @@ export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=
    if(requireCurrent){
     const activityExists=hasActivity({get}),accessExists=hasAccountAccess({get});
     const missing=[!hasNotices({get})&&noticesTable,!activityExists&&activityTable].filter(Boolean);
+    if(!hasPasskeys({get}))missing.push(passkeysTable);
     if(!accessExists)missing.push(accessTable);
     // Expand the event allowlist only on the updater's separate candidate.
     if(activityExists&&!get("SELECT sql FROM sqlite_schema WHERE name='admin_activity'").sql.includes("'passwordReset'")){

@@ -1,3 +1,4 @@
+import {browserSupportsWebAuthn,startRegistration,startAuthentication} from '@simplewebauthn/browser';
 import {api} from './api.mjs';
 const $=id=>document.getElementById(id);
 const message=text=>$('status').textContent=text;
@@ -38,14 +39,22 @@ function enroll(data){
  $('codes').textContent=data.codes.join('\n');
  $('recovery').hidden=!data.codes.length;
 }
+const host=location.hostname;
+const named=host==='localhost'||(host.includes('.')&&!host.endsWith('.')&&!/^[0-9.]+$/.test(host));
+const supported=named&&isSecureContext&&browserSupportsWebAuthn();
+const fallback=(named?'Passkeys are unavailable in this browser.':'Passkeys need a supported HTTPS hostname.')+
+ ' Use your password and authenticator.';
+$('usePasskey').hidden=!supported;
+$('keyFallback').hidden=supported;
+$('keyFallback').textContent=fallback;
 const recoveryHelp='Recovery requires a saved code. If you lost both your password and your authenticators, a saved code alone cannot restore access.';
 const modes={
  beginLogin:['Sign in','Continue',''],
  setup:['Set up account','Set up MFA','Enter your invitation and choose a password of at least 14 characters.'],
  recover:['Replace your authenticator','Replace authenticator',
-  'Use your password and one unused recovery code. Continuing spends the code and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
+  'Use your password and one unused recovery code. Continuing spends the code, removes all passkeys and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
  resetPassword:['Forgot password','Reset password',
-  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting ends all sessions. '+recoveryHelp]
+  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting removes all passkeys and ends all sessions. '+recoveryHelp]
 };
 let mode='beginLogin',challenge;
 function showAuth(next='beginLogin'){
@@ -76,6 +85,50 @@ function showAuth(next='beginLogin'){
 }
 async function cancel(next){
  try{await api('cancelAuth')}finally{showAuth(next)}
+}
+async function useKey(register,label){
+ const {options}=await api(register?'passkeyCreate':'passkeyStart',{label});
+ let response;
+ try{
+  response=await (register?startRegistration:startAuthentication)({optionsJSON:options});
+ }catch{
+  throw Error('Passkey canceled or unavailable. Try again or use your password and authenticator.');
+ }
+ await api(register?'passkeyRegister':'passkeyLogin',{response});
+}
+bind('usePasskey',async()=>{
+ await useKey(false);
+ $('signin').reset();
+ await loadProfile();
+ openEditor('privateDoc');
+});
+bind('newKey',async({label})=>{
+ await useKey(true,label);
+ await home();
+ message('Passkey added. Keep your password, authenticator and recovery codes.');
+},true);
+bind('removeKey',async(_,ref)=>{
+ if(!confirm('Remove this passkey from Forge and sign out all sessions? The copy on your device will no longer work here.'))return;
+ await api('passkeyRemove',{ref});
+ location.replace('/');
+},true);
+async function displayKeys(){
+ $('newKey').hidden=true;
+ $('newKey').reset();
+ $('keyList').replaceChildren();
+ $('keyHelp').textContent='';
+ const {enabled,recent,keys}=await api('passkeyList');
+ $('newKey').hidden=!enabled||!supported||!recent;
+ $('keyHelp').textContent=!recent?'Sign out and sign in again to manage passkeys.':!enabled||!supported?fallback:
+  'Use a device PIN or biometric instead of your password and code. Keep your authenticator for recovery.';
+ for(const {ref,label} of keys){
+  const item=document.createElement('li'),button=document.createElement('button');
+  button.value=ref;
+  button.textContent='Remove '+label;
+  button.disabled=!recent;
+  item.append(button);
+  $('keyList').append(item);
+ }
 }
 bind('create',()=>showAuth('setup'));
 bind('forgot',()=>showAuth('resetPassword'));
@@ -128,6 +181,7 @@ async function home(){
  $('notice').textContent=profile.notice;
  $('shared').hidden=!profile.shared;
  $('manage').hidden=!profile.steward;
+ await displayKeys();
 }
 bind('second',async()=>enroll(await api('second')));
 bind('logout',async()=>{await api('logout');location.reload()});

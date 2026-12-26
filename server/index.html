@@ -16,6 +16,8 @@
  <button id="continue">Continue</button>
 </form>
 <div id="authLinks">
+ <button id="usePasskey" hidden>Sign in with a passkey</button>
+ <p id="keyFallback" hidden></p>
  <button id="forgot">Forgot password?</button>
  <button id="lost">Lost your authenticator?</button>
  <button id="create">Set up account</button>
@@ -39,7 +41,16 @@
 <section id="home" hidden><h1>Server account</h1><p id="who"></p><p id="notice"></p>
 <button id="privateDoc">Back to Forge</button><button id="shared">Studio · Shared library</button>
 <button id="manage" hidden>Manage Server</button>
-<button id="second">Add or replace second authenticator</button><button id="logout">Sign out</button></section>
+<button id="second">Add or replace second authenticator</button><button id="logout">Sign out</button>
+<h2>Security · Passkeys</h2>
+<p id="keyHelp"></p>
+<form id="newKey" hidden>
+ <label>Passkey name<input name="label" maxlength="60" required autocomplete="off" placeholder="Personal phone"></label>
+ <button>Add passkey</button>
+</form>
+<form id="removeKey"><ul id="keyList"></ul></form>
+<a href="/server-licenses.txt">Server software licenses</a>
+</section>
 <section id="studio" hidden><h1>Studio documents</h1>
 <button id="privateFromStudio" type="button">Back to Forge</button>
 <button id="studioBack" type="button">Server account</button>

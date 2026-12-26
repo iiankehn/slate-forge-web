@@ -1,3 +1,4 @@
+import {passkeyService} from './passkeys.mjs';
 import {handleNotices,isNoticeAction} from './notices.mjs';
 import {format,validate,isStudioId,resourcesId} from './workspace.mjs';
 import {getSchema} from "@tiptap/core";
@@ -21,11 +22,13 @@ export function service(store,{revision}={}){
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
  const access=name=>get('SELECT state FROM account_access WHERE name=?',name)?.state;
+ const passkeys=passkeyService(store,{sessions,access,revoke});
  function revoke(name,afterCommit=finish=>finish()){
   for(const [id,s] of sessions)if(s.name===name){
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
   }
   afterCommit(()=>{
+   passkeys.clear(name);
    for(const [id,s] of sessions)if(s.name===name)sessions.delete(id);
    for(const [id,s] of pending)if(s.name===name)pending.delete(id);
   });
@@ -58,7 +61,7 @@ export function service(store,{revision}={}){
    const id=token();
    afterCommit(()=>{
     pending.delete(cookie);
-    sessions.set(id,{name:user.name,until:now+3600000});
+    sessions.set(id,{name:user.name,verifiedAt:now,until:now+3600000});
     attempts.delete(user.name);
    });
    return {cookie:id};
@@ -98,6 +101,7 @@ export function service(store,{revision}={}){
    run('UPDATE accounts SET salt=?,password=?,step=?,secondStep=?,codes=?,notice=? WHERE name=?',
     salt,replacement,first??user.step,second??user.secondStep,JSON.stringify(codes.filter(value=>value!==saved)),
     'Password reset. All previous sessions ended and one recovery code was used.',name);
+   run('DELETE FROM passkeys WHERE name=?',name);
    revoke(name,afterCommit);
    note('passwordReset');
    return {cookie:''};
@@ -120,6 +124,7 @@ export function service(store,{revision}={}){
     const codes=JSON.parse(user.codes);
     check(typeof code==='string'&&codes.includes(hash(code)));
     run("UPDATE accounts SET codes=?,notice='Recovery started. Previous sessions were revoked.' WHERE name=?",JSON.stringify(codes.filter(v=>v!==hash(code))),name);
+    run('DELETE FROM passkeys WHERE name=?',name);
     revoke(name);
     return enroll(user,'recover');
    }
@@ -148,6 +153,7 @@ export function service(store,{revision}={}){
      run('UPDATE accounts SET salt=?,password=?,draftKey=?,invite=NULL WHERE name=?',p.salt,p.password,token(),p.name);
      run('INSERT INTO docs(id,owner,rev,body) VALUES(?,?,0,?)','private-'+p.name,p.name,blank);
     }
+    if(p.kind==='recover')run('DELETE FROM passkeys WHERE name=?',p.name);
     run('UPDATE accounts SET secret=?,step=?,codes=?,second=NULL,secondStep=NULL,notice=? WHERE name=?',
      p.secret,step,JSON.stringify(p.codes.filter(c=>c!==input.savedCode).map(hash)),p.kind==='recover'?'MFA reset. Previous authenticators and codes revoked.':null,p.name);
    }
@@ -304,6 +310,7 @@ export function service(store,{revision}={}){
   return {...status,base:doc.rev+Number(action==='save')};
  }
  return (action,input,cookie)=>{
+  if(action.startsWith('passkey'))return passkeys.call(action,input,cookie);
   let finish;
   const result=transaction(()=>handle(action,input,cookie,task=>{finish=task}));
   finish?.();
