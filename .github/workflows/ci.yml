@@ -113,15 +113,21 @@ jobs:
     needs: plan
     if: contains(fromJSON('["ui","full","server"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
       - run: python3 scripts/check-tooling.py
       - if: needs.plan.outputs.lane == 'server'
         run: |
           python3 -m unittest discover -s server -p '*_test.py'
+      - name: Build and restore the pinned Server image
+        if: needs.plan.outputs.lane == 'server'
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 server/check_package.py "$PR_HEAD"
   browser:
     needs: [plan, build]
     if: contains(fromJSON('["ui","full","server"]'), needs.plan.outputs.lane)

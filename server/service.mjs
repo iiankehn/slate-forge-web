@@ -152,11 +152,14 @@ export function service(store,{revision}={}){
    const writer=account(name),state=access(name);
    if(action==='invite'){
     check(!writer||(!writer.steward&&!writer.password&&!writer.secret&&state==='invitationRevoked'),409,'Name already taken');
+    const {studio=true}=input;
+    check(typeof studio==='boolean',400,'Choose whether to grant Studio access.');
+    check(!writer||input.studio===undefined,409,'Use Issue new invitation to keep this writer’s existing Studio access.');
     const invite=token();
     if(writer){
      run('UPDATE accounts SET invite=?,until=? WHERE name=?',hash(invite),now+86400000,name);
      run('DELETE FROM account_access WHERE name=?',name);
-    }else run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,1,?,?)',name,hash(invite),now+86400000);
+    }else run('INSERT INTO accounts(name,steward,granted,invite,until) VALUES(?,0,?,?,?)',name,Number(studio),hash(invite),now+86400000);
     note('invitationCreated');
     return {invite};
    }

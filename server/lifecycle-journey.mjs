@@ -57,6 +57,9 @@ try{
  await expect(admin.locator('#saveState')).toContainText('revision 1');
  await management(admin);
  await admin.getByLabel('Writer account').fill('sample-writer');
+ const studio=admin.getByRole('checkbox',{name:'Grant access to shared Studio documents'});
+ await expect(studio).toBeChecked();
+ await studio.uncheck();
  await button(admin,'Invite writer').click();
  const token=admin.locator('#invitation');
  await expect(token).toHaveText(/^[a-zA-Z0-9_-]+$/);
@@ -82,6 +85,9 @@ try{
  await expect(writer.locator('#saveState')).toContainText('revision 1');
  await writer.locator('#backstageToggle').click();
  await expect(button(writer,'Manage Server')).toHaveCount(0);
+ await expect(button(writer,'Studio documents')).toHaveCount(0);
+ await button(admin,'Grant Studio access for sample-writer').click();
+ await expect(feedback(admin)).toHaveText('Studio access granted.');
  await writer.locator('#closeBackstage').click();
  const denied=await writer.evaluate(async()=> (await fetch('/api/setWriterSuspended',{
   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'sample-writer',suspended:true})

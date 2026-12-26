@@ -137,7 +137,10 @@ export function serverManagement(profile){
     message='Invitation created. Share it privately with this writer.';
    }else if(action==='grant'){
     message=values.allow?'Studio access granted.':'Studio access removed.';
-   }else if(action==='revokeInvitation')message='Invitation revoked.';
+   }else if(action==='revokeInvitation'){
+    if(invited===values.name)clearInvitation();
+    message='Invitation revoked.';
+   }
    else if(action==='setWriterSuspended')message=values.suspended?'Writer suspended.':'Writer reactivated.';
    else message=values.allow?'Exports enabled.':'Exports disabled.';
    try{await readPeople()}catch(error){
@@ -165,10 +168,11 @@ export function serverManagement(profile){
    </section>
    <section class="home-action-section" aria-labelledby="serverInviteHeading">
     <h2 id="serverInviteHeading">Invite a writer</h2>
-    <p>The invitation is valid for 24 hours. New writers are granted Studio access. You can change that access above.</p>
+    <p>Invitations expire in 24 hours. Each writer gets a private library.</p>
     <form id="serverWriterForm">
      <label for="writer">Writer account</label>
      <input id="writer" name="writer" required minlength="2" maxlength="32" autocapitalize="none" spellcheck="false" pattern="[a-z][a-z0-9_\\-]{1,31}">
+     <label><input type="checkbox" name="studio" checked> Grant access to shared Studio documents</label>
      <div class="home-actions"><button type="submit">Invite writer</button></div>
     </form>
     <div data-server-invite hidden><p data-server-invite-label></p><code id="invitation"></code></div>
@@ -200,7 +204,10 @@ export function serverManagement(profile){
   };
   view=controls;
   const form=one('#serverWriterForm');
-  form.onsubmit=event=>{event.preventDefault();void perform('invite',{name:form.elements.writer.value.trim()})};
+  form.onsubmit=event=>{
+   event.preventDefault();
+   void perform('invite',{name:form.elements.writer.value.trim(),studio:form.elements.studio.checked});
+  };
   one('[data-server-refresh]').onclick=refresh;
   controls.cancel.onclick=()=>{const previous=confirmation;confirmation=undefined;sync();focusPerson(previous?.request.name,previous?.action)};
   controls.confirmButton.onclick=()=>{if(confirmation)void perform(confirmation.action,confirmation.request)};
