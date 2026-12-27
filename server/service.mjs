@@ -22,7 +22,7 @@ export function service(store,{revision}={}){
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
  const access=name=>get('SELECT state FROM account_access WHERE name=?',name)?.state;
- const passkeys=passkeyService(store,{sessions,access,revoke});
+ const passkeys=passkeyService(store,{sessions,access,revoke,pending});
  function revoke(name,afterCommit=finish=>finish()){
   for(const [id,s] of sessions)if(s.name===name){
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
@@ -96,7 +96,7 @@ export function service(store,{revision}={}){
    const second=verify(user?.second,code,user?.secondStep);
    const saved=typeof input.savedCode==='string'?hash(input.savedCode):null;
    const codes=JSON.parse(user?.codes||'[]');
-   check(user?.password&&access(name)!=='suspended'&&codes.includes(saved)&&(first!==null||second!==null),
+   check(user?.secret&&access(name)!=='suspended'&&codes.includes(saved)&&(first!==null||second!==null),
     403,'Check the account and both codes. Use a fresh authenticator code.');
    run('UPDATE accounts SET salt=?,password=?,step=?,secondStep=?,codes=?,notice=? WHERE name=?',
     salt,replacement,first??user.step,second??user.secondStep,JSON.stringify(codes.filter(value=>value!==saved)),
@@ -107,11 +107,17 @@ export function service(store,{revision}={}){
    return {cookie:''};
   }
   if(['setup','recover','login','beginLogin'].includes(action)){
-   check(typeof password==='string'&&password.length<=256&&typeof name==='string');
+   const keySetup=action==='setup'&&input.keySetup===true;
+   check(keySetup?passkeys.enabled&&password===undefined:typeof password==='string'&&password.length<=256);
    const user=account(name);
    if(action==='setup'){
     check(typeof input.invite==='string');
     check(user?.invite&&user.until>now&&hash(input.invite)===user.invite);
+    if(keySetup){
+     const setup=enroll(user,'setup');
+     pending.get(setup.cookie).keySetup=true;
+     return setup;
+    }
     check(password.length>=14,400,'Use at least 14 characters');
     const setup=enroll(user,'setup'),entry=pending.get(setup.cookie);
     entry.salt=token();entry.password=derive(password,entry.salt).toString('hex');
@@ -150,7 +156,11 @@ export function service(store,{revision}={}){
     check(p.codes.includes(input.savedCode),400,'Confirm a saved backup code');
     if(p.kind==='setup'){
      check(user.until>now);
-     run('UPDATE accounts SET salt=?,password=?,draftKey=?,invite=NULL WHERE name=?',p.salt,p.password,token(),p.name);
+     if(p.keySetup){
+      check(p.credential,400,'Create your passkey before confirming setup.');
+      passkeys.save(p.name,p.credential);
+     }
+     run('UPDATE accounts SET salt=?,password=?,draftKey=?,invite=NULL WHERE name=?',p.salt??null,p.password??null,token(),p.name);
      run('INSERT INTO docs(id,owner,rev,body) VALUES(?,?,0,?)','private-'+p.name,p.name,blank);
     }
     if(p.kind==='recover')run('DELETE FROM passkeys WHERE name=?',p.name);
@@ -163,6 +173,13 @@ export function service(store,{revision}={}){
   check(session,401,'Sign in again');
   const u=account(session.name);
   check(u&&access(u.name)!=='suspended',401,'Sign in again');
+  if(action==='addFallback'){
+   check(!u.password&&session.verifiedAt+300000>now,403,'Sign in again with your passkey to add a fallback password.');
+   check(typeof password==='string'&&password.length>=14&&password.length<=256,400,'Use 14 to 256 characters.');
+   const salt=token();
+   run("UPDATE accounts SET salt=?,password=?,notice='Fallback password added.' WHERE name=?",salt,derive(password,salt).toString('hex'),u.name);
+   return {};
+  }
   if(action==='serverDiagnostics'){
    check(u.steward);
    return {revision:build,startedAt,activity:all('SELECT kind,at FROM admin_activity ORDER BY id DESC LIMIT 50')};
@@ -188,7 +205,7 @@ export function service(store,{revision}={}){
   if(action==='people'){
    check(u.steward);
    const people=all(`SELECT accounts.name,steward,granted AS studio,
-    CASE WHEN password IS NOT NULL AND secret IS NOT NULL THEN 'enrolled'
+    CASE WHEN secret IS NOT NULL THEN 'enrolled'
     WHEN invite IS NOT NULL AND until>? THEN 'invited'
     WHEN invite IS NOT NULL THEN 'expired'
     WHEN state='invitationRevoked' THEN 'revoked'
@@ -234,7 +251,7 @@ export function service(store,{revision}={}){
    }
    if(action==='setWriterSuspended'){
     check(typeof input.suspended==='boolean',400,'Choose whether the writer can sign in.');
-    check(writer.password&&writer.secret,409,'Only enrolled writers can be suspended.');
+    check(writer.secret,409,'Only enrolled writers can be suspended.');
     if(input.suspended===(state==='suspended'))return {};
     if(input.suspended){
      run("INSERT INTO account_access(name,state) VALUES(?,'suspended')",name);

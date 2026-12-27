@@ -31,5 +31,5 @@ select{display:block;width:100%;margin-top:.35rem;background:var(--surface);colo
 button:hover{border-color:var(--focus)}
 [hidden]{display:none!important}
 
-#usePasskey{width:100%}
+#usePasskey{width:100%;background:var(--accent);color:#fff}
 #keyList button{overflow-wrap:anywhere;max-width:100%}

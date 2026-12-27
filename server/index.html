@@ -7,6 +7,7 @@
 <section id="auth" hidden>
 <h1 id="authTitle">Sign in</h1>
 <p id="instructions" hidden></p>
+<button id="usePasskey" hidden>Sign in with a passkey</button>
 <form id="signin">
  <label>Account<input name="name" required autocomplete="username" maxlength="32" autocapitalize="none" spellcheck="false"></label>
  <label id="inviteField" hidden>Invitation code<input name="invite" type="password" autocomplete="off"></label>
@@ -16,12 +17,13 @@
  <button id="continue">Continue</button>
 </form>
 <div id="authLinks">
- <button id="usePasskey" hidden>Sign in with a passkey</button>
+ <button id="usePassword" hidden>Use password instead</button>
  <p id="keyFallback" hidden></p>
  <button id="forgot">Forgot password?</button>
  <button id="lost">Lost your authenticator?</button>
  <button id="create">Set up account</button>
 </div>
+<button id="setupPassword" hidden>Use password instead</button>
 <button id="back" hidden>Back to sign in</button>
 </section>
 <section id="mfa" hidden>
@@ -47,6 +49,10 @@
 <form id="newKey" hidden>
  <label>Passkey name<input name="label" maxlength="60" required autocomplete="off" placeholder="Personal phone"></label>
  <button>Add passkey</button>
+</form>
+<form id="fallbackForm" hidden>
+ <label>Fallback password<input name="password" type="password" minlength="14" maxlength="256" autocomplete="new-password" required></label>
+ <button>Add fallback password</button>
 </form>
 <form id="removeKey"><ul id="keyList"></ul></form>
 <a href="/server-licenses.txt">Server software licenses</a>

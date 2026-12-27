@@ -20,7 +20,7 @@ class InstallerTest(unittest.TestCase):
         self.addCleanup(output.__exit__, None, None, None)
 
     def test_san_and_resumption(self):
-        for name in ('127.0.0.1', 'studio'):
+        for name in ('127.0.0.1', 'forge.home.arpa'):
             directory = self.root / name
             directory.mkdir()
             cfg = dict(host=name, mode='1')
@@ -36,6 +36,10 @@ class InstallerTest(unittest.TestCase):
         with patch('builtins.input', side_effect=['','','','','yes']):
             cfg = setup.choices()
         self.assertEqual(cfg['bind'], '127.0.0.1')
+        self.assertEqual(cfg['host'],'localhost')
+        for host in ['forge.home.arpa','192.168.1.24']:
+            with patch('setup.socket.socket'), patch('builtins.input',side_effect=['1','192.168.1.24',host,'','yes']):
+                self.assertEqual(setup.choices()['host'],host)
         for value in ['0.0.0.0','8.8.8.8']:
             with self.assertRaises(SystemExit):
                 setup.address(value)

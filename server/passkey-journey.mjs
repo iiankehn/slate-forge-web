@@ -7,14 +7,15 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const origin=process.env.ORIGIN;
-assert.equal(new URL(origin).hostname,'forge.test');
+const host=new URL(origin).hostname;
+assert(['forge.test','localhost','forge.home.arpa'].includes(host));
 const seed=readFileSync(0,'utf8').trim().split(/\s+/).at(-1);
-const chrome=await chromium.launch({args:['--host-resolver-rules=MAP forge.test 127.0.0.1']});
+const chrome=await chromium.launch({args:['--host-resolver-rules=MAP '+host+' 127.0.0.1']});
 const doc=page=>page.locator('#document-content');
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const feedback=page=>page.locator('[data-server-feedback]');
 
-async function enroll(page,name,invite){
+async function enroll(page,name,invite,key=false){
  await page.goto(origin);
  assert(await page.evaluate(()=>isSecureContext));
  const password=randomBytes(24).toString('hex');
@@ -22,16 +23,25 @@ async function enroll(page,name,invite){
   await page.getByLabel('Account',{exact:true}).fill(name);
   await page.getByLabel('Password',{exact:true}).fill(password);
  };
- await page.getByRole('button',{name:'Set up account'}).click();
+ await expect(button(page,'Sign in with a passkey')).toBeVisible();
+ await expect(page.locator('#signin')).toBeHidden();
+ await button(page,'Set up account').click();
+ await expect(page.locator('[name=password]:visible')).toHaveCount(0);
+ if(!key)await button(page,'Use password instead').click();
  await page.getByLabel('Account',{exact:true}).fill(name);
- await page.getByLabel('New password',{exact:true}).fill(password);
+ if(!key)await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
- await button(page,'Set up MFA').click();
+ await button(page,key?'Create passkey':'Set up MFA').click();
  await page.locator('#secret').waitFor();
  const otp=new TOTP({secret:await page.locator('#secret').textContent()});
  await page.getByLabel('Saved code').fill((await page.locator('#codes').textContent()).split('\n')[0]);
  await page.getByLabel('New authenticator code').fill(otp.generate({timestamp:Date.now()-30000}));
  await button(page,'Confirm MFA').click();
+ if(key){
+  await button(page,'Sign in with a passkey').click();
+  await expect(doc(page)).toBeVisible();
+  return {otp,password};
+ }
  await credentials();
  await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.getByRole('textbox',{name:'Authenticator code',exact:true}).fill(otp.generate());
@@ -65,18 +75,17 @@ try{
  await button(admin,'Invite writer').click();
  const invite=admin.locator('#invitation');
  await expect(invite).toHaveText(/^[a-zA-Z0-9_-]+$/);
- const {password,otp}=await enroll(writer,'sample-writer',await invite.textContent());
+ const {password,otp}=await enroll(writer,'sample-writer',await invite.textContent(),true);
  await doc(writer).fill('Private passkey manuscript.');
  await expect(writer.locator('#saveState')).toContainText('revision 1');
  await account(writer);
- await writer.getByLabel('Passkey name').fill('Writing tablet');
- await button(writer,'Add passkey').click();
- await expect(button(writer,'Remove Writing tablet')).toBeVisible();
+ await expect(button(writer,'Remove First passkey')).toBeVisible();
  const {credentials}=await cdp.send('WebAuthn.getCredentials',{authenticatorId});
  assert.equal(credentials.length,1);
- assert.equal(credentials[0].rpId,'forge.test');
+ assert.equal(credentials[0].rpId,host);
  const {keys}= (await api(writer,'passkeyList')).data;
  assert.equal(keys.length,1);
+ assert.equal((await api(writer,'passkeyRemove',{ref:keys[0].ref})).status,409);
  assert.deepEqual((await api(admin,'passkeyList')).data.keys,[]);
  assert.equal((await api(admin,'passkeyRemove',{ref:keys[0].ref})).status,403);
  await button(writer,'Sign out').click();
@@ -102,12 +111,16 @@ try{
  assert.equal((await api(writer,'passkeyLogin',(await sent).postDataJSON())).status,403);
  assert.equal((await api(writer,'serverDiagnostics')).status,403);
  await account(writer);
+ await writer.getByLabel('Fallback password').fill(password);
+ await button(writer,'Add fallback password').click();
+ await expect(writer.locator('#status')).toContainText('Fallback password added');
  writer.once('dialog',dialog=>dialog.accept());
- await button(writer,'Remove Writing tablet').click();
+ await button(writer,'Remove First passkey').click();
  await expect(login).toBeVisible();
  await login.click();
  await expect(writer.locator('#status')).toContainText('Passkey verification failed');
  assert.equal((await api(writer,'home')).status,401);
+ await button(writer,'Use password instead').click();
  await writer.getByLabel('Account',{exact:true}).fill('sample-writer');
  await writer.getByLabel('Password',{exact:true}).fill(password);
  await button(writer,'Continue').click();

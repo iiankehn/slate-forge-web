@@ -39,10 +39,11 @@ try{
  const desktop=await chrome.newPage({colorScheme:'light'});
  await desktop.goto(origin);
  await expect(desktop.locator('#authTitle')).toBeVisible();
- await expect(desktop.locator('#signin input:visible')).toHaveCount(2);
+ await expect(button(desktop,'Sign in with a passkey')).toBeVisible();
  await expect(desktop.locator('header img')).toHaveJSProperty('currentSrc',origin+'/editor/brand/sf-wordmark-horizontal-on-light.svg');
  for(const cancel of [true,false]){
   await click(desktop,'Set up account');
+  await click(desktop,'Use password instead');
   await credentials(desktop,password,true);
   await desktop.locator('[name=invite]').fill(seed);
   await click(desktop,'Set up MFA');
@@ -57,12 +58,14 @@ try{
  await expect(desktop.locator('#mfa')).toBeVisible();
  await click(desktop,'Back to sign in');
  await expect(desktop.locator('#signin [name=password]')).toHaveValue('');
+ await click(desktop,'Use password instead');
  await signIn(desktop,password,otp);
  await doc(desktop).fill('Private draft survives both recovery paths.');
  await expect(desktop.locator('#saveState')).toContainText('revision 1');
 
  const phone=await chrome.newPage({colorScheme:'dark',viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await phone.goto(origin);
+ await click(phone,'Use password instead');
  await click(phone,'Forgot password?');
  await expect(phone.locator('header img')).toHaveJSProperty('currentSrc',origin+'/editor/brand/sf-wordmark-horizontal-on-dark.svg');
  assert(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

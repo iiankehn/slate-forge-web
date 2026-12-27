@@ -27,6 +27,7 @@ async function enroll(page,name,invite){
   await page.getByLabel('Password',{exact:true}).fill(password);
  };
  await page.getByRole('button',{name:'Set up account'}).click();
+ if(await page.locator('#setupPassword').isVisible())await page.locator('#setupPassword').click();
  await page.getByLabel('Account',{exact:true}).fill(name);
  await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
@@ -42,6 +43,7 @@ async function enroll(page,name,invite){
  await button(page,'Sign in').click();
  await expect(doc(page)).toBeVisible();
  return async()=>{
+  if(await page.locator('#usePassword').isVisible())await page.locator('#usePassword').click();
   await credentials();
   // The verifier accepts the next authenticator window. Use it here to
   // ensure the synthetic re-login does not repeat the first sign-in code.

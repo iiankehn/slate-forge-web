@@ -37,6 +37,7 @@ async function enroll(engine,device,name,invite,scheme='light'){
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const password=randomBytes(24).toString('hex');
  await page.getByRole('button',{name:'Set up account'}).tap();
+ if(await page.locator('#setupPassword').isVisible())await page.locator('#setupPassword').tap();
  await page.getByLabel('Account',{exact:true}).fill(name);
  await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);
@@ -132,6 +133,7 @@ try{
  await expect(admin.locator('[data-server-feedback]')).toContainText('Studio access removed.');
  await y.goto(origin);
  await expect(y.getByRole('heading',{name:'Sign in'})).toBeVisible();
+ if(await y.locator('#usePassword').isVisible())await y.locator('#usePassword').tap();
  await signIn(y,b);
  await file(y);
  await expect(y.locator('[data-home-action=serverStudio]')).toHaveCount(0);

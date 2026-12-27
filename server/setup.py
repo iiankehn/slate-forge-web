@@ -172,7 +172,7 @@ def authority(cfg):
 
 
 def choices():
-    print('1  Self-signed HTTPS for a private IP or hostname (no domain required)')
+    print('1  Private HTTPS with a local hostname for passkeys (recommended, no public domain required)')
     print('2  Let’s Encrypt with manual DNS verification')
     print('3  Public HTTPS via an operator-managed reverse proxy (named HTTPS on port 443)')
     mode = ask('Deployment choice', '1')
@@ -192,7 +192,14 @@ def choices():
               'The certificate name becomes public. You will repeat the DNS challenge when renewing.')
         host = hostname(ask('Registered hostname for Let’s Encrypt'), True)
     elif mode == '1':
-        host = hostname(ask('Address clients will type (IP or hostname)', bind), False)
+        print('Use a stable name in private DNS, such as forge.home.arpa. Set it to the chosen address on your network. '
+              'Setup creates its certificate. Each device must trust it before sign-in. No DNS records are created.')
+        loopback = ipaddress.ip_address(bind).is_loopback
+        host = hostname(ask('Private hostname for passkeys, or the listening IP for password + authenticator',
+                            'localhost' if loopback else ''), False)
+        require(host != 'localhost' or loopback, 'Use a private DNS name for LAN clients.')
+        if re.fullmatch(r'[0-9.]+',host) or '.' not in host and host!='localhost':
+            print('Passkeys are unavailable at this address. Sign-in requires a password and authenticator.')
     if re.fullmatch(r'[0-9.]+',host):
         require(host == bind, 'The IP must match the selected interface.')
     port = int(ask('Loopback HTTPS backend port' if mode=='3' else 'HTTPS port (1024–65535)', '8443'))

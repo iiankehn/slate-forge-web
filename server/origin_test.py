@@ -7,6 +7,11 @@ from origin import destination, convert
 class OriginTests(unittest.TestCase):
     def test_only_supported_pairs(self):
         private=dict(host='127.0.0.1',mode='1',bind='127.0.0.1',port=18443,id='same')
+        local=destination(private,None,None,'forge.home.arpa')
+        self.assertEqual(local,dict(private,host='forge.home.arpa'))
+        self.assertEqual(destination(local,None,private['bind']),private)
+        with self.assertRaises(SystemExit):
+            destination(private,None,None,'192.168.1.1')
         public=destination(private,'forge.example.org',None)
         self.assertEqual(public['bind'],'127.0.0.1')
         self.assertEqual(destination(public,None,'127.0.0.1'),private)
@@ -50,3 +55,16 @@ class OriginTests(unittest.TestCase):
             db.close()
             with self.assertRaises(SystemExit):
                 convert(source,target,'instance','old','new')
+
+    def test_passwordless_writer_blocks_cutover_even_with_enrolled_steward(self):
+        from origin import require_fallback
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript('''
+            CREATE TABLE accounts(name,password,secret);
+            INSERT INTO accounts VALUES('steward','hash','totp'),('writer',NULL,'totp'),('invited',NULL,NULL);
+        ''')
+        with self.assertRaisesRegex(SystemExit,'fallback password'):
+            require_fallback(db)
+        db.execute("UPDATE accounts SET password='hash' WHERE name='writer'")
+        require_fallback(db)

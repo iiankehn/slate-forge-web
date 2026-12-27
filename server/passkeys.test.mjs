@@ -119,3 +119,45 @@ test('retired links are inert and populated offline updates preserve local crede
   assert.equal(login('home',{},auth.cookie).name,name);
  }finally{next.db.close()}
 });
+test('passwordless invitation cannot activate before registration or grant access before confirmation',async t=>{
+ const {c,invite}=fixture(t);
+ const store=connect(c),call=service(store),name='steward';
+ t.after(()=>store.db.close());
+ const setup=call('setup',{name,invite,keySetup:true});
+ const {options}=await call('passkeyCreate',{label:'Phone'},setup.cookie);
+ assert.equal(options.authenticatorSelection.residentKey,'required');
+ assert.equal(options.authenticatorSelection.userVerification,'required');
+ const code=new TOTP({secret:setup.secret}).generate();
+ assert.throws(()=>call('confirm',{code,savedCode:setup.codes[0]},setup.cookie),{status:400});
+ assert.throws(()=>call('home',{},setup.cookie),{status:401});
+ assert.throws(()=>call('addFallback',{password:token()},setup.cookie),{status:401});
+ call('cancelAuth',{},setup.cookie);
+ await assert.rejects(call('passkeyRegister',{response:{}},setup.cookie),{status:401});
+ assert.equal(store.get('SELECT secret FROM accounts').secret,null);
+ assert.equal(store.get('SELECT count(*) n FROM passkeys').n,0);
+ const ip=fixture(t,'https://192.0.2.1:8443'),local=connect(ip.c);
+ try{assert.throws(()=>service(local)('setup',{name,invite:ip.invite,keySetup:true}),{status:403})}
+ finally{local.db.close()}
+});
+test('restored passkey-only accounts can create a password only with both recovery proofs',t=>{
+ const {c,name,store,setup}=enrolled(t);
+ store.run('UPDATE accounts SET password=NULL,salt=NULL');
+ store.run('INSERT INTO passkeys VALUES(?,?,?,?,?,?,?,?)',token(),token(),name,token(),'Tablet',new Uint8Array([1]),5,Date.now());
+ const backup=join(c.dir,'copy'),target={...c,path:join(c.dir,'restored')};
+ snapshot(c,backup);
+ snapshot(target,backup,true);
+ const restored=connect(target,false,{requireCurrent:true}),call=service(restored);
+ t.after(()=>restored.db.close());
+ assert.deepEqual(restored.all('SELECT * FROM passkeys'),store.all('SELECT * FROM passkeys'));
+ assert.deepEqual(restored.all('SELECT * FROM accounts'),store.all('SELECT * FROM accounts'));
+ const otp=new TOTP({secret:setup.secret}),password=token(),savedCode=setup.codes[1];
+ const code=otp.generate({timestamp:Date.now()+30000});
+ assert.throws(()=>call('beginLogin',{name,password}),{status:403});
+ for(const proof of [{code},{savedCode}])assert.throws(()=>call('resetPassword',{name,password,...proof}),{status:403});
+ call('resetPassword',{name,password,code,savedCode});
+ assert.throws(()=>call('resetPassword',{name,password,code,savedCode}),{status:403});
+ assert.throws(()=>call('login',{name,password,code}),{status:403});
+ assert.equal(restored.get('SELECT count(*) n FROM passkeys').n,0);
+ assert.deepEqual(restored.all('SELECT * FROM docs'),store.all('SELECT * FROM docs'));
+ assert.ok(call('beginLogin',{name,password}).challenge);
+});

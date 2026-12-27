@@ -23,6 +23,7 @@ async function enroll(name,invite){
   await page.getByLabel('Password',{exact:true}).fill(password);
  };
  await page.getByRole('button',{name:'Set up account'}).click();
+ if(await page.locator('#setupPassword').isVisible())await page.locator('#setupPassword').click();
  await page.getByLabel('Account',{exact:true}).fill(name);
  await page.getByLabel('New password',{exact:true}).fill(password);
  await page.locator('[name=invite]').fill(invite);

@@ -12,7 +12,7 @@ const supportedAlgorithmIDs=[-7,-257,-8]; // ES256, RS256, EdDSA
 const lifetime=120000, recent=300000;
 const failure='Passkey verification failed. Try again or use your password and authenticator.';
 const denied=()=>check(false,403,failure);
-export function passkeyService(store,{sessions,access,revoke}){
+export function passkeyService(store,{sessions,access,revoke,pending}){
  const {transaction,get,run,all}=store;
  const origin=get('SELECT origin FROM settings').origin,rpID=relyingParty(origin);
  const requests=new Map();
@@ -26,6 +26,20 @@ export function passkeyService(store,{sessions,access,revoke}){
   if(manage)check(session.verifiedAt+recent>now,403,'Sign out and sign in again to manage passkeys.');
   return session;
  }
+ // Invitation cookies can stage one public key, never manage an account.
+ function registrationOwner(cookie){
+  const p=pending.get(cookie);
+  if(!p?.keySetup)return owner(cookie);
+  const u=get('SELECT invite,until FROM accounts WHERE name=?',p.name);
+  check(p.kind==='setup'&&!p.credential&&p.until>Date.now()&&u?.invite===p.invite&&u.until>Date.now(),403,'Restart account setup.');
+  return p;
+ }
+ function save(name,key){
+  const {id,handle,label,publicKey,counter}=key;
+  check(!get('SELECT 1 FROM passkeys WHERE id=?',id),409,'Passkey already registered.');
+  run('INSERT INTO passkeys(id,ref,name,handle,label,publicKey,counter,created) VALUES(?,?,?,?,?,?,?,?)',
+   id,token(),name,handle,label,publicKey,counter,Date.now());
+ }
  const list=name=>all('SELECT id,ref,label,handle FROM passkeys WHERE name=? ORDER BY created',name);
  function available(req,key){
   if(!req||requests.get(key)!==req||req.until<=Date.now())denied();
@@ -37,7 +51,7 @@ export function passkeyService(store,{sessions,access,revoke}){
   const key=register?cookie:token();
   let options,label;
   if(register){
-   const name=transaction(()=>owner(cookie).name);
+   const name=transaction(()=>registrationOwner(cookie).name);
    label=typeof input.label==='string'?input.label.trim():'';
    check(label&&label.length<=60,400,'Name this passkey using up to 60 characters.');
    const keys=list(name);
@@ -47,7 +61,7 @@ export function passkeyService(store,{sessions,access,revoke}){
     userID:Buffer.from(keys[0]?.handle??token(),'base64url'),timeout:lifetime,
     supportedAlgorithmIDs,attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},
     excludeCredentials:keys.map(({id})=>({id}))});
-   transaction(()=>check(owner(cookie).name===name));
+   transaction(()=>check(registrationOwner(cookie).name===name));
    requests.set(key,{register,name,label,handle:options.user.id,challenge:options.challenge,until:now+lifetime});
    return {options};
   }
@@ -67,18 +81,22 @@ export function passkeyService(store,{sessions,access,revoke}){
     requireUserVerification:true,response};
    // Never hold a SQLite transaction across asynchronous verification.
    if(register){
-    transaction(()=>check(owner(cookie).name===req.name));
+    transaction(()=>check(registrationOwner(cookie).name===req.name));
     const result=await verifyRegistrationResponse({...expected,supportedAlgorithmIDs}).catch(denied);
     if(!result.verified)denied();
     const {id,publicKey,counter}=result.registrationInfo.credential;
     return transaction(()=>{
      available(req,cookie);
-     check(owner(cookie).name===req.name);
+     check(registrationOwner(cookie).name===req.name);
      const keys=list(req.name);
      check(!keys.some(k=>k.label===req.label)&&keys.length<10&&(!keys.length||keys[0].handle===req.handle),409,'Refresh your passkeys and try again.');
-     check(!get('SELECT 1 FROM passkeys WHERE id=?',id),409,'Passkey already registered.');
-     run('INSERT INTO passkeys(id,ref,name,handle,label,publicKey,counter,created) VALUES(?,?,?,?,?,?,?,?)',
-      id,token(),req.name,req.handle,req.label,publicKey,counter,Date.now());
+     const credential={id,publicKey,counter,handle:req.handle,label:req.label};
+     const entry=registrationOwner(cookie);
+     if(entry.keySetup){
+      entry.credential=credential;
+      return {};
+     }
+     save(req.name,credential);
      run("UPDATE accounts SET notice='A passkey was added.' WHERE name=?",req.name);
      return {};
     });
@@ -92,7 +110,7 @@ export function passkeyService(store,{sessions,access,revoke}){
    if(!result.verified)denied();
    transaction(()=>{
     available(req,cookie);
-    if(access(key.name)==='suspended'||!get('SELECT 1 FROM accounts WHERE name=? AND secret IS NOT NULL AND password IS NOT NULL',key.name))denied();
+    if(access(key.name)==='suspended'||!get('SELECT 1 FROM accounts WHERE name=? AND secret IS NOT NULL',key.name))denied();
     const updated=run('UPDATE passkeys SET counter=? WHERE ref=? AND counter=? AND name=?',
      result.authenticationInfo.newCounter,key.ref,key.counter,key.name);
     if(updated.changes!==1)denied();
@@ -107,7 +125,7 @@ export function passkeyService(store,{sessions,access,revoke}){
   for(const [id,r] of requests)if(r.until<=now)requests.delete(id);
   if(action==='passkeyList')return transaction(()=>{
    const session=owner(cookie,false);
-   return {enabled:!!rpID,recent:session.verifiedAt+recent>now,
+   return {hasPassword:!!get('SELECT password FROM accounts WHERE name=?',session.name).password,enabled:!!rpID,recent:session.verifiedAt+recent>now,
     keys:list(session.name).map(({ref,label})=>({ref,label}))};
   });
   check(rpID,400,'Use your password and authenticator at this address.');
@@ -117,6 +135,8 @@ export function passkeyService(store,{sessions,access,revoke}){
   let commit;
   transaction(()=>{
    const {name}=owner(cookie);
+   check(list(name).length>1||get('SELECT password FROM accounts WHERE name=?',name).password,
+    409,'Add a fallback password or another passkey before removing your last passkey.');
    check(run('DELETE FROM passkeys WHERE ref=? AND name=?',input.ref,name).changes===1);
    run("UPDATE accounts SET notice='A passkey was removed. All sessions ended.' WHERE name=?",name);
    revoke(name,fn=>{commit=fn});
@@ -124,5 +144,5 @@ export function passkeyService(store,{sessions,access,revoke}){
   commit();
   return {cookie:''};
  }
- return {call,clear};
+ return {call,clear,save,enabled:!!rpID};
 }

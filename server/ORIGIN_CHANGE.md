@@ -1,8 +1,12 @@
 # Changing the Server address
 
-Use this planned outage only for an existing private IPv4 installation (mode 1, IP equals listening address) moving to a named HTTPS proxy (mode 3, public port 443), or for a mode 3 backend returning to a private IPv4 address. The backend port and installation ID stay the same. Other transitions, including hostname-to-hostname changes, are unsupported.
+Use this planned outage for an existing private IPv4 installation (mode 1, IP equals listening address) moving to a named HTTPS proxy (mode 3, public port 443), or for a mode 3 backend returning to a private IPv4 address. The backend port and installation ID stay the same. Other transitions, including hostname-to-hostname changes, are unsupported.
+
+A private IP installation can also move to a stable local DNS name on the same interface using `--to-private-host forge.home.arpa` instead of `--to-host`. Prepare private DNS first. Use `--to-ip` with the original interface to return. The same backup and draft rules apply.
 
 ## Before stopping the service
+
+* Every enrolled account, including suspended writers, must have a fallback password before any move that removes passkeys. Each writer sets their own under File → Server account after recent sign-in. Verify password and TOTP access before confirming. A missing fallback blocks the move. Never bypass this check.
 
 * Run the approved pinned updater first if the installation has no recorded image revision or predates the current schema. Use the matching reviewed checkout, Docker Engine 28+ and the regular installation owner. Verify a separate protected backup and restore before beginning. Keep the entire installation directory, including keys, metadata and prior update directories.
 * Announce maintenance. Have every writer reconnect **at the old URL in the original browser profile on each device**. Open each affected document, wait for a server revision and verify the text after reopening. “Private draft saved” means the server has not acknowledged that edit. Close all documents and sessions. Confirm that passwords, TOTP and recovery material work independently of linked sign-ins.

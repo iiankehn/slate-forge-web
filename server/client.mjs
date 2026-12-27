@@ -43,21 +43,23 @@ const host=location.hostname;
 const named=host==='localhost'||(host.includes('.')&&!host.endsWith('.')&&!/^[0-9.]+$/.test(host));
 const supported=named&&isSecureContext&&browserSupportsWebAuthn();
 const fallback=(named?'Passkeys are unavailable in this browser.':'Passkeys need a supported HTTPS hostname.')+
- ' Use your password and authenticator.';
-$('usePasskey').hidden=!supported;
+ ' Use a password and authenticator. Without a password, use your authenticator and a recovery code to set one.';
+
 $('keyFallback').hidden=supported;
 $('keyFallback').textContent=fallback;
 const recoveryHelp='Recovery requires a saved code. If you lost both your password and your authenticators, a saved code alone cannot restore access.';
 const modes={
+ primary:['Sign in','','Use your device PIN or biometrics to sign in.'],
+ keySetup:['Set up account','Create passkey','Use your invitation to create a passkey. Then enroll an authenticator and save your recovery codes.'],
  beginLogin:['Sign in','Continue',''],
  setup:['Set up account','Set up MFA','Enter your invitation and choose a password of at least 14 characters.'],
  recover:['Replace your authenticator','Replace authenticator',
   'Use your password and one unused recovery code. Continuing spends the code, removes all passkeys and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
- resetPassword:['Forgot password','Reset password',
-  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting removes all passkeys and ends all sessions. '+recoveryHelp]
+ resetPassword:['Recover account','Reset password',
+  'If you have a password, you can sign in with it instead. To create or reset one, use at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting removes all passkeys and ends all sessions. '+recoveryHelp]
 };
 let mode='beginLogin',challenge;
-function showAuth(next='beginLogin'){
+function showAuth(next=supported?'primary':'beginLogin'){
  mode=next;
  challenge=undefined;
  for(const form of ['signin','verify','challenge'])$(form).reset();
@@ -69,18 +71,26 @@ function showAuth(next='beginLogin'){
  $('instructions').hidden=!help;
  const fresh=mode==='setup'||mode==='resetPassword';
  const password=$('signin').elements.password;
+ password.disabled=mode==='keySetup';
+ password.closest('label').hidden=password.disabled;
  password.autocomplete=fresh?'new-password':'current-password';
  password.minLength=fresh?14:1;
  $('passwordLabel').textContent=fresh?'New password':'Password';
- for(const [field,visible] of [['inviteField',mode==='setup'],['resetCode',mode==='resetPassword'],
+ for(const [field,visible] of [['inviteField',mode==='setup'||mode==='keySetup'],['resetCode',mode==='resetPassword'],
   ['savedField',mode==='recover'||mode==='resetPassword']]){
   $(field).hidden=!visible;
   const input=$(field).querySelector('input');
   input.disabled=!visible;
   input.required=visible;
  }
- $('authLinks').hidden=mode!=='beginLogin';
- $('back').hidden=mode==='beginLogin';
+ const primary=mode==='primary';
+ $('signin').hidden=primary;
+ $('usePasskey').hidden=!primary;
+ $('usePassword').hidden=!primary;
+ $('setupPassword').hidden=mode!=='keySetup';
+ $('authLinks').hidden=!primary&&mode!=='beginLogin';
+ $('back').hidden=primary||(!supported&&mode==='beginLogin');
+ $('forgot').textContent=primary?'Lost your passkey?':'Forgot password?';
  page('auth');
 }
 async function cancel(next){
@@ -105,19 +115,27 @@ bind('usePasskey',async()=>{
 bind('newKey',async({label})=>{
  await useKey(true,label);
  await home();
- message('Passkey added. Keep your password, authenticator and recovery codes.');
+ message('Passkey added. Keep your authenticator and recovery codes.');
 },true);
 bind('removeKey',async(_,ref)=>{
  if(!confirm('Remove this passkey from Forge and sign out all sessions? The copy on your device will no longer work here.'))return;
  await api('passkeyRemove',{ref});
  location.replace('/');
 },true);
+bind('fallbackForm',async data=>{
+ await api('addFallback',data);
+ await home();
+ message('Fallback password added. Verify it with your authenticator before changing the server address.');
+},true);
 async function displayKeys(){
+ $('fallbackForm').reset();
+ $('fallbackForm').hidden=true;
  $('newKey').hidden=true;
  $('newKey').reset();
  $('keyList').replaceChildren();
  $('keyHelp').textContent='';
- const {enabled,recent,keys}=await api('passkeyList');
+ const {enabled,recent,keys,hasPassword}=await api('passkeyList');
+ $('fallbackForm').hidden=hasPassword||!recent;
  $('newKey').hidden=!enabled||!supported||!recent;
  $('keyHelp').textContent=!recent?'Sign out and sign in again to manage passkeys.':!enabled||!supported?fallback:
   'Use a device PIN or biometric instead of your password and code. Keep your authenticator for recovery.';
@@ -130,7 +148,9 @@ async function displayKeys(){
   $('keyList').append(item);
  }
 }
-bind('create',()=>showAuth('setup'));
+bind('create',()=>showAuth(supported?'keySetup':'setup'));
+bind('setupPassword',()=>showAuth('setup'));
+bind('usePassword',()=>showAuth('beginLogin'));
 bind('forgot',()=>showAuth('resetPassword'));
 bind('lost',()=>showAuth('recover'));
 bind('back',()=>showAuth());
@@ -139,6 +159,13 @@ bind('lostMfa',()=>cancel('recover'));
 bind('cancelSetup',()=>cancel());
 bind('signin',async data=>{
  if(mode==='recover')data.code=data.savedCode;
+ if(mode==='keySetup'){
+  const setup=await api('setup',{...data,keySetup:true});
+  try{await useKey(true,'First passkey')}
+  catch(error){await api('cancelAuth');throw error}
+  $('signin').reset();
+  return enroll(setup);
+ }
  const result=await api(mode,data);
  $('signin').reset();
  if(mode==='beginLogin'){
@@ -147,7 +174,7 @@ bind('signin',async data=>{
   page('mfa');
   $('challenge').elements.code.focus();
  }else if(mode==='resetPassword'){
-  showAuth();
+  showAuth('beginLogin');
   message('Password reset. Sign in with your new password and the next authenticator code.');
  }else enroll(result);
 },true);
@@ -165,8 +192,9 @@ bind('challenge',async data=>{
 },true);
 bind('verify',async data=>{
  await api($('recovery').hidden?'secondConfirm':'confirm',data);
- showAuth();
- message('MFA enrolled. Sign in with the next code.');
+ const keySetup=mode==='keySetup';
+ showAuth(keySetup?'primary':'beginLogin');
+ message(keySetup?'Account ready. Sign in with your new passkey.':'MFA enrolled. Sign in with the next code.');
 },true);
 let profile;
 function status(data){

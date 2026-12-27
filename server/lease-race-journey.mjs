@@ -10,6 +10,8 @@ const browser=await chromium.launch({env:{...process.env,HOME:root+'/profile'}})
 try{
  const page=await browser.newPage();
  await page.goto(origin);
+ await page.locator('#authTitle').waitFor();
+ if(await page.locator('#usePassword').isVisible())await page.locator('#usePassword').click();
  await page.getByLabel('Account',{exact:true}).fill(writer.name);
  await page.getByLabel('Password',{exact:true}).fill(writer.password);
  await page.getByRole('button',{name:'Continue',exact:true}).click();

@@ -19,12 +19,22 @@ RUN = ('run','--rm','-T','--no-deps','forge')
 TABLES = ('accounts','docs','settings','notices','account_access','admin_activity','identities','passkeys')
 
 
-def destination(cfg, host, ip):
-    require(bool(host)!=bool(ip),'Choose one new address.')
+def destination(cfg, host, ip, private_host=None):
+    require(sum(map(bool,(host,ip,private_host)))==1,'Choose one new address.')
+    if private_host:
+        require(cfg['mode']=='1' and cfg['host']==cfg['bind']==address(cfg['bind']),
+                'Expected a private IP installation.')
+        name=hostname(private_host,False)
+        require('.' in name and not name.replace('.','').isdigit() and not name.endswith('.localhost'),
+                'Use a stable private DNS hostname.')
+        return dict(cfg,host=name)
     if host:
         require(cfg['mode']=='1' and cfg['host']==cfg['bind']==address(cfg['host']),
                 'Expected a private IPv4 installation.')
         return dict(cfg,mode='3',host=hostname(host,True),bind='127.0.0.1')
+    if cfg['mode']=='1':
+        require(cfg['host']!=cfg['bind'] and address(ip)==cfg['bind'],'Return to the original private interface.')
+        return dict(cfg,host=ip)
     require(cfg['mode']=='3' and cfg['bind']=='127.0.0.1','Expected a public-mode installation.')
     private=address(ip)
     require(not ipaddress.ip_address(private).is_multicast,'Choose a private IPv4 address.')
@@ -55,6 +65,11 @@ def compare(db, prior, changed):
             require(a==b,'Record mismatch in '+table)
 
 
+def require_fallback(db):
+    require(not db.execute('SELECT 1 FROM accounts WHERE secret IS NOT NULL AND password IS NULL').fetchone(),
+            'Every enrolled account needs a fallback password before changing address. Use Server account and verify password plus authenticator sign-in first.')
+
+
 def convert(source, target, installation, old, new):
     require(source.is_file() and target.is_file() and not source.samefile(target),
             'Missing or aliased candidate.')
@@ -65,6 +80,7 @@ def convert(source, target, installation, old, new):
         compare(db,prior,False)
         require(db.execute('SELECT id,origin FROM settings').fetchall()==[(installation,old)],
                 'Wrong source identity.')
+        require_fallback(db)
         require(db.execute('SELECT 1 FROM accounts WHERE steward=1 AND password IS NOT NULL AND secret IS NOT NULL').fetchone(),
                 'Enroll the steward with local MFA first.')
         db.execute('UPDATE settings SET origin=?',(new,))
@@ -119,7 +135,7 @@ def finish(root, journal, record):
           else 'Verify and trust the new forge-public.crt on each client before connecting.')
 
 
-def migrate(root, host=None, ip=None, resume=False):
+def migrate(root, host=None, ip=None, resume=False, private_host=None):
     journal=root/'origin-pending.json'
     require(not journal.is_symlink() and not (root/'update-pending.json').exists(),
             'Resolve any pending software update first.')
@@ -133,7 +149,7 @@ def migrate(root, host=None, ip=None, resume=False):
     require(not journal.exists(),'Use --resume for the existing change.')
     cfg=json.loads((root/'installation.json').read_text())
     old=active_env(root)
-    new=destination(cfg,host,ip)
+    new=destination(cfg,host,ip,private_host)
     origin='https://'+authority(new)
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True)
             and old['INSTALLATION']==cfg['id'] and old['COMPOSE_PROJECT_NAME']=='forge-'+cfg['id']
@@ -147,6 +163,7 @@ def migrate(root, host=None, ip=None, resume=False):
         require(not (root/name).is_symlink(),'Unexpected installation symlink.')
     with closing(sqlite3.connect((Path(old['STATE_DIR'])/'forge.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
         tables={row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+        require_fallback(db)
         require(set(TABLES)-{"identities"}<=tables and db.execute(
             'SELECT 1 FROM accounts WHERE steward=1 AND password IS NOT NULL AND secret IS NOT NULL').fetchone(),
             'Update the existing installation and enroll the steward first.')
@@ -212,6 +229,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--installation-dir',type=Path,required=True)
     choice=parser.add_mutually_exclusive_group(required=True)
+    choice.add_argument('--to-private-host')
     choice.add_argument('--to-host')
     choice.add_argument('--to-ip')
     choice.add_argument('--resume',action='store_true')
@@ -222,4 +240,4 @@ if __name__=='__main__':
             and not (root/'lock').is_symlink(),'Use the existing private directory as its regular owner.')
     with (root/'lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        migrate(root,args.to_host,args.to_ip,args.resume)
+        migrate(root,args.to_host,args.to_ip,args.resume,args.to_private_host)
