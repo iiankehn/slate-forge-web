@@ -34,3 +34,20 @@ For routine updates, keep the same URL and preserve the edge directory. The upda
 A named installation already on loopback can use this same workflow **at its existing HTTPS hostname and port**. Bind the proxy on a different interface from the backend. First verify a backup, close edits and sync local drafts. Keep installation.json, initialized, compose.env and database identity unchanged. Older private installs using manual DNS certificates retain system trust for upstream verification.
 
 For an existing private IPv4 installation use the [offline origin migration](ORIGIN_CHANGE.md). Other hostname or port changes remain unsupported. Never edit the database or installation markers to change an address. Public mode never enables open registration or password-only access.
+
+## Access without inbound ports
+
+Behind carrier-grade NAT (CGNAT), choose a path that your network permits outbound. Neither option requires a public IP at the installation, inbound port forwarding or a central Forge relay. Operators manage the network service and its credentials separately. Forge still requires invitations and direct authentication with a verified passkey or password and authenticator.
+
+**Private access (recommended).** Use private setup with a stable private DNS name resolving to the server's LAN address. Verify the public certificate fingerprint over a trusted channel and establish browser trust on each device before signing in. Raw IP access lacks passkeys. Keep an existing trusted URL unchanged where possible.
+
+- With [Tailscale](https://tailscale.com/docs/features/subnet-routers), advertise only the required LAN host through a subnet router. Approve the route, restrict access to the intended users and HTTPS port, and configure client DNS. Bind Forge to the LAN address.
+- With [Twingate](https://www.twingate.com/docs/how-twingate-works), place a Connector where it can reach the LAN service and limit the Resource to that name, port and approved group.
+
+Use the appropriate client on remote devices. Confirm name resolution, TLS trust, sign-in and save/reopen from an authorized device before relying on remote access.
+
+**Public named HTTPS through an operator-managed [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/).** This is a custom deployment outside the tested first-hop configuration. Cloudflare terminates browser TLS and can see traffic. Use option 3, a domain you control, a dedicated outbound connector and a loopback-only edge listener such as 127.0.0.2 on port 443. Keep the backend private. Protect connector credentials, bypass caching and content transformations, and check plan upload limits against the largest actual save. Optional Access policies add an outer gate.
+
+Do not point the tunnel directly at Forge. Cloudflare adds [forwarding headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/) that the reference edge rejects. Use a dedicated local ingress accessible only to the connector that drops all forwarded and client identity headers including Forwarded, X-Forwarded-*, X-Real-IP and CF-Connecting-IP. Allow only the configured hostname, retain the browser Origin and exact Host, and verify HTTPS with matching SNI and trusted certificates on both local hops. Keep [TLS validation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/origin-parameters/) enabled. The edge shares its rate limits across that ingress. If these constraints cannot be met, use private access. Verify the operator configuration in isolation before enabling traffic.
+
+Changing an existing URL affects passkeys and browser drafts. Sync every client first and use only the supported [origin migration](ORIGIN_CHANGE.md).
