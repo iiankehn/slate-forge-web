@@ -14,13 +14,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 server/check_populated_upgrade.py
-  passkey:
+  providers:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
     env:
-      FORGE_REVISION: 7a87a3e8c1b2985ab5c630dba6b1576b0ecd770e
+      FORGE_REVISION: 741310115e72afab4e1013a2b3a642d89224e5bd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -54,25 +54,17 @@ jobs:
             certutil -A -d "sql:$db" -n fixture -t 'C,,' -i ca.crt
           done
           cd "$GITHUB_WORKSPACE/server"
-          export DATA=$(mktemp -d) INSTALLATION=$(openssl rand -hex 16) ORIGIN=https://forge.test:8443
-          node runtime.cjs init >/tls/invitation
-          start() {
-            node runtime.cjs serve &
+          export ORIGIN=https://forge.test:8443
+          for brand in Apple Google; do
+            export DATA=$(mktemp -d) INSTALLATION=$(openssl rand -hex 16)
+            node runtime.cjs init >/tls/invitation
+            node --import ./provider-test-runtime.mjs runtime.cjs serve &
             pid=$!
             trap 'kill "$pid" || true' EXIT
             curl --resolve forge.test:8443:127.0.0.1 --cacert /tls/ca.crt --retry 5 --retry-connrefused -fsS "$ORIGIN/health"
-          }
-          start
-          # Pause only the browser fixture after reactivation for a cold restore.
-          sed '/const sent=writer.waitForRequest/i\ const fs=await import("node:fs");fs.writeFileSync("/tmp/ready","");while(!fs.existsSync("/tmp/resumed"))await new Promise(resolve=>setTimeout(resolve,100));' passkey-journey.mjs > restored-key.mjs
-          node restored-key.mjs </tls/invitation &
-          browser=$!
-          until test -e /tmp/ready; do kill -0 "$browser" || { wait "$browser"; exit 1; }; sleep 1; done
-          kill "$pid"
-          wait "$pid" || true
-          node runtime.cjs backup
-          export DATA=$(mktemp -d)
-          node runtime.cjs restore
-          start
-          touch /tmp/resumed
-          wait "$browser"
+            node provider-journey.mjs "$brand" </tls/invitation
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+            mv /tls/providers.json "/tls/$brand.json"
+          done
