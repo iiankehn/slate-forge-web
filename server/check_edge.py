@@ -82,7 +82,9 @@ def fresh(root):
             node test.mjs </seed
             """)
         # A bounded fixture-only check of the proxy's GET response. No credentials.
-        assert 429 in [request(directory,'/api/providerStart') for _ in range(21)]
+        for brand in ('apple','google'):
+            assert request(directory,'/signin/'+brand+'?state=retired')==403
+        assert 429 in [request(directory,'/api/passkeyStart') for _ in range(21)]
         assert request(directory,'/api/passkeyList',post=True)==401
         print('Fresh operator public mode and named HTTPS passkey journey passed')
     finally:
