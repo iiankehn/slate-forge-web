@@ -175,6 +175,9 @@ def exercise(root):
                         '--installation-dir', str(root)], input='yes\n', text=True, check=True)
         promoted = update.active_env(root)
         assert promoted['FORGE_REVISION'] == TARGET
+        mount = '{{range .Mounts}}{{if eq .Destination "/backup"}}{{.RW}}{{end}}{{end}}'
+        assert update.output('docker', 'inspect', '--format', mount, update.installed_writer(promoted)) == 'false'
+        print('Promoted service has a read-only backup mount')
         assert rows(Path(promoted['STATE_DIR']) / 'forge.sqlite') == original
         assert rows(Path(promoted['BACKUP_DIR']) / 'forge.sqlite') == original
         assert rows(root / 'state/forge.sqlite') == original

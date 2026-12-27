@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 14
     env:
-      TARGET: 5638338eb8207b7d366e69c5a69b4f148ae9be65
+      TARGET: eb30670ccbdf5879bab44ef070eecbc928921e76
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
