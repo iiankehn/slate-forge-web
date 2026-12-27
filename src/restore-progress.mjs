@@ -15,9 +15,23 @@ export function beginRestore(storage,id){
  const name=key(id);
  if(storage.getItem(name))throw Error('Check the previous restore before retrying.');
  storage.setItem(name,'pending');
+ let expected='pending';
+ function advance(next){
+  if(storage.getItem(name)!==expected)throw Error('Restore progress changed. Check the workspace before retrying.');
+  if(next)storage.setItem(name,next);
+  else clearRestore(storage,id);
+  expected=next;
+ }
  return {
-  savedPDFs(){storage.setItem(name,'pdf')},
-  savedDocuments(){storage.setItem(name,'text')},
-  finish(){clearRestore(storage,id)}
+  savedPDFs(){advance('pdf')},
+  savedDocuments(){advance('text')},
+  finish(){advance(null)}
  };
+}
+
+// Serialize writers and interruption acknowledgment across same-origin tabs.
+// Older browsers retain the existing marker and revision checks.
+export function withRestoreLock(locks,id,run,busy){
+ if(!locks)return run();
+ return locks.request(key(id),{ifAvailable:true},lock=>lock?run():busy());
 }

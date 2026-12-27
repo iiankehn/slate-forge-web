@@ -1395,13 +1395,29 @@ for(const stage of ['pdf','text'])test('Restore interrupted after '+stage+' comm
  await page.waitForFunction(()=>window.atBoundary===true);
  const phase=()=>Object.entries(localStorage).find(([k])=>k.startsWith('slate-forge.restore.v1.'))?.[1];
  expect(await page.evaluate(phase)).toBe(stage);
+ const peer=await context.newPage();
+ await peer.goto('./help.html');
+ const canAcquire=()=>peer.evaluate(()=>{
+  const key=Object.keys(localStorage).find(k=>k.startsWith('slate-forge.restore.v1.'));
+  if(!key)throw Error('Missing restore marker');
+  return navigator.locks.request(key,{ifAvailable:true},lock=>!!lock);
+ });
+ expect(await canAcquire()).toBe(false);
  await page.close({runBeforeUnload:false});
+ await expect.poll(canAcquire).toBe(true);
  const reopened=await context.newPage();
  await reopened.goto('./');
  await expect(reopened.locator('#document-content')).toBeAttached();
  await expect(reopened.locator('#dialog')).toContainText('Restore interrupted');
  await expect(reopened.locator('#dialog')).toContainText(stage==='pdf'?'PDF batch was saved':'OCR draft was not confirmed');
+ expect(await canAcquire()).toBe(false);
+ await peer.close();
+ // Merely opening a warning is not acknowledgment.
+ expect(await reopened.evaluate(phase)).toBe(stage);
+ await reopened.reload();
+ await expect(reopened.locator('#dialog')).toContainText('Restore interrupted');
  await reopened.locator('#closeDialog').click();
+ await expect.poll(()=>reopened.evaluate(phase)).toBeUndefined();
  await enterEditor(reopened);
  await menu(reopened,'File','backup');
  const saved=readWorkspaceBackup(await fs.readFile(await download(reopened,testInfo,'zip')));

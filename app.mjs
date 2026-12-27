@@ -27,7 +27,7 @@ import {SafeFontFamily} from './src/font-extension.mjs';
 import {fontCSS,selectFont,fontFamily} from './src/font-families.mjs';
 import {PAGE_NOTE_CSS} from './src/page-notes.mjs';
 import {BlockRevision,TrackBlockChanges,blockReviewItems,decideBlocks,BLOCK_REVIEW_CSS} from './src/block-review.mjs';
-import {beginRestore,clearRestore,interruptedRestore} from './src/restore-progress.mjs';
+import {beginRestore,clearRestore,interruptedRestore,withRestoreLock} from './src/restore-progress.mjs';
 import {MAX_DOCUMENTS,MAX_TRASH,LIBRARY_BATCH,checkRestoreCapacity,TabSessionCache,isDevicePointer,LibraryBodyIndex,workspaceUsage} from './src/workspace-capacity.mjs';
 import {compareDocuments} from './src/document-comparison.mjs';
 import {FormatChangeMark,ParagraphFormatReview,paragraphChangeAttrs,TrackFormattingChanges,formatReviewItems,decideFormatting,formatAttrs,withReviewCodeBlocks,FORMAT_REVIEW_CSS} from './src/format-review.mjs';
@@ -337,12 +337,20 @@ function restoredExtras(data){
 
 let committingRestore=false;
 const restoreBusy='Wait for the current restore to finish.';
-function reportInterruptedRestore(){
+function waitForRestoreDismissal(){
+ return new Promise(resolve=>$('dialog').addEventListener('close',resolve,{once:true}));
+}
+async function reportInterruptedRestore(){
+ const id=state.id,active=workspaceGuard();
  try{
-  const message=interruptedRestore(localStorage,state.id);
-  if(!message)return;
-  modal('Restore interrupted','<p>'+message+'</p><p>Keep the original backup or recovery code. Check documents, PDF &amp; forms and Scan &amp; OCR before retrying to avoid duplicates.</p>');
-  clearRestore(localStorage,state.id);
+  if(!interruptedRestore(localStorage,id))return;
+  await withRestoreLock(navigator.locks,id,async()=>{
+   const message=interruptedRestore(localStorage,id);
+   if(!message||!active())return;
+   modal('Restore interrupted','<p>'+esc(message)+'</p><p>Keep the original backup or recovery code. Check documents, PDF &amp; forms and Scan &amp; OCR before retrying to avoid duplicates.</p>');
+   await waitForRestoreDismissal();
+   if(active())clearRestore(localStorage,id);
+  },()=>{if(active())toast('Another tab is restoring or reviewing this workspace.')});
  }catch{/* Blocked storage must not prevent opening existing work. */}
 }
 
@@ -354,7 +362,13 @@ async function checkOCRDestination(id,ocr){
 
 // Preflight is cancellable. Serialize only the commit window, keeping the
 // workspace selected while its independent stores acknowledge their writes.
-async function commitRestore({valid,records,ocr,incoming,replace=false,apply,complete}){
+async function commitRestore(options){
+ if(!options.valid())return;
+ return withRestoreLock(navigator.locks,state.id,()=>commitLockedRestore(options),()=>{
+  throw Error('Another tab is restoring or reviewing this workspace. Wait for it to finish.');
+ });
+}
+async function commitLockedRestore({valid,records,ocr,incoming,replace=false,apply,complete}){
  if(committingRestore)throw Error(restoreBusy);
  if(!valid())return;
  if(toolsPending||hasToolDrafts(state.id))throw Error('Save pending PDF edits before restoring.');
@@ -396,6 +410,7 @@ async function commitRestore({valid,records,ocr,incoming,replace=false,apply,com
  }catch(error){
   if(!progress)throw error;
   modal(replace?'Recovery incomplete':'Restore incomplete','<p>'+esc(detail+error.message)+'</p><p>Keep the original backup or recovery code. Check the workspace before retrying.</p>');
+  await waitForRestoreDismissal();
   try{progress.finish()}catch{/* A stale marker is safer than missing a warning. */}
  }finally{committingRestore=false}
 }

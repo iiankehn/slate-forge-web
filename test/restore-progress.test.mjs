@@ -20,3 +20,16 @@ test('interruption progress is scoped to its workspace and cleared on acknowledg
  clearRestore(storage,'one');
  assert.equal(items.size,0);
 });
+
+test('a lost or changed marker cannot acknowledge a successful restore',()=>{
+ const items=new Map();
+ const storage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v),removeItem:k=>items.delete(k)};
+ const first=beginRestore(storage,'one');
+ first.savedPDFs();
+ clearRestore(storage,'one');
+ assert.throws(()=>first.finish(),/progress changed/);
+ const second=beginRestore(storage,'one');
+ assert.throws(()=>first.savedDocuments(),/progress changed/);
+ assert.match(interruptedRestore(storage,'one'),/first write/);
+ second.finish();
+});
