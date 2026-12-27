@@ -40,6 +40,8 @@ During conversion the original Studio documents keep their editor IDs, content a
 
 After the candidate begins serving writes, restoring old storage requires reconciling new changes. Automatic rollback is limited to the pre-promotion phase. Keep the earlier data, local image and checksum-protected backup until you verify the new installation and make an independent backup.
 
+For a planned move between a private IPv4 installation and a named proxy, follow [Changing the Server address](ORIGIN_CHANGE.md).
+
 ## Guided Linux setup
 
 For optional public hosting, choose **3** and follow [Public HTTPS](PUBLIC_HTTPS.md) instead of the private network steps below. Only the separate operator-started proxy can accept public traffic.

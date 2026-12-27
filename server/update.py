@@ -170,6 +170,7 @@ def require_update_space(destination, source, version):
 
 
 def cutover(root, target):
+    require(not (root/'origin-pending.json').exists(), 'Resume the pending origin change first.')
     cfg = json.loads((root/'installation.json').read_text())
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True),'Installation marker mismatch.')
     if cfg['mode']=='3':

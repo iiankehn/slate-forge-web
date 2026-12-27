@@ -298,6 +298,7 @@ def probe(cfg, root):
 
 
 def setup(root, renew):
+    require(not (root/'origin-pending.json').exists(), 'Resume the pending origin change first.')
     require(not (root/'update-pending.json').exists(), 'Resume the interrupted update before running setup or renewal.')
     settings = root/'installation.json'
     database = root/'state/forge.sqlite'

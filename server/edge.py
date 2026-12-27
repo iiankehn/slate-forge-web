@@ -10,6 +10,7 @@ from update import active_env, check_state
 
 
 def prepare(root, listen):
+    require(not (root/'origin-pending.json').exists(), 'Resume the pending origin change first.')
     cfg = json.loads((root/'installation.json').read_text())
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True)
             and not (root/'update-pending.json').exists(), 'Resolve installation or update state first.')
