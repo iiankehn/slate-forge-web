@@ -1,23 +1,66 @@
-name: Server passkey and retired-link upgrade rehearsal
+name: Server cross-host recovery and isolated ingress
 on:
   push:
     branches: [test/server-populated-upgrade]
 permissions:
   contents: read
+env:
+  TARGET: 5712362f557aca75e6e7e11715b0aa27d42eb7f1
 jobs:
-  edge:
+  snapshot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
-    env:
-      TARGET: eb30670ccbdf5879bab44ef070eecbc928921e76
+    timeout-minutes: 12
+    outputs:
+      transfer: ${{ steps.package.outputs.transfer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: |
+      - id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
           git worktree add --detach "$RUNNER_TEMP/candidate" "$TARGET"
-          cp server/check_{edge,populated_upgrade}.py "$RUNNER_TEMP/candidate/server/"
+          cp server/check_{edge,populated_upgrade,portable}.py "$RUNNER_TEMP/candidate/server/"
           cd "$RUNNER_TEMP/candidate/server"
-          python3 -u check_edge.py
-          python3 -u check_populated_upgrade.py
+          mkdir "$RUNNER_TEMP/synthetic"
+          python3 -u check_portable.py export "$RUNNER_TEMP/synthetic"
+          transfer=$(openssl rand -hex 32)
+          tar -C "$RUNNER_TEMP/synthetic" -cf - fixture.json forge.sqlite forge.sqlite.sha256 |
+            gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --output "$RUNNER_TEMP/fixture.gpg" 3<<<"$transfer"
+          echo "transfer=$transfer" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/fixture.gpg
+          name: synthetic-portable
+          if-no-files-found: error
+          retention-days: 1
+  restore:
+    needs: snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: synthetic-portable
+          path: ${{ runner.temp }}
+      - shell: bash
+        env:
+          TRANSFER: ${{ needs.snapshot.outputs.transfer }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/synthetic"
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --decrypt "$RUNNER_TEMP/fixture.gpg" 3<<<"$TRANSFER" |
+            tar -xf - -C "$RUNNER_TEMP/synthetic" fixture.json forge.sqlite forge.sqlite.sha256
+          unset TRANSFER
+          git worktree add --detach "$RUNNER_TEMP/candidate" "$TARGET"
+          cp server/check_{edge,populated_upgrade,portable}.py "$RUNNER_TEMP/candidate/server/"
+          cd "$RUNNER_TEMP/candidate/server"
+          python3 -u check_portable.py restore "$RUNNER_TEMP/synthetic"

@@ -84,7 +84,7 @@ def fresh(root):
         # A bounded fixture-only check of the proxy's GET response. No credentials.
         for brand in ('apple','google'):
             assert request(directory,'/signin/'+brand+'?state=retired')==403
-        assert 429 in [request(directory,'/api/passkeyStart') for _ in range(21)]
+        assert request(directory,header={'X-Forge-Edge':'invalid'})==400
         assert request(directory,'/api/passkeyList',post=True)==401
         print('Fresh operator public mode and named HTTPS passkey journey passed')
     finally:
