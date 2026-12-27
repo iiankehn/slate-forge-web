@@ -42,6 +42,8 @@ After the candidate begins serving writes, restoring old storage requires reconc
 
 ## Guided Linux setup
 
+For optional public hosting, choose **3** and follow [Public HTTPS](PUBLIC_HTTPS.md) instead of the private network steps below. Only the separate operator-started proxy can accept public traffic.
+
 From the checkout run `python3 server/setup.py` as a regular user. Use a Linux host of your choice with Python 3.10+, OpenSSL, synchronized time, a local Docker Engine with BuildKit, Buildx and Compose v2. No domain is required. On a clean Ubuntu 24.04 or 26.04 machine, setup offers [docker.io](https://packages.ubuntu.com/resolute/docker.io), [docker-compose-v2](https://packages.ubuntu.com/resolute/docker-compose-v2) and [docker-buildx](https://packages.ubuntu.com/resolute/docker-buildx). It asks before using sudo and never changes Docker group membership. For existing Ubuntu installations it only offers missing plugins matching the installed CLI and engine. [Docker CE](https://docs.docker.com/engine/install/ubuntu/) uses docker-compose-plugin and docker-buildx-plugin. Unknown or mixed installations need manual provider-specific setup. Working installations skip package operations. For other distributions follow [Docker’s installation guide](https://docs.docker.com/engine/install/).
 
 Before asking for a directory, setup checks the CLI plugins, engine access and a running BuildKit builder. If stopped at this stage, check `docker compose version`, `docker buildx version`, `docker info` and `docker buildx inspect` as your regular user. After correcting the prerequisite, rerun setup with the same directory.

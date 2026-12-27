@@ -42,6 +42,23 @@ class InstallerTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             setup.hostname('127.0.0.1', True)
 
+    def test_explicit_proxy_mode_uses_private_backend_and_distinct_authority(self):
+        with patch('setup.docker_output',return_value='28.1.0'), patch('builtins.input',side_effect=['3','forge.example.org','','yes']):
+            cfg=setup.choices()
+        self.assertEqual((cfg['mode'],cfg['bind'],cfg['port']),('3','127.0.0.1',8443))
+        self.assertEqual(setup.authority(cfg),'forge.example.org')
+        with self.assertRaises(SystemExit):
+            setup.authority(dict(cfg,bind='192.168.1.1'))
+        with self.assertRaises(SystemExit):
+            setup.authority(dict(cfg,host='127.0.0.1'))
+        with patch('setup.docker_output',return_value='27.5.1'), self.assertRaises(SystemExit):
+            setup.public_engine()
+        with patch('setup.docker_output',return_value='29.0.0'), patch('builtins.input',side_effect=['3','forge.example.org','','no']), self.assertRaises(SystemExit):
+            setup.choices()
+        setup.certificate(self.root,cfg,False)
+        setup.validate(self.root/'tls',cfg['host'],True)
+        self.assertEqual(setup.authority(dict(cfg,mode='1')),'forge.example.org:8443')
+
     def test_dns_challenge_fails_closed(self):
         with patch('builtins.input', side_effect=['2','','studio.example.org','','yes']):
             cfg = setup.choices()

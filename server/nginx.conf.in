@@ -1,0 +1,56 @@
+user nginx;
+worker_processes 2;
+pid /tmp/nginx.pid;
+error_log stderr crit;
+events { worker_connections 1024; }
+http {
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    scgi_temp_path /tmp/scgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    map $uri $authentication {
+        default "";
+        ~^/api/(login|beginLogin|verifyLogin|recover|setup|resetPassword|confirm|secondConfirm|passkey|providerStart|providerFinish) $binary_remote_addr;
+    }
+    limit_req_zone $authentication zone=auth:10m rate=30r/m;
+    limit_req_zone $binary_remote_addr zone=traffic:10m rate=50r/s;
+    limit_req_status 429;
+    server {
+        listen @LISTEN@ ssl default_server;
+        ssl_reject_handshake on;
+        return 421;
+    }
+    server {
+        listen @LISTEN@ ssl;
+        server_name @HOST@;
+        ssl_certificate /edge/fullchain.pem;
+        ssl_certificate_key /edge/key.pem;
+        if ($http_host != "@AUTHORITY@") { return 421; }
+        if ($http_forwarded != "") { return 400; }
+        if ($http_x_forwarded_for != "") { return 400; }
+        if ($http_x_real_ip != "") { return 400; }
+        if ($http_x_forwarded_proto != "") { return 400; }
+        if ($http_x_forwarded_host != "") { return 400; }
+        limit_req zone=auth burst=18 nodelay;
+        limit_req zone=traffic burst=160 nodelay;
+        location = /health { return 404; }
+        location / {
+            client_max_body_size 200000000;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host @AUTHORITY@;
+            proxy_ssl_server_name on;
+            proxy_ssl_name @HOST@;
+            proxy_ssl_verify on;
+            proxy_ssl_verify_depth 5;
+            proxy_ssl_trusted_certificate /edge/backend.crt;
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_pass https://127.0.0.1:@PORT@;
+        }
+    }
+}

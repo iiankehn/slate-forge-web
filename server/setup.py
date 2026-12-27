@@ -147,37 +147,59 @@ def address(value):
 def hostname(value, public):
     value = value.lower()
     if re.fullmatch(r'[0-9.]+', value):
-        require(not public, 'Choose a DNS name for this Let’s Encrypt option.')
+        require(not public, 'Choose a registered DNS name.')
         return address(value)
     labels = value.split('.')
     require(len(value) <= 253 and all(DNS_LABEL.fullmatch(label) for label in labels)
             and not labels[-1].isdigit(), 'Enter the hostname alone, without https://, path or port.')
     if public:
         require(len(labels) > 1 and labels[-1] not in ('localhost','local','test','internal','invalid'),
-                'Let’s Encrypt needs a registered name and control of its public DNS.')
+                'Use a registered hostname with operator-controlled DNS.')
     return value
+
+
+def public_engine():
+    version = docker_output('version','--format','{{.Server.Version}}').split('.')[0]
+    require(version.isdigit() and int(version)>=28, 'Public mode needs Docker Engine 28+ with standard bridge isolation.')
+
+
+def authority(cfg):
+    if cfg['mode']=='3':
+        require(cfg['bind']=='127.0.0.1' and hostname(cfg['host'], True)==cfg['host'],
+                'Public mode requires a named origin and a loopback backend.')
+        return cfg['host']
+    return f"{cfg['host']}:{cfg['port']}"
 
 
 def choices():
     print('1  Self-signed HTTPS for a private IP or hostname (no domain required)')
     print('2  Let’s Encrypt with manual DNS verification')
-    mode = ask('Certificate choice', '1')
-    require(mode in ('1', '2'), 'Choose 1 or 2.')
-    print('Loopback is for this computer or a private tunnel. For LAN access choose a stable '
-          'private IPv4 address assigned to this machine. Docker port publishing can bypass host firewall rules.')
-    bind = address(ask('Listen on IPv4 address', '127.0.0.1'))
+    print('3  Public HTTPS via an operator-managed reverse proxy (named HTTPS on port 443)')
+    mode = ask('Deployment choice', '1')
+    require(mode in ('1', '2', '3'), 'Choose 1, 2 or 3.')
+    if mode == '3':
+        public_engine()
+        print('You manage DNS, a trusted certificate, firewall and proxy. Setup starts only loopback HTTPS. '
+              'No proxy, public listener or DNS change will be started automatically.')
+        bind = '127.0.0.1'
+        host = hostname(ask('Permanent public hostname'), True)
+    else:
+        print('Loopback is for this computer or a private tunnel. For LAN access choose a stable '
+              'private IPv4 address assigned to this machine. Docker port publishing can bypass host firewall rules.')
+        bind = address(ask('Listen on IPv4 address', '127.0.0.1'))
     if mode == '2':
         print('You need Certbot, outbound HTTPS, a registered domain and permission to create public DNS TXT records. '
               'The certificate name becomes public. You will repeat the DNS challenge when renewing.')
         host = hostname(ask('Registered hostname for Let’s Encrypt'), True)
-    else:
+    elif mode == '1':
         host = hostname(ask('Address clients will type (IP or hostname)', bind), False)
     if re.fullmatch(r'[0-9.]+',host):
         require(host == bind, 'The IP must match the selected interface.')
-    port = int(ask('HTTPS port (1024–65535)', '8443'))
+    port = int(ask('Loopback HTTPS backend port' if mode=='3' else 'HTTPS port (1024–65535)', '8443'))
     require(1024 <= port <= 65535, 'Invalid port.')
-    print(f'Clients will use https://{host}:{port} on {bind}. Changing the URL later requires a planned migration.')
-    if host != bind:
+    url = host if mode=='3' else f'{host}:{port}'
+    print(f'Clients will use https://{url}. Backend {bind}:{port}. Changing the URL later requires a planned migration.')
+    if mode!='3' and host != bind:
         print(f'Make sure {host} resolves to the chosen interface for each client.')
     try:
         with socket.socket() as listener:
@@ -213,7 +235,7 @@ def validate(pair, host, local):
 
 def certificate(root, cfg, renew):
     host = cfg['host']
-    local = cfg['mode'] == '1'
+    local = cfg['mode'] in ('1','3')
     pair = root/'tls'
     require(not renew or pair.is_dir(), 'Restore the existing TLS directory before rotating.')
     if pair.exists() and not renew:
@@ -259,12 +281,12 @@ def certificate(root, cfg, renew):
 
 
 def probe(cfg, root):
-    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode']=='1' else None)
+    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode'] in ('1','3') else None)
     for attempt in range(15):
         try:
             with socket.create_connection((cfg['bind'],cfg['port']),timeout=3) as raw:
                 with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
-                    conn.sendall(f"GET / HTTP/1.1\r\nHost: {cfg['host']}:{cfg['port']}\r\nConnection: close\r\n\r\n".encode())
+                    conn.sendall(f"GET / HTTP/1.1\r\nHost: {authority(cfg)}\r\nConnection: close\r\n\r\n".encode())
                     require(conn.makefile('rb').readline().startswith(b'HTTP/1.1 200 '),'Unexpected HTTPS response.')
                     return
         except ssl.SSLCertVerificationError:
@@ -289,7 +311,7 @@ def setup(root, renew):
     if settings.exists():
         require(settings.stat().st_mode & 0o077 == 0, 'Configuration permissions must be owner-only.')
         cfg = json.loads(settings.read_text())
-        require(cfg['mode'] in ('1','2') and re.fullmatch('[a-f0-9]{32}',cfg['id'])
+        require(cfg['mode'] in ('1','2','3') and re.fullmatch('[a-f0-9]{32}',cfg['id'])
                 and hostname(cfg['host'],cfg['mode']=='2') == cfg['host']
                 and address(cfg['bind']) == cfg['bind'] and 1024<=cfg['port']<=65535, 'Configuration mismatch.')
     else:
@@ -297,7 +319,9 @@ def setup(root, renew):
                 'Missing configuration in existing directory. Restore the original installation.')
         cfg = choices()
         atomic(settings, json.dumps(cfg).encode())
-    origin = f"https://{cfg['host']}:{cfg['port']}"
+    if cfg['mode']=='3':
+        public_engine()
+    origin = 'https://'+authority(cfg)
     project = 'forge-'+cfg['id']
     print('Installation',root,'•',origin)
     env = {**os.environ, 'ORIGIN':origin,'INSTALLATION':cfg['id'],'PORT':str(cfg['port']),
@@ -364,7 +388,11 @@ def setup(root, renew):
     else:
         run('openssl','x509','-in',root/'tls/fullchain.pem','-noout','-enddate')
     print('Before expiry rerun setup with --renew. Local certificate changes require trusting the new certificate.')
-    print('Verified HTTPS at',origin)
+    if cfg['mode']=='3':
+        print('Verified only the loopback HTTPS backend. Public access requires separate proxy setup and verification.')
+        print('See server/PUBLIC_HTTPS.md. Do not trust the backend certificate on client devices.')
+    else:
+        print('Verified HTTPS at',origin)
     print('Manage this installation from server/ with docker compose --env-file',shlex.quote(str(root/'compose.env')), 'ps')
     if invitation.exists():
         print('Read the one-time steward invitation privately (24 hours): cat --', shlex.quote(str(invitation)))

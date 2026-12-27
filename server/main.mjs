@@ -24,7 +24,10 @@ else{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   try{
-   check(req.headers.host===host);
+   // The edge preserves Host and Origin. No forwarded identity is trusted.
+   check(req.headers.host===host&&req.headersDistinct.host?.length===1);
+   check(!Object.keys(req.headers).some(key=>key==='forwarded'||key==='x-real-ip'||key.startsWith('x-forwarded-')));
+   check(!req.headersDistinct.origin||req.headersDistinct.origin.length===1);
    if(req.method==='GET'&&req.url==='/health'){
     const storage=store.transaction(()=>store.get('PRAGMA user_version').user_version);
     res.setHeader('Content-Type','application/json');
@@ -36,9 +39,12 @@ else{
    if(req.method==='GET'&&serve(req,res))return;
    check(!verifyOnly,503,'Update verification is in progress.');
    check(req.method==='POST'&&req.headers.origin===c.origin&&req.headers['content-type']==='application/json'&&/^\/api\/[a-zA-Z]+$/.test(req.url));
+   const cookie=req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
+   // Authenticate before buffering a large save. The actual save rechecks
+   // the session, grant, document lease and revision inside its transaction.
+   if(req.url==='/api/save')await call('home',{},cookie);
    let bytes=0;const parts=[];
    for await(const part of req){bytes+=part.length;check(bytes<(req.url==='/api/save'?200000000:65536),413,'Document too large');parts.push(part)}
-   const cookie=req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
    const result=await call(req.url.slice(5),JSON.parse(Buffer.concat(parts)),cookie);
    if('cookie' in result){
     res.setHeader('Set-Cookie','__Host-forge='+result.cookie+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(result.cookie?3600:0));

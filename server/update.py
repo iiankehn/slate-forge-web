@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 import time
 
-from setup import HERE, ask, atomic, require, run, probe
+from setup import HERE, ask, atomic, require, run, probe, authority, public_engine
 
 KEYS = ('COMPOSE_PROJECT_NAME','ORIGIN','INSTALLATION','PORT','BIND_IP','FORGE_UID','FORGE_GID',
         'STATE_DIR','TLS_DIR','BACKUP_DIR','FORGE_IMAGE','FORGE_REVISION')
@@ -88,11 +88,11 @@ def build(target, tag):
 
 def verify(cfg, root, revision, maintenance):
     probe(cfg,root)
-    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode']=='1' else None)
+    ctx = ssl.create_default_context(cafile=str(root/'tls/fullchain.pem') if cfg['mode'] in ('1','3') else None)
     for path, expected in [('/health',None),('/','Slate Forge Server'),('/editor/','src="start.js"'),('/editor/app.js',None)]:
         with socket.create_connection((cfg['bind'],cfg['port']),timeout=5) as raw:
             with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
-                conn.sendall(f"GET {path} HTTP/1.1\r\nHost: {cfg['host']}:{cfg['port']}\r\nConnection: close\r\n\r\n".encode())
+                conn.sendall(f"GET {path} HTTP/1.1\r\nHost: {authority(cfg)}\r\nConnection: close\r\n\r\n".encode())
                 response = http.client.HTTPResponse(conn)
                 response.begin()
                 require(response.status==200,'Candidate HTTPS check failed for '+path)
@@ -108,7 +108,7 @@ def verify(cfg, root, revision, maintenance):
     if maintenance:
         with socket.create_connection((cfg['bind'],cfg['port']),timeout=5) as raw:
             with ctx.wrap_socket(raw,server_hostname=cfg['host']) as conn:
-                host=f"{cfg['host']}:{cfg['port']}"
+                host=authority(cfg)
                 conn.sendall(f"POST /api/home HTTP/1.1\r\nHost: {host}\r\nOrigin: https://{host}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}".encode())
                 response = http.client.HTTPResponse(conn)
                 response.begin()
@@ -172,10 +172,12 @@ def require_update_space(destination, source, version):
 def cutover(root, target):
     cfg = json.loads((root/'installation.json').read_text())
     require((root/'initialized').read_text()==json.dumps(cfg,sort_keys=True),'Installation marker mismatch.')
+    if cfg['mode']=='3':
+        public_engine()
     journal = root/'update-pending.json'
     require(not journal.is_symlink(),'Unexpected update journal.')
     previous = active_env(root)
-    require(previous['INSTALLATION']==cfg['id'] and previous['ORIGIN']==f"https://{cfg['host']}:{cfg['port']}" and
+    require(previous['INSTALLATION']==cfg['id'] and previous['ORIGIN']=='https://'+authority(cfg) and
             previous['COMPOSE_PROJECT_NAME']=='forge-'+cfg['id'] and previous['TLS_DIR']==str(root/'tls') and
             previous['BIND_IP']==cfg['bind'] and previous['PORT']==str(cfg['port']) and
             previous['FORGE_UID']==str(os.getuid()) and previous['FORGE_GID']==str(os.getgid()) and
