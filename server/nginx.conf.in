@@ -14,9 +14,14 @@ http {
     ssl_protocols TLSv1.2 TLSv1.3;
     map $uri $authentication {
         default "";
-        ~^/api/(login|beginLogin|verifyLogin|recover|setup|resetPassword|confirm|secondConfirm|passkey|providerStart|providerFinish) $binary_remote_addr;
+        ~^/api/(login|beginLogin|recover|setup|resetPassword|passkeyStart|passkeyCreate|providerStart)$ $binary_remote_addr;
+    }
+    map $uri $verification {
+        default "";
+        ~^/api/(verifyLogin|confirm|secondConfirm|passkeyRegister|passkeyLogin|providerFinish)$ $binary_remote_addr;
     }
     limit_req_zone $authentication zone=auth:10m rate=30r/m;
+    limit_req_zone $verification zone=proof:10m rate=30r/m;
     limit_req_zone $binary_remote_addr zone=traffic:10m rate=50r/s;
     limit_req_status 429;
     server {
@@ -36,7 +41,15 @@ http {
         if ($http_x_forwarded_proto != "") { return 400; }
         if ($http_x_forwarded_host != "") { return 400; }
         limit_req zone=auth burst=18 nodelay;
+        limit_req zone=proof burst=18 nodelay;
         limit_req zone=traffic burst=160 nodelay;
+        error_page 429 = @slow;
+        location @slow {
+            default_type application/json;
+            add_header Cache-Control no-store always;
+            add_header Retry-After 5 always;
+            return 429 '{"error":"Too many requests. Wait a few seconds and try again."}';
+        }
         location = /health { return 404; }
         location / {
             client_max_body_size 200000000;
