@@ -27,6 +27,7 @@ import {SafeFontFamily} from './src/font-extension.mjs';
 import {fontCSS,selectFont,fontFamily} from './src/font-families.mjs';
 import {PAGE_NOTE_CSS} from './src/page-notes.mjs';
 import {BlockRevision,TrackBlockChanges,blockReviewItems,decideBlocks,BLOCK_REVIEW_CSS} from './src/block-review.mjs';
+import {beginRestore,clearRestore,interruptedRestore} from './src/restore-progress.mjs';
 import {MAX_DOCUMENTS,MAX_TRASH,LIBRARY_BATCH,checkRestoreCapacity,TabSessionCache,isDevicePointer,LibraryBodyIndex,workspaceUsage} from './src/workspace-capacity.mjs';
 import {compareDocuments} from './src/document-comparison.mjs';
 import {FormatChangeMark,ParagraphFormatReview,paragraphChangeAttrs,TrackFormattingChanges,formatReviewItems,decideFormatting,formatAttrs,withReviewCodeBlocks,FORMAT_REVIEW_CSS} from './src/format-review.mjs';
@@ -334,14 +335,69 @@ function restoredExtras(data){
  return {snippets,templates};
 }
 
-async function confirmRestoredWorkspace(valid,ocr){
- await flushDeviceSave();
+let committingRestore=false;
+const restoreBusy='Wait for the current restore to finish.';
+function reportInterruptedRestore(){
+ try{
+  const message=interruptedRestore(localStorage,state.id);
+  if(!message)return;
+  modal('Restore interrupted','<p>'+message+'</p><p>Keep the original backup or recovery code. Check documents, PDF &amp; forms and Scan &amp; OCR before retrying to avoid duplicates.</p>');
+  clearRestore(localStorage,state.id);
+ }catch{/* Blocked storage must not prevent opening existing work. */}
+}
+
+async function checkOCRDestination(id,ocr){
+ if(!ocr)return;
+ const drafts=ocrDraftStore();
+ if(await drafts.get(id)||await drafts.getScan(id))throw Error('An OCR draft already exists. Use an empty workspace to keep both drafts.');
+}
+
+// Preflight is cancellable. Serialize only the commit window, keeping the
+// workspace selected while its independent stores acknowledge their writes.
+async function commitRestore({valid,records,ocr,incoming,replace=false,apply,complete}){
+ if(committingRestore)throw Error(restoreBusy);
  if(!valid())return;
- if(!deviceWriter||deviceDirty||deviceError)throw Error(deviceError||'Check device storage before closing.');
- if(ocr){
-  try{await restoreOCRBackup(ocrDraftStore(),state.id,ocr)}
-  catch(error){throw Error('Device save completed but the OCR draft was not restored. '+error.message)}
- }
+ if(toolsPending||hasToolDrafts(state.id))throw Error('Save pending PDF edits before restoring.');
+ committingRestore=true;
+ let progress,detail='';
+ try{
+  await flushDeviceSave();
+  await flushRecovery();
+  if(!valid())return;
+  if(!deviceWriter||deviceError)throw Error(deviceError||'Device storage is unavailable.');
+  await checkOCRDestination(state.id,ocr);
+  if(!valid())return;
+  if(!replace)checkRestoreCapacity(incoming,state);
+  try{progress=beginRestore(localStorage,state.id)}
+  catch{throw Error('Cannot record restore progress. Check browser storage and reopen this workspace before retrying.')}
+  if(records.length){
+   await toolStore().putMany(records);
+   detail='PDFs saved. ';
+   progress.savedPDFs();
+  }
+  if(!valid())throw Error('The original view changed. Check this workspace before retrying.');
+  const next=apply();
+  const currentOwner=workspaceGuard();
+  detail+='Documents opened in this tab. Device save unconfirmed. ';
+  openDoc(next);
+  await flushDeviceSave();
+  if(!currentOwner())return;
+  if(!deviceWriter||deviceDirty||deviceError)throw Error(deviceError||'Check device storage before closing.');
+  detail='Documents and any PDFs saved. ';
+  if(ocr){
+   detail+='OCR draft not confirmed. ';
+   progress.savedDocuments();
+   await restoreOCRBackup(ocrDraftStore(),state.id,ocr);
+   if(!currentOwner())return;
+  }
+  detail='Data saved. ';
+  progress.finish();
+  complete();
+ }catch(error){
+  if(!progress)throw error;
+  modal(replace?'Recovery incomplete':'Restore incomplete','<p>'+esc(detail+error.message)+'</p><p>Keep the original backup or recovery code. Check the workspace before retrying.</p>');
+  try{progress.finish()}catch{/* A stale marker is safer than missing a warning. */}
+ }finally{committingRestore=false}
 }
 
 async function appendBackup(result,valid){
@@ -351,37 +407,23 @@ async function appendBackup(result,valid){
  const docs=data.docs.map(importDoc),trash=(data.trash??[]).map(importDoc);
  const {snippets,templates}=restoredExtras(data);
  const sessionId=state.id,records=[];
- if(ocr){
-  const drafts=ocrDraftStore();
-  if(await drafts.get(sessionId)||await drafts.getScan(sessionId))throw Error('An OCR draft already exists. Use an empty workspace to keep both drafts.');
- }
  if(pdfs.length){
   const {loadPDF,normalizePDFState}=await import('./src/pdf-model.mjs');
   for(const item of pdfs){
    const pdf=await loadPDF(item.bytes);
    records.push({...item,id:uuid(),workspace:sessionId,state:normalizePDFState(item.state,pdf.getPageCount())});
   }
-  if(!valid())return;
-  checkRestoreCapacity(data,state);
-  await toolStore().putMany(records);
  }
- if(!valid())return;
- // The PDF batch is atomic in its own database. Never announce success
- // for the whole restore before the other stores acknowledge their writes.
- let progress=records.length?'PDFs saved. ':'';
- try{
+ await commitRestore({valid,records,ocr,incoming:data,apply(){
   checkRestoreCapacity(data,state);
   state.docs.push(...docs);
   state.trash.push(...trash);
   state.snippets=[...(state.snippets??[]),...snippets];
   state.templates=[...(state.templates??[]),...templates];
-  progress+='Documents added to this tab. ';
-  openDoc(docs[0].id);
-  await confirmRestoredWorkspace(valid,ocr);
-  if(valid())toast('Complete backup restored: '+docs.length+' documents and '+records.length+' PDFs.');
- }catch(error){
-  if(valid())modal('Restore incomplete','<p>'+esc(progress+error.message)+'</p><p>Keep the original backup. Check the workspace before retrying.</p>');
- }
+  return docs[0].id;
+ },complete(){
+  toast('Complete backup restored: '+docs.length+' documents and '+records.length+' PDFs.');
+ }});
 }
 
 async function start(){let record=null;try{let raw=sessionStorage.getItem(KEY);state=raw?JSON.parse(raw):null}catch{}try{deviceDatabase=deviceStore();record=state?.id?await deviceDatabase.get(state.id):await deviceDatabase.latest();if(record?.ended){state=null;record=null}else if(record?.state&&(isDevicePointer(state)||!state||(record.state.modifiedAt||0)>(state.modifiedAt||0)))state=record.state;if(isDevicePointer(state)){state=null;toast('The saved workspace is unavailable. Import an exported backup to restore it.')}}catch{if(isDevicePointer(state))state=null;deviceError='Device storage is unavailable. Export a backup before closing.'}try{state??=fresh();if(!Array.isArray(state.docs)||!state.id)throw Error();if(!Array.isArray(state.trash))state.trash=[]}catch{state=fresh();record=null;toast('A new workspace was started. Import an exported backup to restore documents.')}
@@ -461,7 +503,7 @@ async function importFile(file){const active=workspaceGuard(),valid=()=>active()
 action('end',()=>{modal('End this session?',`<p>Export your documents or a session backup first. Ending removes this workspace from the tab and ordinary device storage. Its encrypted recovery copy remains locked, if enabled.</p><button class="wide" id="backupBeforeEnd">Export session backup</button><button class="wide danger" id="confirmEnd">End session and clear documents</button>`);action('backupBeforeEnd',()=>$('backup').click());action('confirmEnd',async()=>{const token=dialogVersion;try{await flushRecovery();if(token!==dialogVersion||!$('dialog').open)return}catch{if(token!==dialogVersion||!$('dialog').open)return;modal('Latest recovery save failed','<p>Export a backup before ending if you need your latest changes. The last successful recovery copy will remain locked.</p><button id="saveBeforeEnd" class="wide">Export backup</button><button id="forceEnd" class="wide danger">End without saving latest changes</button>');action('saveBeforeEnd',()=>$('backup').click());action('forceEnd',endSessionNow);return}endSessionNow()})});
 action('privacy',()=>modal('About your workspace',`<p>This app has no user accounts or cloud document storage. Random workspace tokens organize browser-local files; they are not logins or hardware identifiers. There is no cross-device sync. Documents, trash and history save automatically in this browser profile and reopen after closing. Ordinary device copies are not code-protected. Anyone using this browser profile can open saved work.</p><p>Separate live tabs use separate workspaces. This is workspace separation, not user authentication. On shared devices, use End session before handing over the browser: it removes this workspace’s ordinary device copy and tab contents.</p><p>Optional encrypted recovery is separate and requires its code. End session leaves that copy locked. Keep codes private. Appearance preferences are saved separately and remain after ending.</p><p>Browser clearing or storage limits can remove local work. Keep exported backups. Downloaded files remain after End session.</p>`));
 if('launchQueue'in window)window.launchQueue.setConsumer(params=>{if(templateMode){toast('Finish editing the template before opening a file.');return}workspaceHome?.close();const id=state.id;return consumeLaunchFiles(params,file=>/\.pdf$/i.test(file.name)?showDocumentTool('pdf',file):importFile(file),toast,()=>state.id===id)});wireDeviceFeatures();handleShortcut();action('focus',toggleFocus);action('closeDialog',close);$('dialog').addEventListener('close',()=>{if(!$('dialog').open){stopReading();cleanupDesignEditor()}});$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))close()});addEventListener('resize',layout);addEventListener('beforeunload',e=>{if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(closeInspectorOnEscape(e,{open:!$('inspector').hidden,dialogOpen:!!document.querySelector('dialog[open]'),onClose:closeInspector}))return;if(exitFocusOnEscape(e,{focused:document.body.classList.contains('focus'),dialogOpen:!!document.querySelector('dialog[open]'),onExit:()=>toggleFocus(false)}))return;if(e.defaultPrevented)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&!document.querySelector('dialog[open]')){e.preventDefault();showPagePreview()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showCommands()}if((e.ctrlKey||e.metaKey)&&e.key==='f'&&!document.querySelector('dialog[open]')){e.preventDefault();showFind()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveWorkspaceNow()}if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(document.body.classList.contains('show-library'))sidebar.closeMobile(true)}});}
-async function endSessionNow(){if(templateMode)return;dismissReader();if(deviceEnding)return;clearTimeout(deviceTimer);deviceEnding=true;workspaceEpoch++;try{await toolStore().end(state.id);await ocrDraftStore().end(state.id);if(deviceWriter)await deviceWriter.end(state.id);else if(deviceDatabase)await deviceDatabase.end(state.id);else throw Error('Device storage is unavailable.');sessionStorage.removeItem(KEY)}catch{deviceEnding=false;deviceError='Could not clear saved workspace. Export your changes, then reload or clear this site’s data before sharing the browser.';renderSaveStatus();toast(deviceError);return}stopRecovery();clearSessionUI();$('search').value='';editor.destroy();editor=null;state=fresh();deviceWriter=new DeviceWriter(deviceDatabase);deviceEnding=false;deviceDirty=false;deviceError='';toolsError='';let d=blank();state.docs=[d];state.active=d.id;close();loading=true;mountEditor();$('title').value=d.title;loading=false;layout();stats();renderList();save();workspaceHome?.open();toast('Session ended. Its device copy was removed; encrypted recovery remains locked.')}
+async function endSessionNow(){if(committingRestore){toast(restoreBusy);return}if(templateMode)return;dismissReader();if(deviceEnding)return;clearTimeout(deviceTimer);deviceEnding=true;workspaceEpoch++;try{await toolStore().end(state.id);await ocrDraftStore().end(state.id);if(deviceWriter)await deviceWriter.end(state.id);else if(deviceDatabase)await deviceDatabase.end(state.id);else throw Error('Device storage is unavailable.');sessionStorage.removeItem(KEY)}catch{deviceEnding=false;deviceError='Could not clear saved workspace. Export your changes, then reload or clear this site’s data before sharing the browser.';renderSaveStatus();toast(deviceError);return}stopRecovery();clearSessionUI();$('search').value='';editor.destroy();editor=null;state=fresh();deviceWriter=new DeviceWriter(deviceDatabase);deviceEnding=false;deviceDirty=false;deviceError='';toolsError='';let d=blank();state.docs=[d];state.active=d.id;close();loading=true;mountEditor();$('title').value=d.title;loading=false;layout();stats();renderList();save();workspaceHome?.open();toast('Session ended. Its device copy was removed; encrypted recovery remains locked.')}
 function showHistory(){let history=current().history;modal('Version history','<p>Snapshots are kept in this session, up to 12 per document. Restoring replaces the current content.</p>'+history.map((h,i)=>`<button class="wide" data-restore="${i}">${esc(h.title||'Untitled document')}<small>${new Date(h.at).toLocaleString()}</small></button>`).reverse().join(''));for(let b of document.querySelectorAll('[data-restore]'))b.onclick=()=>{let snapshot=history[Number(b.dataset.restore)];close();checkpoint();editor.commands.setContent(snapshot.content);$('title').value=snapshot.title;if(snapshot.layout){current().layout=normalizeLayout(snapshot.layout);layout()}update();toast('Version restored.')}}
 let panelSelection,findIndex=0,findSelection=null;
 function clearSessionUI(){dismissReader();objectPanelAnchor='';panelImagePosition=null;toggleFocus(false);metricsCache=null;outlineSignature='';for(let url of downloadURLs)URL.revokeObjectURL(url);downloadURLs=[];$('downloadResult')?.remove();if($('findbar'))$('findbar').hidden=true;for(let id of ['findQuery','replaceQuery'])if($(id))$(id).value='';if($('findCount'))$('findCount').textContent='Type to search';if($('inspector'))$('inspector').hidden=true;if($('panelBody'))$('panelBody').replaceChildren();if($('contextbar'))$('contextbar').hidden=true;findIndex=0}
@@ -530,7 +572,7 @@ function refreshTemplateEditor(){
  layout();stats();renderList();
 }
 function editSavedTemplate(source){
- if(templateMode||deviceEnding||toolsPending||applyingRedactions||editor.view.composing)return;
+ if(templateMode||deviceEnding||committingRestore||toolsPending||applyingRedactions||editor.view.composing)return;
  try{editor.schema.nodeFromJSON(source.content).check()}
  catch{toast('Cannot open this template safely. The original is unchanged.');return}
  const draft=blank(source.title,structuredClone(source.content));
@@ -615,7 +657,7 @@ $('templateCopyBack').onclick=()=>{
 };
 $('templateCopyForm').onsubmit=event=>{event.preventDefault();void saveEditedTemplate()};
 addEventListener('beforeunload',event=>{
- if(templateMode?.dirty||templateMode?.saving){event.preventDefault();event.returnValue=''}
+ if(committingRestore||templateMode?.dirty||templateMode?.saving){event.preventDefault();event.returnValue=''}
 });
 function mountSavedTemplates(container,{beforeCreate=close,cards=false}={}){
  const owner=state;owner.templates??=[];
@@ -721,7 +763,7 @@ async function flushDeviceSave(){if(templateWrite)await templateWrite;clearTimeo
 async function saveWorkspaceNow(){if(templateMode)return saveEditedTemplate();try{checkpoint();save();await flushDeviceSave();await flushRecovery();if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError)throw Error(toolsError||deviceError||'Some changes still need saving. Check App status or export a backup.');toast('Workspace saved on this device.')}catch(error){toast(error.message)}}
 function renderDeviceStorage(body,notify){body.innerHTML=('<p>Documents save automatically on this browser, even with encrypted recovery off. Each workspace has a random local token, not a hardware device ID. No app account is required. Closing and reopening restores saved work. Anyone using this browser profile can open ordinary saved documents. Use End session to remove this workspace on shared devices.</p><button class="wide" id="saveDeviceNow">Save on device now</button><button class="wide primary" id="requestDevicePersistence">Allow persistent device storage</button><p id="persistenceStatus" role="status">Checking storage permission…</p><p>The browser may show a permission prompt or decide automatically. If permission is declined, saving still works but the browser may evict data. Clearing site data removes saved work regardless of permission. Keep exported backups.</p><h3>Workspace capacity</h3><p id="workspaceCapacity"></p><p id="storageCapacityEstimate" role="status">Checking available storage…</p><button id="refreshStorageCapacity" class="wide">Refresh capacity</button><h3>Saved workspaces on this browser</h3><div id="savedWorkspaces">Loading…</div>');const workspaceId=state.id;async function refreshCapacity(){if(workspaceId!==state.id)return;const stats=workspaceUsage(state);$('workspaceCapacity').textContent=`${stats.documents} of ${stats.documentLimit} documents · ${stats.deleted} deleted · ${stats.historyEntries} history entries · ${(stats.bytes/1048576).toFixed(1)} MB of text, embedded images and history.`+(tabCache.reduced?' Tab cache is reduced; committed work reopens from device storage.':'');const output=$('storageCapacityEstimate');try{const estimate=formatStorageEstimate(await navigator.storage?.estimate?.());if(!output.isConnected||workspaceId!==state.id)return;output.textContent=estimate?`${estimate.usedMB} MB used of approximately ${estimate.quotaMB} MB for this site (${estimate.percent}%). `+(estimate.nearLimit?'Storage is nearly full. Export backups and remove unused files or workspaces.':'This includes offline components and saved document tools. Browser capacity can change.'):'The browser does not provide a storage-capacity estimate.'}catch{if(output.isConnected)output.textContent='Storage capacity could not be checked.'}}action('refreshStorageCapacity',refreshCapacity);refreshCapacity();const output=$('persistenceStatus');navigator.storage?.persisted?.().then(granted=>{if(output.isConnected)output.textContent=granted?'Persistent storage is allowed.':'Persistent storage has not been granted.'}).catch(()=>{if(output.isConnected)output.textContent='Permission status is unavailable.'});if(!navigator.storage?.persist)output.textContent='Persistent storage permission is unavailable in this browser context.';action('saveDeviceNow',async()=>{try{deviceDirty=true;await flushDeviceSave();notify('Workspace saved on this device.')}catch(error){notify(error.message)}});action('requestDevicePersistence',async()=>{const result=await requestPersistence(navigator.storage);if(output.isConnected)output.textContent={granted:'Persistent storage allowed. Manual clearing still removes saved work.',denied:'The browser did not grant persistent storage. Device saving remains available.',unavailable:'Persistent storage permission is unavailable.'}[result]});const list=$('savedWorkspaces');deviceDatabase?.summaries().then(records=>{if(!list.isConnected)return;list.replaceChildren();for(const record of records){const button=document.createElement('button');button.className='wide';const titles=record.titles;button.textContent=titles.slice(0,2).join(' · ')+(record.documentCount>2?' +'+(record.documentCount-2):'');button.setAttribute('aria-label','Open workspace: '+button.textContent);button.disabled=record.id===state.id;button.onclick=()=>openDeviceWorkspace(record.id,notify);const small=document.createElement('small');small.textContent=record.id===state.id?'Current workspace':new Date(record.updated).toLocaleString();button.append(small);list.append(button)}if(!records.length)list.textContent='No saved workspaces yet.'}).catch(()=>{if(list.isConnected)list.textContent='Saved workspaces could not be read.'});if(!deviceDatabase)list.textContent='Device storage is unavailable.'}
 async function workspaceIsOpen(id){if(!('BroadcastChannel'in window))return false;const probe=new BroadcastChannel('document-studio-tabs-v1'),token=uuid();let owned=false;probe.onmessage=e=>{if(e.data.kind==='owned'&&e.data.token===token)owned=true};probe.postMessage({kind:'probe',id,token});await new Promise(resolve=>setTimeout(resolve,250));probe.close();return owned}
-async function openDeviceWorkspace(id,notify){const sessionId=state.id,token=dialogVersion;try{await flushDeviceSave();await flushRecovery();const record=await deviceDatabase.get(id);if(!record?.state||record.ended)throw Error('This workspace is no longer available.');if(await workspaceIsOpen(id))throw Error('This workspace is open in another tab. Use that tab or close it first.');if(sessionId!==state.id||token!==dialogVersion||!$('workspaceHome').open)return;stopRecovery();clearSessionUI();state=record.state;toolsError=hasToolDrafts(state.id)?'Unsaved PDF edits remain in this tab. Export a complete backup before closing.':'';deviceWriter=new DeviceWriter(deviceDatabase,record.revision);deviceDirty=false;deviceError='';workspaceHome.close();openDoc(state.active);if(state.recoveryId)recoveryStatus('Recovery locked — unlock to resume');toast('Saved workspace opened.')}catch(error){notify(error.message)}}
+async function openDeviceWorkspace(id,notify){if(committingRestore){notify(restoreBusy);return}const sessionId=state.id,token=dialogVersion;try{await flushDeviceSave();await flushRecovery();const record=await deviceDatabase.get(id);if(!record?.state||record.ended)throw Error('This workspace is no longer available.');if(await workspaceIsOpen(id))throw Error('This workspace is open in another tab. Use that tab or close it first.');if(sessionId!==state.id||token!==dialogVersion||!$('workspaceHome').open)return;if(committingRestore){notify(restoreBusy);return}stopRecovery();clearSessionUI();state=record.state;toolsError=hasToolDrafts(state.id)?'Unsaved PDF edits remain in this tab. Export a complete backup before closing.':'';deviceWriter=new DeviceWriter(deviceDatabase,record.revision);deviceDirty=false;deviceError='';workspaceHome.close();openDoc(state.active);if(state.recoveryId)recoveryStatus('Recovery locked — unlock to resume');toast('Saved workspace opened.');reportInterruptedRestore()}catch(error){notify(error.message)}}
 
 let recoveryWriter=null,recoveryTimer=null,recoveryDirty=false,recoveryVersion=0,recoveryDatabase=null,recoveryLastSaved='';
 function recoveryAvailable(){return !!(globalThis.crypto?.subtle&&globalThis.indexedDB)}
@@ -789,16 +831,50 @@ function renderRecovery(body,notify){if(!recoveryAvailable()){body.innerHTML=('<
   action('cancelRecovery',()=>openSettings('recovery'));
   $('newRecoveryCode').value=code;$('newRecoveryCode').focus();
   action('confirmRecovery',async()=>{if(!$('savedRecoveryCode').checked){notify('Save the recovery code and tick the checkbox first.');return}let sessionId=state.id,token=dialogVersion;const button=$('confirmRecovery');button.disabled=true;try{let writer=completeRecoveryWriter(code,0);await writer.save(state);if(sessionId!==state.id||token!==dialogVersion||!button.isConnected)return;recoveryWriter=writer;state.recoveryId=parseRecoveryCode(code).id;recoveryLastSaved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});recoveryStatus('Recovery enabled');scheduleRecovery();openSettings('recovery');$('settingsFeedback').textContent='Encrypted recovery enabled. Keep your code safe.'}catch(error){notify('Recovery could not be enabled: '+error.message);if(button.isConnected)button.disabled=false}})});
- async function openSavedRecovery(resume=false){if(!resume&&!$('replaceRecoveryWorkspace').checked){notify('Confirm replacing this tab’s workspace first.');return}const code=$('recoveryCodeInput').value.trim(),sessionId=state.id,token=dialogVersion;try{const {id}=parseRecoveryCode(code),record=await recoveryDatabase.get(id),payload=await openWorkspace(record,code);if(sessionId!==state.id||token!==dialogVersion||!$('workspaceHome').open)return;if(!Array.isArray(payload.docs)||!payload.docs.length||payload.docs.length>MAX_DOCUMENTS||!Array.isArray(payload.trash)||payload.trash.length>200)throw Error('The recovery copy has an invalid workspace.');if(resume){if(id!==state.recoveryId)throw Error('Use the recovery code belonging to this tab’s workspace.');recoveryWriter=completeRecoveryWriter(code,record.revision);openSettings('recovery');scheduleRecovery();$('settingsFeedback').textContent='Recovery unlocked. This tab’s latest work was kept.';return}checkRestoreCapacity(payload);const extras=restoredExtras(payload);let docs=payload.docs.map(importDoc),trash=payload.trash.map(importDoc);const restoredOCR=validateOCRBackup(payload.__recoveryOCR);const restoredPDFs=decodeRecoveryPDFs(payload.__recoveryPDFs);if(restoredPDFs.length){const {loadPDF,normalizePDFState}=await import('./src/pdf-model.mjs'),records=[];for(const item of restoredPDFs){const pdf=await loadPDF(item.bytes);records.push({...item,id:uuid(),workspace:sessionId,state:normalizePDFState(item.state,pdf.getPageCount())})}const existing=await toolStore().list(sessionId);if(existing.reduce((n,r)=>n+r.bytes.length,0)+records.reduce((n,r)=>n+r.bytes.length,0)>40000000)throw Error('Restored PDFs would exceed 40 MB. Export current PDFs and use an empty workspace.');if(sessionId!==state.id||token!==dialogVersion)return;await toolStore().putMany(records)}if(sessionId!==state.id||token!==dialogVersion)return;stopRecovery();clearSessionUI();state={...fresh(),id:state.id,docs,trash,...extras,recoveryId:id,active:docs[Math.max(0,payload.docs.findIndex(d=>d.id===payload.active))].id};recoveryWriter=completeRecoveryWriter(code,record.revision);workspaceHome.close();
- const valid=workspaceGuard();
- openDoc(state.active);
- try{await confirmRestoredWorkspace(valid,restoredOCR)}
- catch(error){
-  if(valid())modal('Recovery incomplete','<p>Documents opened in this tab. '+esc(error.message)+'</p><p>Check storage before closing.</p>');
-  return;
+ async function openSavedRecovery(resume=false){
+  if(committingRestore){notify(restoreBusy);return}
+  if(!resume&&!$('replaceRecoveryWorkspace').checked){notify('Confirm replacing this tab’s workspace first.');return}
+  const code=$('recoveryCodeInput').value.trim(),sessionId=state.id,token=dialogVersion,active=workspaceGuard();
+  const valid=()=>active()&&token===dialogVersion&&$('workspaceHome').open&&!templateMode;
+  try{
+   const {id}=parseRecoveryCode(code),record=await recoveryDatabase.get(id),payload=await openWorkspace(record,code);
+   if(!valid())return;
+   checkRestoreCapacity(payload);
+   if(!Array.isArray(payload.trash))throw Error('The recovery copy has an invalid workspace.');
+   if(resume){
+    if(id!==state.recoveryId)throw Error('Use the recovery code belonging to this tab’s workspace.');
+    recoveryWriter=completeRecoveryWriter(code,record.revision);
+    openSettings('recovery');
+    scheduleRecovery();
+    $('settingsFeedback').textContent='Recovery unlocked. This tab’s latest work was kept.';
+    return;
+   }
+   const extras=restoredExtras(payload),docs=payload.docs.map(importDoc),trash=payload.trash.map(importDoc);
+   const ocr=validateOCRBackup(payload.__recoveryOCR),pdfs=decodeRecoveryPDFs(payload.__recoveryPDFs),records=[];
+   if(pdfs.length){
+    const {loadPDF,normalizePDFState}=await import('./src/pdf-model.mjs');
+    for(const item of pdfs){
+     const pdf=await loadPDF(item.bytes);
+     records.push({...item,id:uuid(),workspace:sessionId,state:normalizePDFState(item.state,pdf.getPageCount())});
+    }
+   }
+   await commitRestore({valid,records,ocr,replace:true,apply(){
+    stopRecovery();
+    clearSessionUI();
+    const selected=docs[Math.max(0,payload.docs.findIndex(d=>d.id===payload.active))].id;
+    state={...fresh(),id:sessionId,docs,trash,...extras,active:selected};
+    workspaceHome.close();
+    return selected;
+   },complete(){
+    // Do not let ordinary autosave replace the encrypted source with a
+    // partial restore, even if the next edit happens immediately.
+    recoveryWriter=completeRecoveryWriter(code,record.revision);
+    state.recoveryId=id;
+    save();
+    toast('Workspace recovered from this browser.');
+   }});
+  }catch(error){if(valid())notify('Could not recover: '+error.message)}
  }
- if(valid())toast('Workspace recovered from this browser.');
- }catch(error){notify('Could not recover: '+error.message)}}
  action('openRecovery',()=>openSavedRecovery(false));action('resumeRecovery',()=>openSavedRecovery(true));$('resumeRecovery').hidden=!/^[a-f0-9]{24}$/.test(state.recoveryId||'');
 }
 function renderGettingStarted(body,select,showBackups){body.innerHTML=('<p>Write and format in Continuous editing, then use File → Export and print for a separate copy. Layout, review and PDF tools have format-specific limits. Keep originals, inspect exported files and use the supported-workflow guide below.</p><p><strong>Documents save on this browser/profile.</strong> They do not sync to an account. Private browsing, clearing site data, device loss or browser eviction can remove them. Save warnings need attention before closing the tab.</p><p>File → Backups includes documents, history, PDFs and OCR drafts. Save the downloaded file, then restore through Open a file. Encrypted backups need their original password.</p><p>Moving from the original Site to GitHub Pages changes the address that owns browser storage. Export a complete backup at the old address and import it at the new address before removing the original.</p><button id="guideBackup" class="wide">Go to Backups</button><button id="guideImport" class="wide">Open a document or backup</button><button id="guideStatus" class="wide">Check saving and offline status</button><p><a href="./help.html#support-matrix" target="_blank" rel="noopener">Supported workflows and file limits</a></p><p><a href="./help.html" target="_blank" rel="noopener">Read the full guide and known limits</a></p>');action('guideBackup',showBackups);action('guideImport',()=>{workspaceHome.close();$('import').click()});action('guideStatus',()=>select('appStatus',true))}
@@ -823,9 +899,9 @@ async function renderOfflinePreparation(body,abort){
 }
 async function renderAppStatus(body,select,showBackups){const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;body.innerHTML=(`<div class="app-status-grid"><div><small>Workspace storage</small><strong id="appSaveStatus"></strong></div><div><small>Connection signal</small><strong>${navigator.onLine===false?'Offline':'Online'}</strong></div><div><small>Offline app</small><strong id="appOfflineStatus"></strong></div><div><small>App mode</small><strong>${installed?'Installed app':'Browser tab'}</strong></div></div><p id="appStorageUsage">Checking available storage…</p><p id="appPersistenceStatus">Checking storage protection…</p><button class="wide" id="checkAppUpdates">Check for app updates</button><button class="wide" id="statusBackup">Go to Backups</button><button class="wide" id="statusDeviceStorage">Manage device storage</button><p id="appUpdateStatus" role="status"></p><p>Documents stay on this browser/profile. Keep independent backups before clearing browser data or switching devices. Network status is a browser signal; it does not guarantee a working connection.</p>`);$('appSaveStatus').textContent=dirty||deviceError||toolsError||!$('recoveryWarning').hidden?'Save needs attention':deviceDirty||toolsPending||recoveryDirty?'Saving…':'Saved on this device';$('appOfflineStatus').textContent=offlineShellStatus;const offlineButton=document.createElement('button');offlineButton.className='wide';offlineButton.textContent='Prepare PDF and OCR for offline use';offlineButton.onclick=()=>select('offlineTools',true);body.append(offlineButton);action('statusBackup',showBackups);action('statusDeviceStorage',()=>select('deviceStorage',true));action('checkAppUpdates',async()=>{const output=$('appUpdateStatus');try{const registration=appUpdates.registration;if(!registration)throw Error('Update checking requires HTTPS and a working service worker.');await registration.update();if(output.isConnected)output.textContent=registration.waiting?'An update is ready and will apply automatically when pending work is saved.':'Update check complete. New releases apply automatically.'}catch(error){if(output.isConnected)output.textContent=error.message}});const usage=$('appStorageUsage'),permission=$('appPersistenceStatus');try{const estimate=formatStorageEstimate(await navigator.storage?.estimate?.());if(usage.isConnected)usage.textContent=estimate?`${estimate.usedMB} MB used of approximately ${estimate.quotaMB} MB allowed for this site.${estimate.nearLimit?' Storage is nearly full — export backups and remove unneeded workspaces.':''}`:'Storage usage is unavailable in this browser.'}catch{if(usage.isConnected)usage.textContent='Storage usage is unavailable.'}try{const granted=await navigator.storage?.persisted?.();if(permission.isConnected)permission.textContent=granted?'Persistent storage is allowed.':'Persistent storage is not confirmed. Request it in Device storage.'}catch{if(permission.isConnected)permission.textContent='Storage protection status is unavailable.'}}
 function setupPWA(){updateNetworkStatus();addEventListener('online',updateNetworkStatus);addEventListener('offline',updateNetworkStatus);action('appStatus',()=>openSettings('appStatus'));action('connectionStatus',()=>openSettings('appStatus'));const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;function installLabel(){$('installApp').textContent=installed()?'App installed':'Install app'}installLabel();addEventListener('appinstalled',()=>{installPrompt=null;$('installApp').textContent='App installed';toast('Slate Forge installed.')});addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event});action('installApp',()=>openSettings('installApp'));if(!('serviceWorker'in navigator)||!isSecureContext){offlineShellStatus='Requires HTTPS';$('offlineStatus').textContent='Offline setup requires HTTPS';return}navigator.serviceWorker.ready.then(async()=>{try{const available=await caches.match(new URL('./',location.href).href);offlineShellStatus=available?'Available on this browser':'Unavailable on this host';$('offlineStatus').textContent=available?'Offline shell available':'Offline page unavailable on this host'}catch{offlineShellStatus='Unavailable';$('offlineStatus').textContent='Offline shell unavailable'}}).catch(()=>{})}
-async function prepareAppUpdate(){if(!state||!editor)return true;if(templateMode||applyingRedactions||offlinePreparing||toolsPending||document.querySelector('dialog[open]:not(#workspaceHome)')||editor.view.composing)return false;checkpoint();save();try{await flushDeviceSave();await flushRecovery()}catch{return false}return !(templateMode||dirty||deviceError||deviceDirty||recoveryDirty||toolsPending||toolsError)}
+async function prepareAppUpdate(){if(committingRestore)return false;if(!state||!editor)return true;if(templateMode||applyingRedactions||offlinePreparing||toolsPending||document.querySelector('dialog[open]:not(#workspaceHome)')||editor.view.composing)return false;checkpoint();save();try{await flushDeviceSave();await flushRecovery()}catch{return false}return !(committingRestore||templateMode||dirty||deviceError||deviceDirty||recoveryDirty||toolsPending||toolsError)}
 const appUpdates=automaticUpdates({beforeReload:prepareAppUpdate});
-appUpdates.ready.then(()=>{if(!appUpdates.reloading)return start()}).catch(error=>{if($('startupHelp'))$('startupHelp').hidden=false;$('saveState').textContent='Workspace could not start';toast('The editor could not start. Reload the page or try another browser.');console.error(error)});
+appUpdates.ready.then(()=>{if(!appUpdates.reloading)return start().then(reportInterruptedRestore)}).catch(error=>{if($('startupHelp'))$('startupHelp').hidden=false;$('saveState').textContent='Workspace could not start';toast('The editor could not start. Reload the page or try another browser.');console.error(error)});
 
 // Keep select-all inside writing; native fields and other editors own their shortcuts.
 document.addEventListener('keydown',event=>{if(writingSelectAllIntent(event,editor?.view.dom,document)){event.preventDefault();runMenuAction('selectAll')}});

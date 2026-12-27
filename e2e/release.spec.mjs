@@ -1276,7 +1276,7 @@ test('File reports an incomplete restore when the device transaction fails',asyn
  expect(readWorkspaceBackup(await fs.readFile(saved)).workspace.docs.map(d=>d.title)).toEqual(['Release smoke document','Imported copy']);
 });
 
-test('File restores encrypted recovery into a new session and saves the recovered document',async({page})=>{
+test('File restores encrypted recovery and cancels a pending import for the same workspace ID',async({page},testInfo)=>{
  await start(page);await write(page);
  await menu(page,'File','recovery');
  await page.locator('#createRecovery').click();
@@ -1288,13 +1288,155 @@ test('File restores encrypted recovery into a new session and saves the recovere
  await page.locator('#confirmEnd').click();
  await expect(page.locator('#dialog')).not.toBeVisible();
  await expect(page.locator('#document-content')).not.toContainText('An independent backup');
+ await delayBackupRead(page,testInfo);
  await menu(page,'File','recovery');
  await page.locator('#recoveryCodeInput').fill(code);
  await page.locator('#replaceRecoveryWorkspace').check();
  await page.locator('#openRecovery').click();
  await expect(page.locator('#toast')).toContainText('Workspace recovered');
+ await page.evaluate(()=>window.finishRead());
+ await menu(page,'File','saveNow');
+ await expect(page.locator('#toast')).toContainText('Workspace saved');
+ await expect(page.locator('#docCount')).toHaveText('1');
  await expect(page.locator('#document-content')).toContainText('An independent backup');
  await expect(page.locator('#saveState')).toContainText('Saved on this device');
  await page.reload();await enterEditor(page);
  await expect(page.locator('#document-content')).toContainText('An independent backup');
+});
+
+async function recoveryRevision(page){
+ return page.evaluate(()=>new Promise((resolve,reject)=>{
+  const open=indexedDB.open('document-studio-recovery');
+  open.onsuccess=()=>{
+   const db=open.result,request=db.transaction('workspaces').objectStore('workspaces').getAll();
+   request.onsuccess=()=>{db.close();resolve(request.result[0].revision)};
+   request.onerror=()=>reject(request.error);
+  };
+  open.onerror=()=>reject(open.error);
+ }));
+}
+
+async function restoreFixture(testInfo){
+ const file=testInfo.outputPath('mixed.zip'),pdf=await PDFDocument.create();
+ pdf.addPage().drawText('Synthetic PDF');
+ await fs.writeFile(file,createWorkspaceBackup({
+  docs:[{title:'Staged text',content:{type:'doc',content:[{type:'paragraph'}]}}],trash:[]
+ },[{name:'Synthetic.pdf',bytes:await pdf.save(),state:{}}],{text:'Staged OCR'}));
+ return file;
+}
+
+test('A failed OCR restore keeps the previous encrypted recovery revision intact',async({page},testInfo)=>{
+ await start(page);
+ await open(page,await restoreFixture(testInfo));
+ await expect(page.locator('#toast')).toContainText('Complete backup restored');
+ await menu(page,'File','recovery');
+ await page.locator('#createRecovery').click();
+ const code=await page.locator('#newRecoveryCode').inputValue();
+ await page.locator('#savedRecoveryCode').check();
+ await page.locator('#confirmRecovery').click();
+ await expect(page.locator('#saveRecoveryNow')).toBeVisible();
+ await menu(page,'File','end');
+ await page.locator('#confirmEnd').click();
+ await expect(page.locator('#dialog')).not.toBeVisible();
+ const revision=await recoveryRevision(page);
+ await page.evaluate(()=>{
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,...args){
+   if(this.transaction.db.name==='slate-forge-ocr-drafts'&&value.text==='Staged OCR'){
+    this.transaction.abort();return;
+   }
+   return put.call(this,value,...args);
+  };
+ });
+ await menu(page,'File','recovery');
+ await page.locator('#recoveryCodeInput').fill(code);
+ await page.locator('#replaceRecoveryWorkspace').check();
+ await page.locator('#openRecovery').click();
+ await expect(page.locator('#dialog')).toContainText('Recovery incomplete');
+ await page.locator('#closeDialog').click();
+ await expect(page.locator('#title')).toHaveValue('Staged text');
+ await menu(page,'File','saveNow');
+ await expect(page.locator('#toast')).toContainText('Workspace saved');
+ expect(await recoveryRevision(page)).toBe(revision);
+ await menu(page,'File','backup');
+ const staged=readWorkspaceBackup(await fs.readFile(await download(page,testInfo,'zip')));
+ expect(staged.pdfs).toHaveLength(1);
+ expect(staged.ocr).toBeNull();
+});
+
+for(const stage of ['pdf','text'])test('Restore interrupted after '+stage+' commit leaves prior work and reports progress on reopen',async({page,context},testInfo)=>{
+ await start(page);await write(page);
+ await menu(page,'File','saveNow');
+ await expect(page.locator('#toast')).toContainText('Workspace saved');
+ const file=await restoreFixture(testInfo);
+ await page.evaluate(stage=>{
+  // Interrupt the next transaction without notifying the page before
+  // closure. Leave all preceding commits and navigation through File intact.
+  const get=IDBObjectStore.prototype.get;
+  IDBObjectStore.prototype.get=function(...args){
+   const request=get.apply(this,args);
+   const db=stage==='pdf'?'document-studio-device':'slate-forge-ocr-drafts';
+   const key=Object.keys(localStorage).find(k=>k.startsWith('slate-forge.restore.v1.'));
+   if(this.transaction.db.name===db&&key&&localStorage.getItem(key)===stage){
+    request.addEventListener('success',event=>{
+     event.stopImmediatePropagation();
+     if(stage==='pdf'){
+      // Without abort, an empty write transaction could still acknowledge.
+      this.transaction.onabort=null;this.transaction.oncomplete=null;
+      this.transaction.abort();
+     }
+     window.atBoundary=true;
+    });
+   }
+   return request;
+  };
+ },stage);
+ await open(page,file);
+ await page.waitForFunction(()=>window.atBoundary===true);
+ const phase=()=>Object.entries(localStorage).find(([k])=>k.startsWith('slate-forge.restore.v1.'))?.[1];
+ expect(await page.evaluate(phase)).toBe(stage);
+ await page.close({runBeforeUnload:false});
+ const reopened=await context.newPage();
+ await reopened.goto('./');
+ await expect(reopened.locator('#document-content')).toBeAttached();
+ await expect(reopened.locator('#dialog')).toContainText('Restore interrupted');
+ await expect(reopened.locator('#dialog')).toContainText(stage==='pdf'?'PDF batch was saved':'OCR draft was not confirmed');
+ await reopened.locator('#closeDialog').click();
+ await enterEditor(reopened);
+ await menu(reopened,'File','backup');
+ const saved=readWorkspaceBackup(await fs.readFile(await download(reopened,testInfo,'zip')));
+ expect(saved.workspace.docs.map(d=>d.title)).toEqual(stage==='pdf'?['Release smoke document']:['Release smoke document','Staged text']);
+ expect(JSON.stringify(saved.workspace.docs[0].content)).toContain('An independent backup');
+ expect(saved.pdfs).toHaveLength(1);
+ expect(saved.pdfs[0].bytes).toEqual(readWorkspaceBackup(await fs.readFile(file)).pdfs[0].bytes);
+ expect(saved.ocr).toBeNull();
+ await reopened.close();
+});
+
+async function delayBackupRead(page,testInfo){
+ await page.evaluate(()=>{
+  const read=File.prototype.arrayBuffer;
+  File.prototype.arrayBuffer=async function(){
+   const bytes=await read.call(this);
+   if(this.name==='mixed.zip')await new Promise(resolve=>{window.finishRead=resolve});
+   return bytes;
+  };
+ });
+ await open(page,await restoreFixture(testInfo));
+ await page.waitForFunction(()=>!!window.finishRead);
+}
+
+test('A pending restore cannot follow End session into a new workspace',async({page},testInfo)=>{
+ await start(page);await write(page);
+ await delayBackupRead(page,testInfo);
+ await menu(page,'File','end');
+ await page.locator('#confirmEnd').click();
+ await expect(page.locator('#dialog')).not.toBeVisible();
+ await page.evaluate(()=>window.finishRead());
+ await menu(page,'File','backup');
+ const saved=readWorkspaceBackup(await fs.readFile(await download(page,testInfo,'zip')));
+ expect(saved.workspace.docs).toHaveLength(1);
+ expect(saved.workspace.docs[0].title).not.toBe('Staged text');
+ expect(saved.pdfs).toHaveLength(0);
+ expect(saved.ocr).toBeNull();
 });
