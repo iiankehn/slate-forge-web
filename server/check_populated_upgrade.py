@@ -22,9 +22,10 @@ from urllib.request import build_opener, HTTPCookieProcessor, HTTPSHandler, Requ
 from setup import certificate
 import update
 
-BASE = '7a87a3e8c1b2985ab5c630dba6b1576b0ecd770e'
-TARGET = '741310115e72afab4e1013a2b3a642d89224e5bd'
-ORIGIN = 'https://127.0.0.1:18443'
+import check_edge
+BASE = '741310115e72afab4e1013a2b3a642d89224e5bd'
+TARGET = os.environ['TARGET']
+ORIGIN = check_edge.ORIGIN
 RUN = ('run', '--rm', '-T', '--no-deps', 'forge')
 
 
@@ -34,7 +35,7 @@ class Account:
         self.password = secrets.token_hex(24)
         self.secret = None
         self.last_step = -1
-        ctx = ssl.create_default_context(cafile=str(root / 'tls/fullchain.pem'))
+        ctx = ssl.create_default_context(cafile=str(root / 'ca.crt'))
         self.opener = build_opener(HTTPSHandler(context=ctx), HTTPCookieProcessor(CookieJar()))
 
     def api(self, action, expected=200, **data):
@@ -107,7 +108,7 @@ def exercise(root):
     installation = secrets.token_hex(16)
     project = 'forge-' + installation
     image = project + '-forge:rev-' + BASE
-    cfg = dict(id=installation, mode='1', host='127.0.0.1', bind='127.0.0.1', port=18443)
+    cfg = dict(id=installation, mode='3', host=check_edge.HOST, bind='127.0.0.1', port=18443)
     certificate(root, cfg, False)
     for folder in ['state', 'backup', 'restored', 'verified', 'corrupt']:
         (root / folder).mkdir()
@@ -123,6 +124,7 @@ def exercise(root):
         invitation = update.compose(env, *RUN, 'init', capture_output=True, text=True).stdout.split()[-1]
         update.compose(env, 'up', '-d', '--no-build', 'forge')
         update.verify(cfg, root, BASE, False)
+        check_edge.start(root)
         admin, writer, suspended = (Account(root, name) for name in ['steward', 'writer', 'paused-writer'])
         admin.enroll(invitation)
         for account in [writer, suspended]:
@@ -144,6 +146,7 @@ def exercise(root):
         def reject_candidate(cfg, root, revision, maintenance):
             real_verify(cfg, root, revision, maintenance)
             assert maintenance
+            assert check_edge.request(root,"/api/home",post=True)==503
             raise RuntimeError('Injected rejection after successful candidate health checks')
 
         with patch.object(update, 'verify', reject_candidate), patch('builtins.input', return_value='yes'):
@@ -216,6 +219,7 @@ def exercise(root):
         writer.read_saved(studio, 'Saved Studio manuscript')
         print('Offline restore rejected corruption and served the restored Studio revision over HTTPS')
     finally:
+        if (root/'edge/compose.yaml').exists():check_edge.proxy(root,'down')
         update.compose(update.active_env(root), 'down', '-t', '2')
 
 
