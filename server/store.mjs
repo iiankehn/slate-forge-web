@@ -186,7 +186,7 @@ export function compareRecords(a,b,queries,message){
  }
 }
 
-export function snapshot(c,destination,restore=false){
+export function snapshot(c,destination,restore=false,inspect){
  const source=restore?destination:c.path,target=restore?c.path:destination;
  checkDestination(target);
  check(!existsSync(target)&&(restore||!existsSync(target+'.sha256')),409,'Use an empty backup or restore destination.');
@@ -202,6 +202,7 @@ export function snapshot(c,destination,restore=false){
    s.run('VACUUM INTO ?',tmp);
    const verified=connect({...c,path:tmp},true);
    try{
+    if(restore&&inspect)inspect(verified);
     const tables=['settings','accounts','docs'].map(table=>'SELECT * FROM '+table+' ORDER BY 1');
     compareRecords(s,verified,[...tables,...optionalTableQueries(s)],'Snapshot verification failed.');
    }finally{verified.db.close()}

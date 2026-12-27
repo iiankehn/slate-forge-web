@@ -96,12 +96,17 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>call('open',{name:'steward',id:'private-alice'},admin.cookie));
  assert.throws(()=>call('invite',{name:'test'},a.cookie));
  assert.throws(()=>call('saveReady',{},a.cookie),{status:423});
+ assert.throws(()=>call('open',{name:a.name,id},a.cookie,'peer',()=>{throw Error('capacity')}),/capacity/);
+ const otherReader=open(b);
+ call('close',{id,lease:otherReader.lease},b.cookie);
  const x=open(a),y=open(b,other),ref={id,lease:x.lease,base:x.base,version:null};
  assert.equal(call('saveReady',{},a.cookie).name,a.name);
  assert.throws(()=>open(b),{status:423});
  assert.throws(()=>call('export',ref,b.cookie));
  const withText=(initial,text)=>{
   const tree=JSON.parse(initial.body);
+  tree.state.docs[0].tags=['Manuscript','Draft'];
+  tree.state.snippets=[{name:'Greeting',text:'Hello'}];
   tree.state.docs[0].content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]};
   return JSON.stringify(tree);
  };
@@ -120,6 +125,13 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  // Every rejection must leave the previously acknowledged body and receipt
  // available to the other writer after lease expiry.
  for(const change of [
+  (s,d)=>d.tags='Draft',
+  (s,d)=>d.tags=['x'.repeat(31)],
+  (s,d)=>d.tags=[null],
+  (s,d)=>d.updated={},
+  (s,d)=>s.snippets=[null],
+  (s,d)=>s.snippets=[{name:'Note',text:[]}],
+  (s,d,tree)=>tree.pdfs=[{id:'p',bytes:'JVBERg==',name:'A',state:{order:{}}}],
   (s,d)=>d.history={},
   (s,d)=>d.history=[{content:{type:'doc',content:[]}}],
   (s,d)=>d.content={type:'doc',content:[{type:'unknown'}]},
@@ -128,7 +140,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
   (s,d)=>s.trash.push(d)
  ]){
   const tree=JSON.parse(body);
-  change(tree.state,tree.state.docs[0]);
+  change(tree.state,tree.state.docs[0],tree);
   assert.throws(()=>call('save',{...ref,base:1,version:receipt,receipt:token(),body:JSON.stringify(tree)},a.cookie),{status:400});
  }
  call('policy',{allow:false},admin.cookie);
@@ -266,6 +278,11 @@ test('legacy writing record opens without mutation and round-trips library tools
  await libraryA.ocrDraftStore.put(state.id,'Correction');
  const saved=await libraryA.pack(state);
  const libraryB=await library(saved);
+ assert.deepEqual(libraryB.restore(deps).templates[0].history,[]);
+ const legacyState=JSON.parse(saved);
+ delete legacyState.state.docs[0].history;
+ assert.deepEqual((await library(JSON.stringify(legacyState))).restore(deps).docs[0].history,[]);
+ state.templates[0].history=[];
  assert.deepEqual(libraryB.restore(deps),state);
  assert.equal(await libraryB.ocrDraftStore.get(state.id),'Correction');
  const [form]=await libraryB.toolStore.list(state.id);

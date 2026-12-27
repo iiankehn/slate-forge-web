@@ -25,6 +25,16 @@ test('password challenges and two-proof resets preserve the account and revoke a
  const finish=(pending,code=otp.generate(),method='primary')=>
   call('verifyLogin',{challenge:pending.challenge,code,method},pending.cookie);
  assert.throws(()=>call('beginLogin',{name,password:token()}),{status:403});
+ const limitedCall=service({...store,space:()=>80},{limits:{capacity:3,perSource:4}});
+ for(let i=0;i<4;i++){
+  assert.throws(()=>limitedCall('setup',{name,password,invite:'invalid'},null,'peer'),{status:403});
+  assert.throws(()=>limitedCall('confirm',{},token(),'peer'),{status:403});
+  assert.throws(()=>limitedCall('beginLogin',{name:'absent'+i,password},null,'peer'),{status:403});
+ }
+ assert.throws(()=>limitedCall('setup',{name,password,invite:'invalid'},null,'peer'),{status:429});
+ const clean=limitedCall('beginLogin',{name,password},null,'other');
+ assert(clean.challenge);
+ limitedCall('cancelAuth',{},clean.cookie);
  const cancelled=start();
  for(const action of ['home','open','people','serverDiagnostics','checkBackup']){
   assert.throws(()=>call(action,{},cancelled.cookie),{status:401});
@@ -79,6 +89,10 @@ test('password challenges and two-proof resets preserve the account and revoke a
  assert.equal(fresh.key,opened.key);
  assert.notEqual(fresh.lease,opened.lease);
  assert.match(call('home',{},signedIn).notice,/Password reset/);
+ const enrollingAgain=call('second',{},signedIn);
+ t.mock.timers.tick(300001);
+ assert.throws(()=>call('second',{},signedIn),/Sign in again/);
+ assert.throws(()=>call('secondConfirm',{code:new TOTP({secret:enrollingAgain.secret}).generate()},enrollingAgain.cookie),/Sign in again/);
  const history=call('serverDiagnostics',{},signedIn).activity;
  assert.deepEqual(history.map(row=>row.kind),['passwordReset']);
  for(let i=0;i<10;i++)assert.throws(()=>call('resetPassword',{name,password:next}),{status:403});
@@ -86,4 +100,9 @@ test('password challenges and two-proof resets preserve the account and revoke a
  t.mock.timers.tick(300001);
  assert.throws(reset,{status:403});
  assert.deepEqual(Object.keys(history[0]).sort(),['at','kind']);
+ for(let i=0;i<4;i++){
+  assert.throws(()=>limitedCall('resetPassword',{name:'missing'+i,password:next},null,'peer'),{status:403});
+ }
+ assert.throws(()=>limitedCall('resetPassword',{name,password:next},null,'peer'),{status:429});
+ assert.deepEqual(limitedCall('resetPassword',{name,password:next,code:otp.generate(),savedCode:setup.codes[2]},null,'other'),{cookie:''});
 });

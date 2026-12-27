@@ -14,8 +14,14 @@ http {
     ssl_protocols TLSv1.2 TLSv1.3;
     map $uri $authentication {
         default "";
-        ~^/api/(login|beginLogin|recover|setup|resetPassword|passkeyStart|passkeyCreate)$ $binary_remote_addr;
+        ~^/api/(login|beginLogin)$ "login:$remote_addr";
+        ~^/api/(recover|setup|resetPassword|passkeyCreate)$ "$uri:$remote_addr";
     }
+    map $uri $passkey {
+        default "";
+        /api/passkeyStart $binary_remote_addr;
+    }
+    limit_req_zone $passkey zone=passkey:10m rate=120r/m;
     map $uri $verification {
         default "";
         ~^/api/(verifyLogin|confirm|secondConfirm|passkeyRegister|passkeyLogin)$ $binary_remote_addr;
@@ -40,6 +46,8 @@ http {
         if ($http_x_real_ip != "") { return 400; }
         if ($http_x_forwarded_proto != "") { return 400; }
         if ($http_x_forwarded_host != "") { return 400; }
+        if ($http_x_forge_edge != "") { return 400; }
+        limit_req zone=passkey burst=90 nodelay;
         limit_req zone=auth burst=18 nodelay;
         limit_req zone=proof burst=18 nodelay;
         limit_req zone=traffic burst=160 nodelay;
@@ -55,6 +63,7 @@ http {
             client_max_body_size 200000000;
             proxy_http_version 1.1;
             proxy_set_header Connection "";
+            proxy_set_header X-Forge-Edge "@PROOF@/$remote_addr";
             proxy_set_header Host @AUTHORITY@;
             proxy_ssl_server_name on;
             proxy_ssl_name @HOST@;

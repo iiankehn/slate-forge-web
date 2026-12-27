@@ -15,10 +15,10 @@ test('version 1 Studio converts to a separate candidate, keeping original IDs an
  initialize(c);
  const db=new DatabaseSync(c.path);
  db.exec('PRAGMA user_version=1; DROP TABLE notices; DROP TABLE admin_activity; UPDATE settings SET allowExport=0');
- const doc={id:'original-id',title:'Writing sample',content:{type:'doc',content:[{type:'paragraph'}]},history:[{title:'Earlier title'}]};
+ const doc={id:'original-id',title:'Writing sample',content:{type:'doc',content:[{type:'paragraph'}]},history:[{title:'Earlier title',content:{type:'doc',content:[{type:'paragraph'}]}}]};
  const other={...doc,id:'other-id',title:'Other sample'};
  const workspace={format,state:{id:'studio-workspace',docs:[doc,other],active:doc.id,
-  trash:[{...doc,id:'trash-id'}],templates:[doc],snippets:['sample']},pdfs:[{id:'pdf-id',name:'fixture.pdf',bytes:'JVBERg=='}],ocr:{text:'sample scan'}};
+  trash:[{...doc,id:'trash-id'}],templates:[doc],snippets:[{name:'Sample',text:'sample'}]},pdfs:[{id:'pdf-id',name:'fixture.pdf',bytes:'JVBERg=='}],ocr:{text:'sample scan'}};
  const body=JSON.stringify(workspace);
  db.prepare("INSERT INTO docs(id,rev,body,expires,receipt) VALUES('shared',7,?,?,?)").run(body,Date.now()+60000,'old-receipt');
  db.prepare("UPDATE accounts SET draftKey=?,granted=1 WHERE name='steward'").run(token());
@@ -69,4 +69,24 @@ test('version 1 Studio converts to a separate candidate, keeping original IDs an
  prior.db.close();
  converted.db.close();
  assert.throws(()=>splitStudio({body:JSON.stringify({...workspace,state:{...workspace.state,docs:[doc,doc]}})}),/Duplicate/);
+});
+
+test('offline semantic check stops publication while preserving original and verified backup',async t=>{
+ const {inventory}=await import('./validate-save.mjs');
+ const dir=mkdtempSync(join(tmpdir(),'forge-inventory-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const c=config({DATA:dir,ORIGIN:'https://forge.test',INSTALLATION:token()});
+ initialize(c);
+ const db=new DatabaseSync(c.path);
+ const doc={id:'one',title:'Private title',tags:'invalid',content:{type:'doc',content:[{type:'paragraph'}]}};
+ const body=JSON.stringify({format,state:{id:'w',docs:[doc],active:'one',templates:[],snippets:[],trash:[]},pdfs:[]});
+ db.prepare("INSERT INTO docs(id,owner,body,rev) VALUES('private-steward','steward',?,7)").run(body);
+ db.close();
+ const backup=join(dir,'saved.sqlite'),path=join(dir,'recovered.sqlite');
+ snapshot(c,backup);
+ const original=readFileSync(c.path),saved=readFileSync(backup);
+ assert.throws(()=>snapshot({...c,path},backup,true,inventory),/failed for 1 of 1 records/);
+ assert(!existsSync(path));
+ assert.deepEqual(readFileSync(c.path),original);
+ assert.deepEqual(readFileSync(backup),saved);
 });

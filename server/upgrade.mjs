@@ -1,3 +1,4 @@
+import {inventory} from './validate-save.mjs';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {existsSync,mkdtempSync,readFileSync,readdirSync,linkSync,rmSync,statSync,statfsSync} from 'node:fs';
@@ -72,6 +73,7 @@ export function upgrade(c,sourcePath,backupPath){
     }finally{db.close()}
     const candidate=opened(c,path);
     try{
+     inventory(candidate);
      compareRecords(source,candidate,[...sharedRecords,"SELECT id,owner,rev,body,receipt FROM docs WHERE owner IS NOT NULL ORDER BY id"],'Candidate records do not match the stopped installation.');
      check(candidate.get('SELECT count(*) AS count FROM docs WHERE owner IS NULL').count===docs.size,409,'Incomplete Studio conversion.');
      for(const [id,expected] of docs){

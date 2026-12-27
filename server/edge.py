@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 from setup import authority, hostname, require, validate, atomic, HERE, public_engine
 from update import active_env, check_state
 
@@ -36,8 +37,16 @@ def prepare(root, listen):
     trust = (root/'tls/fullchain.pem').read_bytes()
     if cfg['mode']=='2':
         trust = Path('/etc/ssl/certs/ca-certificates.crt').read_bytes()
+    # Separate quota attestation from TLS keys and account credentials.
+    proof=root/'tls/edge.key'
+    if not proof.exists() and not proof.is_symlink():
+        atomic(proof,secrets.token_hex(32).encode())
+    require(not proof.is_symlink() and proof.is_file() and proof.stat().st_mode & 0o077==0,
+            'Protect the edge quota key.')
+    secret=proof.read_text()
+    require(re.fullmatch('[a-f0-9]{64}',secret),'Invalid edge quota key.')
     config = (HERE/'nginx.conf.in').read_text()
-    for key,value in dict(LISTEN=f'{ip}:{port}',HOST=host,AUTHORITY=public,PORT=str(cfg['port'])).items():
+    for key,value in dict(PROOF=secret,LISTEN=f'{ip}:{port}',HOST=host,AUTHORITY=public,PORT=str(cfg['port'])).items():
         config=config.replace('@'+key+'@',value)
     require(re.fullmatch('[a-f0-9]{32}',cfg['id']), 'Unexpected installation ID.')
     atomic(edge/'backend.crt',trust)

@@ -1,3 +1,4 @@
+import {admission} from './admission.mjs';
 import {passkeyService} from './passkeys.mjs';
 import {handleNotices,isNoticeAction} from './notices.mjs';
 import {format,isStudioId,resourcesId} from './workspace.mjs';
@@ -13,9 +14,9 @@ function verify(secret,code,step){
  const next=Math.floor(now/30000)+delta;
  return delta!==null&&next>(step??-1)?next:null;
 }
-export function service(store,{revision}={}){
+export function service(store,{revision,limits}={}){
  const {get,run,transaction,space,all}=store;
- const sessions=new Map(),pending=new Map(),attempts=new Map();
+ const sessions=new Map(),pending=new Map(),attempts=admission(limits);
  const startedAt=Date.now();
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
@@ -31,16 +32,17 @@ export function service(store,{revision}={}){
    for(const [id,s] of pending)if(s.name===name)pending.delete(id);
   });
  }
- function handle(action,input,cookie,afterCommit){
+ function handle(action,input,cookie,afterCommit,peer){
   const now=Date.now();
   function note(kind){
    // The admin change and its fixed event type share the same commit.
    run('INSERT INTO admin_activity(kind,at) VALUES(?,?)',kind,now);
    run('DELETE FROM admin_activity WHERE id <= (SELECT id FROM admin_activity ORDER BY id DESC LIMIT 1 OFFSET 50)');
   }
-  for(const map of [sessions,pending,attempts])for(const [k,v] of map)if(v.until<=now)map.delete(k);
+  for(const map of [sessions,pending])for(const [k,v] of map)if(v.until<=now)map.delete(k);
   const {name,password,code}=input;
   if(action==='cancelAuth'){
+   passkeys.cancel(cookie);
    pending.delete(cookie);
    return {};
   }
@@ -60,7 +62,7 @@ export function service(store,{revision}={}){
    afterCommit(()=>{
     pending.delete(cookie);
     sessions.set(id,{name:user.name,verifiedAt:now,until:now+3600000});
-    attempts.delete(user.name);
+    attempts.success(user.name);
    });
    return {cookie:id};
   }
@@ -72,12 +74,10 @@ export function service(store,{revision}={}){
    check(user&&user.password===challenge.password&&user.secret===challenge.version&&access(user.name)!=='suspended');
    return authenticate(user,input.method);
   }
-  if(['login','beginLogin','resetPassword','setup','recover','confirm','secondConfirm'].includes(action)){
-   if(!['confirm','secondConfirm'].includes(action))check(typeof name==='string'&&name.length<=32);
-   const key=action==='confirm'||action==='secondConfirm'?cookie:name;
-   const limit=attempts.get(key)||{count:0,until:now+300000};
-   check(++limit.count<=10&&attempts.size<10000,429,'Wait before trying again');
-   attempts.set(key,limit);
+  const flow=action==='beginLogin'?'login':action;
+  if(['login','resetPassword','setup','recover','confirm','secondConfirm'].includes(flow)){
+   attempts.source(flow,peer,now);
+   if(!['confirm','secondConfirm'].includes(flow))check(typeof name==='string'&&name.length<=32);
   }
   function enroll(user,kind){
    const id=token(),secret=new Secret({size:20}).base32;
@@ -88,6 +88,7 @@ export function service(store,{revision}={}){
   if(action==='resetPassword'){
    check(typeof password==='string'&&password.length>=14&&password.length<=256,400,'Use 14 to 256 characters for your new password.');
    const user=account(name);
+   attempts.account(flow,name,!!user,now);
    const salt=token();
    const replacement=derive(password,salt).toString('hex');
    const first=verify(user?.secret,code,user?.step);
@@ -111,6 +112,7 @@ export function service(store,{revision}={}){
    if(action==='setup'){
     check(typeof input.invite==='string');
     check(user?.invite&&user.until>now&&hash(input.invite)===user.invite);
+    attempts.account(flow,name,true,now);
     if(keySetup){
      const setup=enroll(user,'setup');
      pending.get(setup.cookie).keySetup=true;
@@ -121,6 +123,7 @@ export function service(store,{revision}={}){
     entry.salt=token();entry.password=derive(password,entry.salt).toString('hex');
     return setup;
    }
+   attempts.account(flow,name,!!user,now);
    const proof=derive(password,user?.salt||'invalid-account');
    check(user?.password&&timingSafeEqual(proof,Buffer.from(user.password,'hex')));
    check(access(name)!=='suspended',403,'Account suspended. Contact the steward.');
@@ -145,10 +148,13 @@ export function service(store,{revision}={}){
   if(action==='confirm'||action==='secondConfirm'){
    const p=pending.get(cookie);
    check(p&&(action==='secondConfirm'?p.kind==='second':['setup','recover'].includes(p.kind)));
+   p.tries=(p.tries||0)+1;
+   check(p.tries<=10,429,'Wait before trying again');
    const user=account(p.name),step=verify(p.secret,code);
    check(user.secret===p.version&&user.invite===p.invite&&step!==null&&access(p.name)!=='suspended');
    if(p.kind==='second'){
-    check(sessions.get(p.parent)?.name===p.name);
+    const parent=sessions.get(p.parent);
+    check(parent?.name===p.name&&parent.verifiedAt+300000>now,403,'Sign in again to add an authenticator.');
     run("UPDATE accounts SET second=?,secondStep=?,notice='Second authenticator enrolled.' WHERE name=?",p.secret,step,p.name);
    }else{
     check(p.codes.includes(input.savedCode),400,'Confirm a saved backup code');
@@ -188,7 +194,10 @@ export function service(store,{revision}={}){
    if(action==='noticeWithdraw')note('noticeWithdrawn');
    return result;
   }
-  if(action==='second')return enroll(u,'second');
+  if(action==='second'){
+   check(session.verifiedAt+300000>now,403,'Sign in again to add an authenticator.');
+   return enroll(u,'second');
+  }
   if(action==='logout'){
    sessions.delete(cookie);
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(cookie));return {cookie:''};
@@ -326,10 +335,14 @@ export function service(store,{revision}={}){
   run('UPDATE docs SET expires=? WHERE id=?',leaseUntil,id);
   return {...status,base:doc.rev+Number(action==='save')};
  }
- return (action,input,cookie,peer)=>{
+ return (action,input,cookie,peer,prepare)=>{
   if(action.startsWith('passkey'))return passkeys.call(action,input,cookie,peer);
   let finish;
-  const result=transaction(()=>handle(action,input,cookie,task=>{finish=task}));
+  const result=transaction(()=>{
+   const result=handle(action,input,cookie,task=>{finish=task},peer);
+   if(prepare&&(action==='open'||action==='export'))prepare(sessions.get(cookie).name,result);
+   return result;
+  });
   finish?.();
   if(action==='checkBackup'){
    // No SQLite transaction or lease held during file I/O. Repeat the

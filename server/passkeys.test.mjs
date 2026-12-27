@@ -46,6 +46,9 @@ test('passwordless challenges are scoped, short lived and rate limited',async t=
  assert.equal(creation.options.user.name,name);
  assert.equal(creation.options.authenticatorSelection.userVerification,'required');
  assert.equal(creation.options.authenticatorSelection.residentKey,'required');
+ const cancelled=await call('passkeyStart',{});
+ call('cancelAuth',{},cancelled.cookie);
+ await assert.rejects(call('passkeyLogin',{},cancelled.cookie),{status:403});
  const failed=await call('passkeyStart',{});
  await assert.rejects(call('passkeyLogin',{response:{id:'unknown'}},failed.cookie),{status:403});
  await assert.rejects(call('passkeyLogin',{},failed.cookie),{status:403});
@@ -134,7 +137,7 @@ test('passwordless invitation cannot activate before registration or grant acces
  assert.throws(()=>call('home',{},setup.cookie),{status:401});
  assert.throws(()=>call('addFallback',{password:token()},setup.cookie),{status:401});
  call('cancelAuth',{},setup.cookie);
- await assert.rejects(call('passkeyRegister',{response:{}},setup.cookie),{status:401});
+ await assert.rejects(call('passkeyRegister',{response:{}},setup.cookie),{status:403});
  assert.equal(store.get('SELECT secret FROM accounts').secret,null);
  assert.equal(store.get('SELECT count(*) n FROM passkeys').n,0);
  const ip=fixture(t,'https://192.0.2.1:8443'),local=connect(ip.c);

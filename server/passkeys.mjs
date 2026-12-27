@@ -16,7 +16,7 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
  const {transaction,get,run,all}=store;
  const origin=get('SELECT origin FROM settings').origin,rpID=relyingParty(origin);
  const requests=new Map();
- // Use the direct socket peer only. Public edges also limit real client
+ // Use the socket or authenticated edge peer. Edges also limit client
  // addresses before proxying. Registration uses a separate authenticated pool.
  const buckets=new Map();
  let windowEnd=0,starts=0,registrations=0;
@@ -56,7 +56,7 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
    check(++registrations<=120,429,slow);
   }else{
    const count=buckets.get(peer)||0;
-   check(count<60&&starts<600,429,slow);
+   check(count<(peer?.startsWith('edge:')?120:60)&&starts<600,429,slow);
    buckets.set(peer,count+1);
    starts++;
   }
@@ -156,5 +156,5 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
   commit();
   return {cookie:''};
  }
- return {call,clear,save,enabled:!!rpID};
+ return {call,clear,save,cancel:key=>requests.delete(key),enabled:!!rpID};
 }
