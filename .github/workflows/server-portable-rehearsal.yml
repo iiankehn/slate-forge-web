@@ -2,11 +2,11 @@ name: Server cross-host recovery and isolated ingress
 on:
   push:
     branches: [test/server-populated-upgrade]
-    paths: [server/check_portable.py]
+    paths: [.github/workflows/server-portable-rehearsal.yml, server/check_portable.py]
 permissions:
   contents: read
 env:
-  TARGET: 5712362f557aca75e6e7e11715b0aa27d42eb7f1
+  TARGET: d9ce2791376cf7a3be403270b181792287303672
 jobs:
   snapshot:
     runs-on: ubuntu-24.04
@@ -27,6 +27,7 @@ jobs:
           cp server/check_{edge,populated_upgrade,portable}.py "$RUNNER_TEMP/candidate/server/"
           cd "$RUNNER_TEMP/candidate/server"
           mkdir "$RUNNER_TEMP/synthetic"
+          python3 -u check_edge.py
           python3 -u check_portable.py export "$RUNNER_TEMP/synthetic"
           transfer=$(openssl rand -hex 32)
           tar -C "$RUNNER_TEMP/synthetic" -cf - fixture.json forge.sqlite forge.sqlite.sha256 |
