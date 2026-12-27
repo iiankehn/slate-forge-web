@@ -1,4 +1,5 @@
 """Exercise the updater's pinned Docker build on a disposable Linux runner."""
+import json
 import os
 from pathlib import Path
 import secrets
@@ -24,6 +25,19 @@ def check_package(root, revision):
                PORT=str(cfg['port']), BIND_IP=cfg['bind'], TLS_DIR=str(root / 'tls'),
                STATE_DIR=str(root / 'state'), BACKUP_DIR=str(root / 'backup'))
     build(revision, image)
+    # Check the final image independently of the development checkout.
+    pins = json.loads(Path(__file__).with_name('package.json').read_text())['dependencies']
+    subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
+                    '--cap-drop', 'ALL', '--entrypoint', 'node', image, '-e', r'''
+        const fs = require('node:fs'), assert = require('node:assert/strict');
+        assert.notEqual(process.getuid(), 0);
+        assert.equal(process.version, 'v24.24.0');
+        const notices = fs.readFileSync('public/editor/THIRD-PARTY-NOTICES.txt', 'utf8');
+        for (const pin of process.argv.slice(1)) assert(notices.includes('\n'+pin+'\n'));
+        for (const path of ['node_modules','/tmp/project','public/sw.js','public/editor/sw.js'])
+          assert(!fs.existsSync(path), path);
+        console.log('Checked packaged Node runtime, editor pins and isolated build output.');
+    ''', *(name+' '+pins[name] for name in ('dompurify','node-forge'))], check=True)
     restored = {**env, 'STATE_DIR': str(root / 'restored')}
     try:
         run = ('run', '--rm', '-T', '--no-deps', 'forge')
