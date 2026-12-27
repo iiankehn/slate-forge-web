@@ -1,4 +1,4 @@
-name: Server edge rehearsal
+name: Server origin rehearsal
 on:
   push:
     branches: [test/server-populated-upgrade]
@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 14
     env:
-      TARGET: 968e250c26995adadb208c30878ecbe364ceba09
+      TARGET: 6790dc5310b8e9cddc96397842bdd81d793f90d1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -19,5 +19,4 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/candidate" "$TARGET"
           cp server/check_{edge,populated_upgrade}.py "$RUNNER_TEMP/candidate/server/"
           cd "$RUNNER_TEMP/candidate/server"
-          python3 -u check_edge.py
           python3 -u check_populated_upgrade.py

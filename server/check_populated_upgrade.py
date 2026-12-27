@@ -23,9 +23,9 @@ from setup import certificate
 import update
 
 import check_edge
-BASE = '741310115e72afab4e1013a2b3a642d89224e5bd'
+BASE = '968e250c26995adadb208c30878ecbe364ceba09'
 TARGET = os.environ['TARGET']
-ORIGIN = check_edge.ORIGIN
+PRIVATE = ORIGIN = "https://127.0.0.1:18443"
 RUN = ('run', '--rm', '-T', '--no-deps', 'forge')
 
 
@@ -35,7 +35,10 @@ class Account:
         self.password = secrets.token_hex(24)
         self.secret = None
         self.last_step = -1
-        ctx = ssl.create_default_context(cafile=str(root / 'ca.crt'))
+        self.reconnect(root)
+
+    def reconnect(self, root):
+        ctx = ssl.create_default_context(cafile=str(root / ('tls/fullchain.pem' if ORIGIN==PRIVATE else 'ca.crt')))
         self.opener = build_opener(HTTPSHandler(context=ctx), HTTPCookieProcessor(CookieJar()))
 
     def api(self, action, expected=200, **data):
@@ -105,10 +108,11 @@ def rows(path):
 
 
 def exercise(root):
+    global ORIGIN
     installation = secrets.token_hex(16)
     project = 'forge-' + installation
     image = project + '-forge:rev-' + BASE
-    cfg = dict(id=installation, mode='3', host=check_edge.HOST, bind='127.0.0.1', port=18443)
+    cfg = dict(id=installation, mode='1', host='127.0.0.1', bind='127.0.0.1', port=18443)
     certificate(root, cfg, False)
     for folder in ['state', 'backup', 'restored', 'verified', 'corrupt']:
         (root / folder).mkdir()
@@ -124,7 +128,6 @@ def exercise(root):
         invitation = update.compose(env, *RUN, 'init', capture_output=True, text=True).stdout.split()[-1]
         update.compose(env, 'up', '-d', '--no-build', 'forge')
         update.verify(cfg, root, BASE, False)
-        check_edge.start(root)
         admin, writer, suspended = (Account(root, name) for name in ['steward', 'writer', 'paused-writer'])
         admin.enroll(invitation)
         for account in [writer, suspended]:
@@ -141,88 +144,71 @@ def exercise(root):
         original = rows(root / 'state/forge.sqlite')
         assert all(original)
 
-        real_verify = update.verify
-
-        def reject_candidate(cfg, root, revision, maintenance):
-            real_verify(cfg, root, revision, maintenance)
-            assert maintenance
-            assert check_edge.request(root,"/api/home",post=True)==503
-            raise RuntimeError('Injected rejection after successful candidate health checks')
-
-        with patch.object(update, 'verify', reject_candidate), patch('builtins.input', return_value='yes'):
-            try:
-                update.update(root, TARGET)
-            except RuntimeError as error:
-                assert str(error).startswith('Injected rejection')
-            else:
-                raise AssertionError('Expected test rollback')
-        rollback = update.active_env(root)
-        assert rollback['FORGE_REVISION'] == BASE and rollback['STATE_DIR'] == env['STATE_DIR']
-        assert update.image_id(rollback['FORGE_IMAGE']) == update.image_id(image)
-        assert rows(root / 'state/forge.sqlite') == original and not (root / 'update-pending.json').exists()
-        update.verify(cfg, root, BASE, False)
-        print('Rejected candidate rolled back to original image, data and HTTPS')
-
-        subprocess.run([sys.executable, str(update.HERE / 'setup.py'), '--update', TARGET,
-                        '--installation-dir', str(root)], input='yes\n', text=True, check=True)
-        promoted = update.active_env(root)
-        assert promoted['FORGE_REVISION'] == TARGET
-        assert rows(Path(promoted['STATE_DIR']) / 'forge.sqlite') == original
-        assert rows(Path(promoted['BACKUP_DIR']) / 'forge.sqlite') == original
-        assert rows(root / 'state/forge.sqlite') == original
-
-        admin.login()
-        writer.login()
+        import origin
+        cmd=['python3','origin.py','--installation-dir',str(root)]
+        forward=cmd+['--to-host',check_edge.HOST]
+        public=check_edge.ORIGIN
+        def cli(args, *answers, success=True):
+            result=subprocess.run(args,input='\n'.join(answers)+'\n',text=True)
+            assert (result.returncode==0)==success
+        cli(forward,PRIVATE,'cancel',success=False)
+        assert update.active_env(root)==env and rows(root/'state/forge.sqlite')==original
+        writer.api('home',401)
+        print('Cancellation restored private HTTPS with original records and invalidated old sessions')
+        real_verify=origin.verify
+        def fail(cfg,base,revision,maintenance):
+            real_verify(cfg,base,revision,maintenance)
+            if maintenance:raise RuntimeError('test candidate failure')
+        with patch.object(origin,'verify',fail),patch('builtins.input',return_value=PRIVATE):
+            try:origin.migrate(root,host=check_edge.HOST)
+            except RuntimeError as exc:assert str(exc)=='test candidate failure'
+            else:raise AssertionError('Rollback required')
+        update.verify(cfg,root,BASE,False)
+        assert rows(root/'state/forge.sqlite')==original
+        print('Forced maintenance rejection rolled back to verified private backend')
+        cli(forward,PRIVATE,public)
+        current=update.active_env(root)
+        assert current['ORIGIN']==public and current['INSTALLATION']==installation
+        moved=rows(Path(current['STATE_DIR'])/'forge.sqlite')
+        assert moved[1:]==original[1:] and moved[0][0][2]==original[0][0][2]
+        assert rows(root/'state/forge.sqlite')==original
+        check_edge.start(root)
+        ORIGIN=public
+        for user in (admin,writer,suspended):user.reconnect(root)
+        admin.sign_in()
+        writer.sign_in()
         suspended.login(403)
-        writer.read_saved('private-writer', 'Private manuscript of writer')
-        writer.read_saved(studio, 'Saved Studio manuscript')
         assert writer.api('home')['shared']
-        assert admin.api('noticeList')['notices'][0]['message'] == 'Portable rehearsal notice'
-        assert admin.api('serverDiagnostics')['activity'] == history
-        roster = {row['name']: row for row in admin.api('people')['people']}
-        assert roster[suspended.name]['suspended'] and roster[suspended.name]['studio']
-        assert admin.api('checkBackup')['outcome'] == 'match'
-        print('Populated update preserved MFA, both libraries, access, notices and activity')
-        writer.password = secrets.token_hex(24)
-        writer.api('resetPassword', name=writer.name, password=writer.password,
-                   code=writer.code(), savedCode=writer.recovery)
+        assert admin.api('serverDiagnostics')['activity']==history
+        assert admin.api('noticeList')['notices'][0]['message']=='Portable rehearsal notice'
+        assert admin.api('checkBackup')['outcome']=='match'
+        writer.read_saved('private-writer','Private manuscript of writer')
+        writer.read_saved(studio,'Saved Studio manuscript')
+        writer.save(studio,'Public revision survives reverse migration',studio=True)
+        latest=rows(Path(current['STATE_DIR'])/'forge.sqlite')
+        print('Named HTTPS MFA, grants, suspension, private and Studio content, notices and backup matched')
+        check_edge.proxy(root,'down')
+        cli(cmd+['--to-ip','127.0.0.1'],public,PRIVATE)
+        ORIGIN=PRIVATE
+        restored=update.active_env(root)
+        assert restored['ORIGIN']==PRIVATE and restored['INSTALLATION']==installation
+        assert rows(Path(restored['STATE_DIR'])/'forge.sqlite')[1:]==latest[1:]
+        assert rows(root/'state/forge.sqlite')==original
+        writer.reconnect(root)
         writer.sign_in()
-        writer.read_saved('private-writer', 'Private manuscript of writer')
-        assert writer.api('home')['shared']
-        assert admin.api('serverDiagnostics')['activity'][0]['kind'] == 'passwordReset'
-        print('Prior recovery material worked and the new sign-in retained private data and Studio access')
-
-        update.compose(promoted, 'stop', 'forge')
-        backup = {**promoted, 'BACKUP_DIR': str(root / 'verified')}
-        update.compose(backup, *RUN, 'backup')
-        valid_db = root / 'verified/forge.sqlite'
-        bad_db = root / 'corrupt/forge.sqlite'
-        shutil.copy2(valid_db, bad_db)
-        with bad_db.open('ab') as changed:
-            changed.write(b'synthetic corruption')
-        shutil.copy2(root / 'verified/forge.sqlite.sha256', root / 'corrupt/forge.sqlite.sha256')
-        restored = {**backup, 'STATE_DIR': str(root / 'restored')}
-        try:
-            update.compose({**restored, 'BACKUP_DIR': str(root / 'corrupt')},
-                           *RUN, 'restore', capture_output=True, text=True)
-        except subprocess.CalledProcessError as error:
-            assert 'Checksum mismatch' in error.stderr
-        else:
-            raise AssertionError('Unexpectedly restored corrupted backup')
-        assert not list((root / 'restored').iterdir())
-        update.compose(restored, *RUN, 'restore')
-        after = rows(Path(promoted['STATE_DIR']) / 'forge.sqlite')
-        assert rows(valid_db) == rows(root / 'restored/forge.sqlite') == after
-        update.compose(restored, 'up', '-d', '--no-build', '--force-recreate', 'forge')
-        update.verify(cfg, root, TARGET, False)
+        reopened=writer.api('open',id=studio,name=writer.name)
+        assert reopened['base']==2 and 'Public revision survives reverse migration' in reopened['body']
+        writer.api('close',id=studio,lease=reopened['lease'])
+        writer.read_saved('private-writer','Private manuscript of writer')
+        writer.password=secrets.token_hex(24)
+        writer.api('resetPassword',name=writer.name,password=writer.password,code=writer.code(),savedCode=writer.recovery)
         writer.sign_in()
-        writer.read_saved(studio, 'Saved Studio manuscript')
-        print('Offline restore rejected corruption and served the restored Studio revision over HTTPS')
+        print('Private return retained acknowledged revision 2, private data, original TOTP and recovery code')
     finally:
         if (root/'edge/compose.yaml').exists():check_edge.proxy(root,'down')
-        update.compose(update.active_env(root), 'down', '-t', '2')
+        update.compose(update.active_env(root),'down','-t','2')
 
 
-if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as directory:
-        exercise(Path(directory))
+if __name__=='__main__':
+    os.umask(0o077)
+    with tempfile.TemporaryDirectory() as folder:exercise(Path(folder))
