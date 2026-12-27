@@ -337,20 +337,24 @@ function restoredExtras(data){
 
 let committingRestore=false;
 const restoreBusy='Wait for the current restore to finish.';
-function waitForRestoreDismissal(){
- return new Promise(resolve=>$('dialog').addEventListener('close',resolve,{once:true}));
+async function restoreNotice(title,message){
+ modal(title,'<p>'+esc(message)+'</p><p>Keep the original backup or recovery code. Check documents, PDF &amp; forms and Scan &amp; OCR before retrying to avoid duplicates. Closing without acknowledgment keeps this warning.</p><button class="primary" id="acknowledgeRestore">I understand the restore may be incomplete</button>');
+ let acknowledged=false;
+ action('acknowledgeRestore',()=>{acknowledged=true;close()});
+ await new Promise(resolve=>$('dialog').addEventListener('close',resolve,{once:true}));
+ return acknowledged;
+}
+async function reviewPreviousRestore(id,active){
+ const message=interruptedRestore(localStorage,id);
+ if(!message||!active())return false;
+ if(await restoreNotice('Restore interrupted',message)&&active())clearRestore(localStorage,id);
+ return true;
 }
 async function reportInterruptedRestore(){
  const id=state.id,active=workspaceGuard();
  try{
   if(!interruptedRestore(localStorage,id))return;
-  await withRestoreLock(navigator.locks,id,async()=>{
-   const message=interruptedRestore(localStorage,id);
-   if(!message||!active())return;
-   modal('Restore interrupted','<p>'+esc(message)+'</p><p>Keep the original backup or recovery code. Check documents, PDF &amp; forms and Scan &amp; OCR before retrying to avoid duplicates.</p>');
-   await waitForRestoreDismissal();
-   if(active())clearRestore(localStorage,id);
-  },()=>{if(active())toast('Another tab is restoring or reviewing this workspace.')});
+  await withRestoreLock(navigator.locks,id,()=>reviewPreviousRestore(id,active),()=>{if(active())toast('Another tab is restoring or reviewing this workspace.')});
  }catch{/* Blocked storage must not prevent opening existing work. */}
 }
 
@@ -373,8 +377,9 @@ async function commitLockedRestore({valid,records,ocr,incoming,replace=false,app
  if(!valid())return;
  if(toolsPending||hasToolDrafts(state.id))throw Error('Save pending PDF edits before restoring.');
  committingRestore=true;
- let progress,detail='';
+ let progress,pausedWriter,detail='';
  try{
+  if(await reviewPreviousRestore(state.id,workspaceGuard()))return;
   await flushDeviceSave();
   await flushRecovery();
   if(!valid())return;
@@ -384,6 +389,13 @@ async function commitLockedRestore({valid,records,ocr,incoming,replace=false,app
   if(!replace)checkRestoreCapacity(incoming,state);
   try{progress=beginRestore(localStorage,state.id)}
   catch{throw Error('Cannot record restore progress. Check browser storage and reopen this workspace before retrying.')}
+  // openDoc and pagehide can both trigger recovery writes. Keep the last
+  // acknowledged encrypted snapshot independent of partially merged stores.
+  if(!replace&&recoveryWriter){
+   pausedWriter=recoveryWriter;
+   stopRecovery();
+   recoveryStatus('Recovery paused during restore');
+  }
   if(records.length){
    await toolStore().putMany(records);
    detail='PDFs saved. ';
@@ -406,12 +418,20 @@ async function commitLockedRestore({valid,records,ocr,incoming,replace=false,app
   }
   detail='Data saved. ';
   progress.finish();
+  if(pausedWriter){
+   recoveryWriter=pausedWriter;
+   scheduleRecovery();
+  }
   complete();
  }catch(error){
   if(!progress)throw error;
-  modal(replace?'Recovery incomplete':'Restore incomplete','<p>'+esc(detail+error.message)+'</p><p>Keep the original backup or recovery code. Check the workspace before retrying.</p>');
-  await waitForRestoreDismissal();
-  try{progress.finish()}catch{/* A stale marker is safer than missing a warning. */}
+  if(pausedWriter){
+   recoveryStatus('Recovery locked — previous copy kept');
+   detail+='Encrypted recovery is locked. The previous copy was kept. ';
+  }
+  if(await restoreNotice(replace?'Recovery incomplete':'Restore incomplete',detail+error.message)){
+   try{progress.finish()}catch{/* A stale marker is safer than missing a warning. */}
+  }
  }finally{committingRestore=false}
 }
 
@@ -845,7 +865,7 @@ function renderRecovery(body,notify){if(!recoveryAvailable()){body.innerHTML=('<
   body.innerHTML='<h3>Save your recovery code</h3><p>Save this code somewhere private before enabling recovery. Anyone with the code can unlock its copy on this browser. We cannot recover a lost code.</p><label for="newRecoveryCode">Recovery code</label><textarea id="newRecoveryCode" readonly></textarea><label class="check"><input type="checkbox" id="savedRecoveryCode"> I have saved this code somewhere private</label><button id="confirmRecovery" class="primary">Enable encrypted recovery</button><button id="cancelRecovery">Cancel</button>';
   action('cancelRecovery',()=>openSettings('recovery'));
   $('newRecoveryCode').value=code;$('newRecoveryCode').focus();
-  action('confirmRecovery',async()=>{if(!$('savedRecoveryCode').checked){notify('Save the recovery code and tick the checkbox first.');return}let sessionId=state.id,token=dialogVersion;const button=$('confirmRecovery');button.disabled=true;try{let writer=completeRecoveryWriter(code,0);await writer.save(state);if(sessionId!==state.id||token!==dialogVersion||!button.isConnected)return;recoveryWriter=writer;state.recoveryId=parseRecoveryCode(code).id;recoveryLastSaved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});recoveryStatus('Recovery enabled');scheduleRecovery();openSettings('recovery');$('settingsFeedback').textContent='Encrypted recovery enabled. Keep your code safe.'}catch(error){notify('Recovery could not be enabled: '+error.message);if(button.isConnected)button.disabled=false}})});
+  action('confirmRecovery',async()=>{if(committingRestore){notify(restoreBusy);return}if(!$('savedRecoveryCode').checked){notify('Save the recovery code and tick the checkbox first.');return}let sessionId=state.id,token=dialogVersion;const button=$('confirmRecovery');button.disabled=true;try{let writer=completeRecoveryWriter(code,0);await writer.save(state);if(sessionId!==state.id||token!==dialogVersion||!button.isConnected)return;recoveryWriter=writer;state.recoveryId=parseRecoveryCode(code).id;recoveryLastSaved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});recoveryStatus('Recovery enabled');scheduleRecovery();openSettings('recovery');$('settingsFeedback').textContent='Encrypted recovery enabled. Keep your code safe.'}catch(error){notify('Recovery could not be enabled: '+error.message);if(button.isConnected)button.disabled=false}})});
  async function openSavedRecovery(resume=false){
   if(committingRestore){notify(restoreBusy);return}
   if(!resume&&!$('replaceRecoveryWorkspace').checked){notify('Confirm replacing this tab’s workspace first.');return}
@@ -857,6 +877,7 @@ function renderRecovery(body,notify){if(!recoveryAvailable()){body.innerHTML=('<
    checkRestoreCapacity(payload);
    if(!Array.isArray(payload.trash))throw Error('The recovery copy has an invalid workspace.');
    if(resume){
+    if(interruptedRestore(localStorage,state.id)){notify('Reopen the workspace and review the interrupted restore before resuming recovery.');return}
     if(id!==state.recoveryId)throw Error('Use the recovery code belonging to this tab’s workspace.');
     recoveryWriter=completeRecoveryWriter(code,record.revision);
     openSettings('recovery');
