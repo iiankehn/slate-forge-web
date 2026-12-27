@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Slate Forge Server</title><link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
+<body><header><picture>
+<source media="(prefers-color-scheme: dark)" srcset="/editor/brand/sf-wordmark-horizontal-on-dark.svg">
+<img src="/editor/brand/sf-wordmark-horizontal-on-light.svg" alt="Slate Forge" width="164" height="32">
+</picture><span>Server</span></header><main>
+<p id="status" role="status"></p>
+<section id="auth" hidden>
+<h1 id="authTitle">Sign in</h1>
+<p id="instructions" hidden></p>
+<button id="usePasskey" hidden>Sign in with a passkey</button>
+<form id="signin">
+ <label>Account<input name="name" required autocomplete="username" maxlength="32" autocapitalize="none" spellcheck="false"></label>
+ <label id="inviteField" hidden>Invitation code<input name="invite" type="password" autocomplete="off"></label>
+ <label><span id="passwordLabel">Password</span><input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+ <label id="resetCode" hidden>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+ <label id="savedField" hidden>Recovery code<input name="savedCode" type="password" autocomplete="off"></label>
+ <button id="continue">Continue</button>
+</form>
+<div id="authLinks">
+ <button id="usePassword" hidden>Use password instead</button>
+ <p id="keyFallback" hidden></p>
+ <button id="forgot">Forgot password?</button>
+ <button id="lost">Lost your authenticator?</button>
+ <button id="create">Set up account</button>
+</div>
+<button id="setupPassword" hidden>Use password instead</button>
+<button id="back" hidden>Back to sign in</button>
+</section>
+<section id="mfa" hidden>
+<h1>Verify your sign-in</h1>
+<p>Enter a six-digit code from your authenticator app within three minutes.</p>
+<form id="challenge">
+ <label id="methods" hidden>Authenticator<select name="method"><option value="primary">Primary authenticator</option><option value="second">Second authenticator</option></select></label>
+ <label>Authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label>
+ <button>Sign in</button>
+</form>
+<button id="retryLogin">Back to sign in</button>
+<button id="lostMfa">Lost your authenticator?</button>
+</section>
+<section id="setup" hidden><h1>Enroll authenticator</h1><p>Enter this setup key in your authenticator app (time-based, six digits).</p><code id="secret"></code>
+<form id="verify"><div id="recovery"><p>Save these one-time recovery codes privately. Confirm one below to activate the others. The confirmation code is consumed.</p><pre id="codes"></pre><label>Saved code<input name="savedCode" autocomplete="off"></label></div>
+<label>New authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label><button>Confirm MFA</button></form><button id="cancelSetup">Cancel</button></section>
+<section id="home" hidden><h1>Server account</h1><p id="who"></p><p id="notice"></p>
+<button id="privateDoc">Back to Forge</button><button id="shared">Studio · Shared library</button>
+<button id="manage" hidden>Manage Server</button>
+<button id="second">Add or replace second authenticator</button><button id="logout">Sign out</button>
+<h2>Security · Passkeys</h2>
+<p id="keyHelp"></p>
+<form id="newKey" hidden>
+ <label>Passkey name<input name="label" maxlength="60" required autocomplete="off" placeholder="Personal phone"></label>
+ <button>Add passkey</button>
+</form>
+<form id="fallbackForm" hidden>
+ <label>Fallback password<input name="password" type="password" minlength="14" maxlength="256" autocomplete="new-password" required></label>
+ <button>Add fallback password</button>
+</form>
+<form id="removeKey"><ul id="keyList"></ul></form>
+<a href="/server-licenses.txt">Server software licenses</a>
+</section>
+<section id="studio" hidden><h1>Studio documents</h1>
+<button id="privateFromStudio" type="button">Back to Forge</button>
+<button id="studioBack" type="button">Server account</button>
+<button id="studioRefresh" type="button">Refresh documents</button>
+<form id="studioCreate"><label>Document title<input name="title" required maxlength="160"></label><button>Create document</button></form>
+<ul id="studioDocs"></ul>
+</section>
+</main></body></html>

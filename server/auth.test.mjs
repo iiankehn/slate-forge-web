@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {TOTP} from 'otpauth';
+import {config,connect,initialize,token} from './store.mjs';
+import {service} from './service.mjs';
+
+test('password challenges and two-proof resets preserve the account and revoke access atomically',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-auth-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ t.mock.timers.enable({apis:['Date'],now:Date.now()});
+ const c=config({DATA:dir,ORIGIN:'https://forge.example',INSTALLATION:token()});
+ const invite=initialize(c);
+ const store=connect(c);
+ t.after(()=>store.db.close());
+ const call=service({...store,space:()=>80});
+ const name='steward',password=token(),next=token();
+ const setup=call('setup',{name,password,invite});
+ const otp=new TOTP({secret:setup.secret});
+ const tick=()=>t.mock.timers.tick(31000);
+ call('confirm',{savedCode:setup.codes[0],code:otp.generate()},setup.cookie);
+ const start=()=>call('beginLogin',{name,password});
+ const finish=(pending,code=otp.generate(),method='primary')=>
+  call('verifyLogin',{challenge:pending.challenge,code,method},pending.cookie);
+ assert.throws(()=>call('beginLogin',{name,password:token()}),{status:403});
+ const limitedCall=service({...store,space:()=>80},{limits:{capacity:3,perSource:4}});
+ for(let i=0;i<4;i++){
+  assert.throws(()=>limitedCall('setup',{name,password,invite:'invalid'},null,'peer'),{status:403});
+  assert.throws(()=>limitedCall('confirm',{},token(),'peer'),{status:403});
+  assert.throws(()=>limitedCall('beginLogin',{name:'absent'+i,password},null,'peer'),{status:403});
+ }
+ assert.throws(()=>limitedCall('setup',{name,password,invite:'invalid'},null,'peer'),{status:429});
+ const clean=limitedCall('beginLogin',{name,password},null,'other');
+ assert(clean.challenge);
+ limitedCall('cancelAuth',{},clean.cookie);
+ const cancelled=start();
+ for(const action of ['home','open','people','serverDiagnostics','checkBackup']){
+  assert.throws(()=>call(action,{},cancelled.cookie),{status:401});
+ }
+ assert.throws(()=>call('confirm',{},cancelled.cookie),{status:403});
+ call('cancelAuth',{},cancelled.cookie);
+ assert.throws(()=>finish(cancelled),{status:401});
+ const expired=start();
+ t.mock.timers.tick(180001);
+ assert.throws(()=>finish(expired),{status:401});
+ const limited=start();
+ for(let i=0;i<4;i++)assert.throws(()=>finish(limited,'invalid'),{status:403});
+ assert.throws(()=>finish(limited,'invalid'),{status:401});
+ assert.throws(()=>finish(limited),{status:401});
+ const login=start();
+ const active=finish(login).cookie;
+ assert.throws(()=>finish(login),{status:401});
+ const second=call('second',{},active);
+ const other=new TOTP({secret:second.secret});
+ call('secondConfirm',{code:other.generate()},second.cookie);
+ tick();
+ const credentials=start();
+ assert.equal(credentials.second,true);
+ const session=finish(credentials,other.generate(),'second').cookie;
+ const id='private-'+name;
+ const opened=call('open',{name,id},session);
+ const pending=start();
+ const enrolling=call('second',{},session);
+ store.run("INSERT INTO passkeys VALUES(?,?,?,?,?,?,0,?)",token(),token(),name,token(),'Tablet',new Uint8Array([1]),Date.now());
+ const before=store.get('SELECT * FROM accounts');
+ const reset=()=>call('resetPassword',{name,password:next,code:otp.generate(),savedCode:setup.codes[1]});
+ assert.throws(()=>call('resetPassword',{name,password:next,code:other.generate(),savedCode:setup.codes[1]}),{status:403});
+ assert.throws(()=>call('resetPassword',{name,password:next,code:otp.generate(),savedCode:setup.codes[0]}),{status:403});
+ store.db.exec("CREATE TEMP TRIGGER fail_reset BEFORE INSERT ON admin_activity BEGIN SELECT RAISE(ABORT,'test failure'); END");
+ assert.throws(reset,/test failure/);
+ assert.equal(store.get('SELECT count(*) AS n FROM passkeys').n,1);
+ assert.deepEqual(store.get('SELECT * FROM accounts'),before);
+ assert.equal(call('home',{},session).name,name);
+ store.db.exec('DROP TRIGGER fail_reset');
+ reset();
+ assert.equal(store.get('SELECT count(*) AS n FROM passkeys').n,0);
+ assert.throws(()=>call('secondConfirm',{code:new TOTP({secret:enrolling.secret}).generate()},enrolling.cookie),{status:403});
+ assert.throws(()=>finish(pending),{status:401});
+ assert.throws(()=>call('home',{},session),{status:401});
+ assert.throws(start,{status:403});
+ assert.throws(()=>call('login',{name,password:next,code:otp.generate()}),{status:403});
+ tick();
+ assert.throws(reset,{status:403});
+ const signedIn=finish(call('beginLogin',{name,password:next})).cookie;
+ const fresh=call('open',{name,id},signedIn);
+ assert.equal(fresh.body,opened.body);
+ assert.equal(fresh.key,opened.key);
+ assert.notEqual(fresh.lease,opened.lease);
+ assert.match(call('home',{},signedIn).notice,/Password reset/);
+ const enrollingAgain=call('second',{},signedIn);
+ t.mock.timers.tick(300001);
+ assert.throws(()=>call('second',{},signedIn),/Sign in again/);
+ assert.throws(()=>call('secondConfirm',{code:new TOTP({secret:enrollingAgain.secret}).generate()},enrollingAgain.cookie),/Sign in again/);
+ const history=call('serverDiagnostics',{},signedIn).activity;
+ assert.deepEqual(history.map(row=>row.kind),['passwordReset']);
+ for(let i=0;i<10;i++)assert.throws(()=>call('resetPassword',{name,password:next}),{status:403});
+ assert.throws(reset,{status:429});
+ t.mock.timers.tick(300001);
+ assert.throws(reset,{status:403});
+ assert.deepEqual(Object.keys(history[0]).sort(),['at','kind']);
+ for(let i=0;i<4;i++){
+  assert.throws(()=>limitedCall('resetPassword',{name:'missing'+i,password:next},null,'peer'),{status:403});
+ }
+ assert.throws(()=>limitedCall('resetPassword',{name,password:next},null,'peer'),{status:429});
+ assert.deepEqual(limitedCall('resetPassword',{name,password:next,code:otp.generate(),savedCode:setup.codes[2]},null,'other'),{cookie:''});
+});
