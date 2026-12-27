@@ -241,6 +241,12 @@ def certificate(root, cfg, renew):
             shutil.copyfile(live/'privkey.pem',key)
         validate(stage, host, local)
         if pair.exists():
+            providers=pair/'providers.json'
+            if providers.exists() or providers.is_symlink():
+                require(not providers.is_symlink() and providers.is_file() and not providers.stat().st_mode & 0o077,
+                        'Protect providers.json with mode 0600 before renewal.')
+                shutil.copyfile(providers,stage/'providers.json')
+                (stage/'providers.json').chmod(0o600)
             previous=root/('tls-previous-'+secrets.token_hex(5))
             pair.rename(previous)
             print('Previous certificate retained privately at',previous)

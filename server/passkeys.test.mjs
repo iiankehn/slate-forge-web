@@ -73,7 +73,7 @@ test('passwordless challenges are scoped, short lived and rate limited',async t=
 test('only a separate offline candidate gains passkeys and records survive snapshot restore',t=>{
  const {c}=fixture(t);
  const previous=new DatabaseSync(c.path);
- previous.exec('DROP TABLE passkeys');
+ previous.exec('DROP TABLE passkeys; DROP TABLE identities');
  previous.close();
  const before=readFileSync(c.path);
  const backup=join(c.dir,'before'),candidate={...c,path:join(c.dir,'next')};
@@ -82,6 +82,7 @@ test('only a separate offline candidate gains passkeys and records survive snaps
  assert.throws(()=>connect(candidate,false,{requireCurrent:true}),/offline updater/);
  const store=connect(candidate,false,{prepareCandidate:true,requireCurrent:true});
  store.run('INSERT INTO passkeys VALUES(?,?,?,?,?,?,?,?)',token(),token(),'steward',token(),'Phone',new Uint8Array([1,2]),7,Date.now());
+ assert.equal(store.get('SELECT count(*) n FROM identities').n,0);
  const record=store.get('SELECT * FROM passkeys');
  store.db.close();
  const after=join(c.dir,'after'),restored={...c,path:join(c.dir,'restored')};

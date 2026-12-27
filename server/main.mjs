@@ -1,3 +1,4 @@
+import {readProviders} from './providers.mjs';
 import {upgrade} from './upgrade.mjs';
 import {staticSite} from './static.mjs';
 import {createServer} from 'node:https';
@@ -14,7 +15,7 @@ else{
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
  const revision=process.env.FORGE_REVISION||'unrecorded';
- const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision}),host=new URL(c.origin).host;
+ const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision,providers:readProviders()}),host=new URL(c.origin).host;
  const serve=staticSite('public');
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -28,6 +29,9 @@ else{
     const storage=store.transaction(()=>store.get('PRAGMA user_version').user_version);
     res.setHeader('Content-Type','application/json');
     return res.end(JSON.stringify({storage,revision,maintenance:verifyOnly}));
+   }
+   if(req.method==='GET'&&/^\/signin\/(apple|google)(?:\?|$)/.test(req.url)){
+    req.url='/';
    }
    if(req.method==='GET'&&serve(req,res))return;
    check(!verifyOnly,503,'Update verification is in progress.');

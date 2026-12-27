@@ -63,6 +63,27 @@ Each account can have ten passkeys. Challenges last two minutes and allow one su
 
 The offline updater adds the passkey table only to its separate candidate. The Server build includes SimpleWebAuthn and locked dependency notices at **Server account → Server software licenses**. The disposable Chromium test in `passkey-journey.mjs` requires a fresh HTTPS fixture at forge.test mapped to loopback, a test CA trusted only by that fixture and the invitation on stdin. It uses a virtual CTAP2 authenticator.
 
+### Optional Apple and Google sign-in
+
+Enroll a Forge account and authenticator first. Within five minutes of a strong sign-in, choose **File → Server account → Security · Linked sign-in**. Choose **Link Apple** or **Link Google** and authorize only an account you control. Future sign-ins still require your Forge authenticator. Forge matches the verified provider subject and configured client, never an email address. Unlinking signs out all sessions. Password reset and starting lost-authenticator recovery remove all links. Unlinking in Forge does not delete your provider account or withdraw authorization at the provider.
+
+No provider is enabled by default. Keep IP installations on local sign-in. Each operator needs a stable, trusted HTTPS domain accepted by the provider, outbound HTTPS to its identity endpoints, accurate system time and their own registration. The browser must reach the exact registered return URL. This feature does not change DNS, ports or the installation origin. Do not change the URL of an existing installation to enable it.
+
+* [Apple web configuration](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web) requires a Services ID associated with an eligible primary App ID enabled for Sign in with Apple, a registered domain and return URL, Team ID, key ID and private Sign in with Apple key. Apple Developer Program membership generally requires payment. Register the exact origin followed by `/signin/apple`. Forge uses the [authorization code flow](https://developer.apple.com/documentation/signinwithapple/incorporating-sign-in-with-apple-into-other-platforms) with query response, no profile scopes and a short-lived signed client secret.
+* [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) requires a Web application client, its secret, consent configuration, any required authorized domains and test users or publication approval. Register the exact origin followed by `/signin/google`. Forge requests openid only and uses S256 PKCE.
+
+Provision a private `providers.json` in the installation's existing `tls` directory outside the checkout. Use a regular file owned by the installation user with mode 0600. Keep the directory private. Supply the exact origin including any nonstandard port and omit unused provider objects. This example shows field names only. Store the Apple .p8 contents as a JSON string with escaped line breaks.
+
+```json
+{
+  "origin": "https://forge.example.org:8443",
+  "apple": {"clientId":"SERVICES_ID","teamId":"TEAM_ID","keyId":"KEY_ID","privateKey":"PKCS8_PEM"},
+  "google": {"clientId":"WEB_CLIENT_ID","clientSecret":"WEB_CLIENT_SECRET"}
+}
+```
+
+Keep secrets and previous TLS directories protected in operator backups. The service reads the file at startup. Restart during a maintenance window after changes. Check permissions, origin and required fields if buttons are absent. Revoke obsolete provider keys separately. Do not log callback queries at proxies. Forge retains the linked subject and client ID in its database, discards returned tokens and requires a fresh login after a restart. Restore the same private configuration with the data and review links that may have been removed since the backup. Use the offline updater for the new identities table.
+
 ### Trust the local certificate
 
 Copy **only** `forge-public.crt` from the installation directory to the client over a trusted channel. Compare the SHA-256 fingerprint with the one shown on the server using `openssl x509 -in forge-public.crt -noout -fingerprint -sha256`. Never distribute the key, invitation, entire TLS folder or installation directory. Do not proceed through browser warnings.
