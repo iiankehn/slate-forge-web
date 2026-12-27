@@ -1,4 +1,4 @@
-name: Server origin rehearsal
+name: Server origin interruption rehearsal
 on:
   push:
     branches: [test/server-populated-upgrade]
@@ -17,6 +17,6 @@ jobs:
           persist-credentials: false
       - run: |
           git worktree add --detach "$RUNNER_TEMP/candidate" "$TARGET"
-          cp server/check_{edge,populated_upgrade}.py "$RUNNER_TEMP/candidate/server/"
+          cp server/check_{edge,interruption}.py "$RUNNER_TEMP/candidate/server/"
           cd "$RUNNER_TEMP/candidate/server"
-          python3 -u check_populated_upgrade.py
+          python3 -u check_interruption.py
