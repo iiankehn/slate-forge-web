@@ -60,6 +60,8 @@ test('passwordless challenges are scoped, short lived and rate limited',async t=
  await assert.rejects(call('passkeyRegister',{},cookie),{status:403});
  for(let i=0;i<60;i++)await call('passkeyStart',{});
  await assert.rejects(call('passkeyStart',{}),{status:429});
+ assert.ok((await call('passkeyStart',{},undefined,'other-peer')).options.challenge);
+ assert.ok((await call('passkeyCreate',{label},cookie)).options.challenge);
  t.mock.timers.tick(180000);
  await assert.rejects(call('passkeyCreate',{label},cookie),{status:403});
  const ref=token();

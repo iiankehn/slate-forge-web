@@ -1,3 +1,4 @@
+import {bodyReader} from './requests.mjs';
 import {upgrade} from './upgrade.mjs';
 import {staticSite} from './static.mjs';
 import {createServer} from 'node:https';
@@ -15,7 +16,7 @@ else{
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
  const revision=process.env.FORGE_REVISION||'unrecorded';
  const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision}),host=new URL(c.origin).host;
- const serve=staticSite('public');
+ const serve=staticSite('public'),read=bodyReader();
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
@@ -38,10 +39,9 @@ else{
    const cookie=req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
    // Authenticate before buffering a large save. The actual save rechecks
    // the session, grant, document lease and revision inside its transaction.
-   if(req.url==='/api/save')await call('home',{},cookie);
-   let bytes=0;const parts=[];
-   for await(const part of req){bytes+=part.length;check(bytes<(req.url==='/api/save'?200000000:65536),413,'Document too large');parts.push(part)}
-   const result=await call(req.url.slice(5),JSON.parse(Buffer.concat(parts)),cookie);
+   const writer=req.url==='/api/save'?call('saveReady',{},cookie).name:undefined;
+   const input=await read(req,writer);
+   const result=await call(req.url.slice(5),input,cookie,req.socket.remoteAddress);
    if('cookie' in result){
     res.setHeader('Set-Cookie','__Host-forge='+result.cookie+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(result.cookie?3600:0));
     delete result.cookie;
@@ -49,6 +49,7 @@ else{
    res.setHeader('Content-Type','application/json');
    res.end(JSON.stringify(result));
   }catch(error){
+   if(!req.complete)res.setHeader('Connection','close');
    res.statusCode=error.status||503;
    res.end(JSON.stringify({error:error.status?error.message:'Unable to complete request. Check storage and document data.'}));
   }

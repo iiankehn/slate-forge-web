@@ -95,7 +95,9 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.throws(()=>open(admin));
  assert.throws(()=>call('open',{name:'steward',id:'private-alice'},admin.cookie));
  assert.throws(()=>call('invite',{name:'test'},a.cookie));
+ assert.throws(()=>call('saveReady',{},a.cookie),{status:423});
  const x=open(a),y=open(b,other),ref={id,lease:x.lease,base:x.base,version:null};
+ assert.equal(call('saveReady',{},a.cookie).name,a.name);
  assert.throws(()=>open(b),{status:423});
  assert.throws(()=>call('export',ref,b.cookie));
  const withText=(initial,text)=>{
@@ -113,12 +115,27 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  free=10;assert.equal(call('home',{},admin.cookie).warning,true);
  assert.equal(call('home',{},a.cookie).warning,false);
  free=5;assert.throws(save,{status:507});
+ assert.throws(()=>call('saveReady',{},a.cookie),{status:507});
  free=6;assert.equal(save().base,1);assert.throws(save,{status:409});
+ // Every rejection must leave the previously acknowledged body and receipt
+ // available to the other writer after lease expiry.
+ for(const change of [
+  (s,d)=>d.history={},
+  (s,d)=>d.history=[{content:{type:'doc',content:[]}}],
+  (s,d)=>d.content={type:'doc',content:[{type:'unknown'}]},
+  (s,d)=>d.layout={orientation:'invalid'},
+  (s,d)=>s.templates.push({...d,content:{type:'paragraph'}}),
+  (s,d)=>s.trash.push(d)
+ ]){
+  const tree=JSON.parse(body);
+  change(tree.state,tree.state.docs[0]);
+  assert.throws(()=>call('save',{...ref,base:1,version:receipt,receipt:token(),body:JSON.stringify(tree)},a.cookie),{status:400});
+ }
  call('policy',{allow:false},admin.cookie);
  assert.throws(()=>call("authorizeExport",{...ref,base:1,version:receipt},a.cookie),{status:403});
  assert.throws(()=>call('export',{...ref,base:1,version:receipt},a.cookie));
  t.mock.timers.tick(91000);
- const next=open(b);assert.equal(next.body,body);
+ const next=open(b);assert.equal(next.body,body);assert.equal(next.base,1);assert.equal(next.receipt,receipt);
  assert.throws(save,{status:423});
  assert.throws(()=>call('save',{id,lease:next.lease,base:0,version:null,body,receipt:token()},b.cookie),{status:409});
  assert.equal(open(a,other).body,bodyY);
@@ -131,6 +148,7 @@ test('invitation, exclusive reads, low storage, reconnect, MFA replacement and p
  assert.deepEqual(diagnostics().activity,beforeFailure);
  store.db.exec('DROP TRIGGER reject_activity');
  call('grant',{name:b.name,allow:false},admin.cookie);
+ assert.throws(()=>call('saveReady',{},b.cookie),{status:401});
  assert.throws(()=>open(b));
  assert.throws(()=>call('studioList',{},b.cookie),{status:401});
  assert.throws(()=>call('authorizeExport',{id,lease:next.lease,base:1,version:receipt},b.cookie),{status:401});
@@ -371,4 +389,51 @@ test('session boundaries release private and Studio leases and restrict metadata
  const privateOnly=signIn();
  assert.equal(open('private-writer',privateOnly).base,0);
  assert.throws(()=>open(studio,privateOnly),{status:403});
+});
+
+test('restore and initialization reject orphan SQLite sidecars without publishing a database',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-orphan-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const c=config({DATA:dir,ORIGIN:'https://localhost',INSTALLATION:token()});
+ initialize(c);
+ const backup=join(dir,'snapshot');
+ snapshot(c,backup);
+ for(const suffix of ['-journal','-wal','-shm']){
+  const target={...c,path:join(dir,'target'+suffix+'.sqlite')};
+  appendFileSync(target.path+suffix,'retained');
+  assert.throws(()=>snapshot(target,backup,true),/sidecar/);
+  assert.throws(()=>initialize(target),/sidecar/);
+  assert.equal(readFileSync(target.path+suffix,'utf8'),'retained');
+  assert.throws(()=>readFileSync(target.path),{code:'ENOENT'});
+ }
+});
+
+test('SQLITE_FULL and read-only faults preserve the acknowledged manuscript and permit a safe retry',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-full-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const c=config({DATA:dir,ORIGIN:'https://localhost',INSTALLATION:token()});
+ const invite=initialize(c),store=connect(c);
+ t.after(()=>store.db.close());
+ const call=service({...store,space:()=>80}),name='steward',password=token();
+ const setup=call('setup',{name,password,invite}),otp=new TOTP({secret:setup.secret});
+ call('confirm',{savedCode:setup.codes[0],code:otp.generate({timestamp:Date.now()-30000})},setup.cookie);
+ const {cookie}=call('login',{name,password,code:otp.generate()});
+ const id='private-steward',{lease}=call('open',{name,id},cookie);
+ const save=(base,version,receipt,text)=>call('save',{id,lease,base,version,receipt,
+  body:JSON.stringify({type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]})},cookie);
+ const first=token(),next=token();
+ assert.equal(save(0,null,first,'acknowledged').base,1);
+ const read=()=>store.get('SELECT rev,receipt,body FROM docs WHERE id=?',id),before=read();
+ const pages=store.get('PRAGMA page_count').page_count;
+ store.db.exec('PRAGMA max_page_count='+pages);
+ const retry=()=>save(1,first,next,'later'.repeat(20000));
+ assert.throws(retry,{status:507});
+ assert.deepEqual(read(),before);
+ store.db.exec('PRAGMA max_page_count=10000; PRAGMA query_only=ON');
+ assert.throws(retry,/readonly/i);
+ assert.deepEqual(read(),before);
+ store.db.exec('PRAGMA query_only=OFF');
+ assert.equal(retry().base,2);
+ assert.throws(retry,{status:409});
+ assert.equal(read().receipt,next);
 });

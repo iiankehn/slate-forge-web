@@ -28,4 +28,5 @@ services:
       - type: bind
         source: ${BACKUP_DIR:?Set the backup directory}
         target: /backup
+        read_only: true
         bind: {create_host_path: false}

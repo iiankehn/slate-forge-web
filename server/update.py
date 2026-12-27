@@ -40,8 +40,9 @@ def publish_env(root, env):
 def compose(env, *args, **opts):
     # Inherited Compose overrides must not redirect the project or its mounts.
     base = {k:v for k,v in os.environ.items() if not k.startswith(('COMPOSE_','FORGE_'))}
+    offline = ('-f',HERE/'compose.backup.yaml') if args[:1]==('run',) and args[-2:]==('forge','backup') else ()
     return run('docker','compose','--env-file','/dev/null','-p',env['COMPOSE_PROJECT_NAME'],
-               '-f',HERE/'compose.yaml',*args,env={**base,**env},**opts)
+               '-f',HERE/'compose.yaml',*offline,*args,env={**base,**env},**opts)
 
 
 def output(*args):

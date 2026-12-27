@@ -1,0 +1,16 @@
+# Offline snapshot only. Never use this override for the serving process.
+services:
+  forge:
+    command: ["backup"]
+    network_mode: none
+    volumes:
+      - type: bind
+        source: ${STATE_DIR:?Set the state directory}
+        target: /data
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_DIR:?Set the backup directory}
+        target: /backup
+        read_only: false
+        bind: {create_host_path: false}

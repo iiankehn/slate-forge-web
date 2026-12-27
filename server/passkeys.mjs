@@ -16,7 +16,10 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
  const {transaction,get,run,all}=store;
  const origin=get('SELECT origin FROM settings').origin,rpID=relyingParty(origin);
  const requests=new Map();
- let windowEnd=0,starts=0;
+ // Use the direct socket peer only. Public edges also limit real client
+ // addresses before proxying. Registration uses a separate authenticated pool.
+ const buckets=new Map();
+ let windowEnd=0,starts=0,registrations=0;
  function clear(name){
   for(const [key,value] of requests)if(value.name===name)requests.delete(key);
  }
@@ -44,10 +47,19 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
  function available(req,key){
   if(!req||requests.get(key)!==req||req.until<=Date.now())denied();
  }
- async function begin(register,cookie,input){
+ async function begin(register,cookie,input,peer){
   const now=Date.now();
-  if(now>=windowEnd){windowEnd=now+60000;starts=0}
-  check(++starts<=60,429,'Too many passkey requests. Wait a minute or use your password.');
+  if(now>=windowEnd){windowEnd=now+60000;starts=registrations=0;buckets.clear()}
+  const slow='Too many passkey requests. Wait a minute and try again.';
+  if(register){
+   transaction(()=>registrationOwner(cookie));
+   check(++registrations<=120,429,slow);
+  }else{
+   const count=buckets.get(peer)||0;
+   check(count<60&&starts<600,429,slow);
+   buckets.set(peer,count+1);
+   starts++;
+  }
   const key=register?cookie:token();
   let options,label;
   if(register){
@@ -120,7 +132,7 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
    return {cookie:id};
   }finally{if(requests.get(cookie)===req)requests.delete(cookie)}
  }
- async function call(action,input,cookie){
+ async function call(action,input,cookie,peer){
   const now=Date.now();
   for(const [id,r] of requests)if(r.until<=now)requests.delete(id);
   if(action==='passkeyList')return transaction(()=>{
@@ -129,7 +141,7 @@ export function passkeyService(store,{sessions,access,revoke,pending}){
     keys:list(session.name).map(({ref,label})=>({ref,label}))};
   });
   check(rpID,400,'Use your password and authenticator at this address.');
-  if(action==='passkeyCreate'||action==='passkeyStart')return begin(action==='passkeyCreate',cookie,input);
+  if(action==='passkeyCreate'||action==='passkeyStart')return begin(action==='passkeyCreate',cookie,input,peer);
   if(action==='passkeyRegister'||action==='passkeyLogin')return finish(action==='passkeyRegister',cookie,input.response);
   check(action==='passkeyRemove'&&typeof input.ref==='string');
   let commit;

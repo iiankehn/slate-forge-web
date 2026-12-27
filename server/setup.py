@@ -304,10 +304,17 @@ def setup(root, renew):
     settings = root/'installation.json'
     database = root/'state/forge.sqlite'
     selected = {}
-    if (root/'compose.env').is_file() and 'FORGE_IMAGE=' in (root/'compose.env').read_text():
-        from update import active_env
+    env_file = root/'compose.env'
+    if env_file.exists() or env_file.is_symlink():
+        from update import active_env, KEYS
         selected = active_env(root)
+        require(set(KEYS[:-2]) <= selected.keys() and
+                ('FORGE_IMAGE' in selected or 'FORGE_REVISION' not in selected), 'Incomplete installation configuration. Restore compose.env.')
         database = Path(selected['STATE_DIR'])/'forge.sqlite'
+        require(database.resolve()==database and database.is_relative_to(root)
+                and Path(selected['BACKUP_DIR']).is_relative_to(root)
+                and Path(selected['BACKUP_DIR']).resolve()==Path(selected['BACKUP_DIR'])
+                and selected['TLS_DIR']==str(root/'tls'), 'Unexpected installation configuration paths.')
     marker = root/'initialized'
     invitation = root/'steward-invitation'
     if settings.exists():
@@ -326,19 +333,28 @@ def setup(root, renew):
     origin = 'https://'+authority(cfg)
     project = 'forge-'+cfg['id']
     print('Installation',root,'•',origin)
-    env = {**os.environ, 'ORIGIN':origin,'INSTALLATION':cfg['id'],'PORT':str(cfg['port']),
+    base = {k:v for k,v in os.environ.items() if not k.startswith(('COMPOSE_','FORGE_'))}
+    env = {**base, 'ORIGIN':origin,'INSTALLATION':cfg['id'],'PORT':str(cfg['port']),
            'FORGE_UID':str(os.getuid()),'FORGE_GID':str(os.getgid()),'BIND_IP':cfg['bind'],
            'STATE_DIR':str(database.parent),'TLS_DIR':str(root/'tls'),'BACKUP_DIR':selected.get('BACKUP_DIR',str(root/'backup')),
            'COMPOSE_PROJECT_NAME':project,**{k:selected[k] for k in ('FORGE_IMAGE','FORGE_REVISION') if k in selected}}
+    if selected:
+        require((marker.is_file() or (database==root/'state/forge.sqlite' and invitation.is_file()))
+                and database.is_file() and Path(selected['BACKUP_DIR']).is_dir()
+                and all(selected[k]==env[k] for k in ('COMPOSE_PROJECT_NAME','ORIGIN','INSTALLATION',
+                    'PORT','BIND_IP','FORGE_UID','FORGE_GID')), 'Missing or changed storage or installation configuration.')
     args = ['docker','compose','--env-file','/dev/null','-p',project,'-f',str(HERE/'compose.yaml')]
     def compose(*cmd, **opts):
         return run(*args,*cmd,env=env,**opts)
     for name in ('tls','backup','state','installation.json','initialized','steward-invitation','state/forge.sqlite',str(database)):
         require(not (root/name).is_symlink(), 'Unexpected symbolic link in installation.')
     if marker.exists():
+        require(selected, 'Missing or changed storage configuration. Restore the active compose.env before resuming.')
         require(marker.read_text()==json.dumps(cfg,sort_keys=True) and database.is_file() and
                 (root/'tls').is_dir() and (root/'backup').is_dir(), 'Missing or changed storage, URL or settings. Restore the original files.')
     else:
+        require(not any(root.glob('update-*')) and not any(root.glob('origin-*')),
+                'Missing installation marker. Recover the active configuration before resuming.')
         require(not renew,'Finish initial setup before renewal.')
         for folder in ('state','backup'):
             (root/folder).mkdir(exist_ok=True)
@@ -353,10 +369,13 @@ def setup(root, renew):
         require(not marker.exists() and not invitation.exists() and not any(database.parent.iterdir()),
                 'Storage is incomplete. Refusing to initialize.')
 
+    if 'FORGE_IMAGE' in selected:
+        require(run('docker','image','ls','-q',selected['FORGE_IMAGE'],capture_output=True).stdout.strip(),
+                'Restore the pinned installation image before resuming.')
     if renew:
         require(ask('Rotate TLS and restart the service? Type yes')=='yes','Cancelled.')
     certificate(root,cfg,renew)
-    if not run(
+    if 'FORGE_IMAGE' not in selected and not run(
             'docker','image','ls','-q',project+'-forge',capture_output=True).stdout.strip():
         build=['docker','buildx','build','--load','-f',str(HERE/'Dockerfile'),'-t',project+'-forge']
         if Path('/etc/ssl/certs/ca-certificates.crt').is_file():
@@ -374,10 +393,11 @@ def setup(root, renew):
         require(database.is_file() and invitation.stat().st_size>0,'Initialization incomplete.')
     if not marker.exists():
         require(invitation.is_file() and invitation.stat().st_size>0, 'Setup was interrupted before invitation delivery. Preserve storage and investigate.')
-        atomic(marker,json.dumps(cfg,sort_keys=True).encode())
     keys = ('ORIGIN','INSTALLATION','PORT','FORGE_UID','FORGE_GID','BIND_IP','STATE_DIR','TLS_DIR','BACKUP_DIR')
     data = [f"COMPOSE_PROJECT_NAME={project}"]+[f"{key}='{env[key]}'" for key in (*keys,'FORGE_IMAGE','FORGE_REVISION') if key in env]
     atomic(root/'compose.env', ('\n'.join(data)+'\n').encode())
+    if not marker.exists():
+        atomic(marker,json.dumps(cfg,sort_keys=True).encode())
     compose('up','-d','--no-build',*(['--force-recreate'] if renew else []))
     probe(cfg,root)
     if cfg['mode']=='1':

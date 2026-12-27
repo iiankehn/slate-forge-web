@@ -42,5 +42,55 @@ class CapacityTests(unittest.TestCase):
             filesystem.assert_called_with(root)
 
 
+
+class ResumeTests(unittest.TestCase):
+    def test_offline_backup_override_only_for_snapshot(self):
+        import update
+        with patch('update.run') as run:
+            for args in [('run','--rm','-T','forge','backup'),('run','--rm','-T','forge','restore'),('up','-d')]:
+                update.compose({'COMPOSE_PROJECT_NAME':'fixture'},*args)
+                self.assertEqual(update.HERE/'compose.backup.yaml' in run.call_args.args,args[-1]=='backup')
+
+    def test_resume_is_bound_to_the_recorded_cutover_phase(self):
+        import update
+        import json
+        import sqlite3
+        import os
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            cfg=dict(id='a'*32,bind='127.0.0.1',host='localhost',mode='1',port=18443)
+            for file in ['installation.json','initialized']:
+                (root/file).write_text(json.dumps(cfg,sort_keys=True))
+            old=dict(COMPOSE_PROJECT_NAME='forge-'+cfg['id'],ORIGIN='https://localhost:18443',
+                     INSTALLATION=cfg['id'],PORT='18443',BIND_IP=cfg['bind'],FORGE_UID=str(os.getuid()),
+                     FORGE_GID=str(os.getgid()),STATE_DIR=str(root/'old'),BACKUP_DIR=str(root/'backup'),
+                     TLS_DIR=str(root/'tls'),FORGE_IMAGE='previous',FORGE_REVISION='a'*40)
+            target='b'*40
+            candidate=dict(old,STATE_DIR=str(root/'next'),FORGE_IMAGE='candidate',FORGE_REVISION=target)
+            for env,rev in [(old,5),(candidate,6)]:
+                state=Path(env['STATE_DIR'])
+                state.mkdir()
+                path=state/'forge.sqlite'
+                with sqlite3.connect(path) as db:
+                    db.executescript('PRAGMA user_version=2;CREATE TABLE settings(id,origin);CREATE TABLE docs(rev,expires);')
+                    db.execute('INSERT INTO settings VALUES(?,?)',(cfg['id'],old['ORIGIN']))
+                    db.execute('INSERT INTO docs VALUES(?,0)',(rev,))
+                path.chmod(0o600)
+            journal=root/'update-pending.json'
+            for phase,expected in [('verify',old),('promote',candidate)]:
+                update.publish_env(root,old if phase=='verify' else candidate)
+                journal.write_text(json.dumps(dict(phase=phase,target=target,old=old,candidate=candidate,
+                                                    oldId='previous',newId='candidate')))
+                with patch('update.image_id',side_effect=lambda tag:tag),patch('update.compose') as compose, \
+                        patch('update.probe'),patch('update.verify'),patch('update.build') as build:
+                    update.cutover(root,target)
+                    build.assert_not_called()
+                    self.assertEqual(compose.call_args.args[0],expected)
+                    self.assertEqual(update.active_env(root),expected)
+                    self.assertFalse(journal.exists())
+                with sqlite3.connect(root/'next/forge.sqlite') as db:
+                    self.assertEqual(db.execute('SELECT rev FROM docs').fetchone(),(6,))
+
+
 if __name__ == '__main__':
     unittest.main()

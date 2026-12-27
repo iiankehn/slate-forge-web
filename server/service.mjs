@@ -1,9 +1,7 @@
 import {passkeyService} from './passkeys.mjs';
 import {handleNotices,isNoticeAction} from './notices.mjs';
-import {format,validate,isStudioId,resourcesId} from './workspace.mjs';
-import {getSchema} from "@tiptap/core";
-import {extensions} from "./extensions.mjs";
-const schema=getSchema(extensions);
+import {format,isStudioId,resourcesId} from './workspace.mjs';
+import {parseSave} from './validate-save.mjs';
 import {TOTP,Secret} from 'otpauth';
 import {scryptSync,timingSafeEqual} from 'node:crypto';
 import {blank,check,hash,token} from './store.mjs';
@@ -197,6 +195,12 @@ export function service(store,{revision}={}){
   }
   const free=space(),settings=get('SELECT * FROM settings');
   const status={paused:free<=5,warning:Boolean(u.steward&&free<=10),allowExport:!!settings.allowExport};
+  if(action==='saveReady'){
+   check(!status.paused,507,'Server saves paused. Storage is low.');
+   check(get('SELECT 1 FROM docs WHERE holder=? AND expires>? AND (owner=? OR (owner IS NULL AND ?=1))',
+    hash(cookie),now,u.name,u.granted),423,'Lease lost. Reopen to check the current revision.');
+   return {name:u.name};
+  }
   if(action==='home')return {...status,name:u.name,steward:!!u.steward,shared:!!u.granted,notice:u.notice};
   if(action==='storageStatus'||action==='checkBackup'){
    check(u.steward);
@@ -308,26 +312,22 @@ export function service(store,{revision}={}){
   if(action==='save'){
    check(!status.paused,507,'Server saves paused. Storage is low.');
    check(typeof body==='string'&&body.length<=180000000&&typeof receipt==='string'&&receipt.length<=128,400,'Invalid document');
-   const tree=JSON.parse(body);
+   const tree=parseSave(body,id);
    if(studio){
     check(tree?.format===format,400,'Invalid Studio document.');
-    validate(tree);
     const previous=JSON.parse(doc.body).state;
     check(tree.state.id===previous.id&&tree.state.active===previous.active&&
      tree.state.docs.length===1&&tree.state.docs[0].id===previous.active&&
      (id===resourcesId?JSON.stringify(tree.state.trash)===JSON.stringify(previous.trash):tree.state.trash.length===0),
      400,'A Studio save must contain only the open document.');
-   }else if(tree.format===format){validate(tree)}else{
-   const parsed=schema.nodeFromJSON(tree);parsed.check();
-   check(tree.type==='doc'&&Array.isArray(tree.content),400,'Invalid document');
    }
    run('UPDATE docs SET body=?,receipt=?,rev=rev+1 WHERE id=?',body,receipt,id);
   }
   run('UPDATE docs SET expires=? WHERE id=?',leaseUntil,id);
   return {...status,base:doc.rev+Number(action==='save')};
  }
- return (action,input,cookie)=>{
-  if(action.startsWith('passkey'))return passkeys.call(action,input,cookie);
+ return (action,input,cookie,peer)=>{
+  if(action.startsWith('passkey'))return passkeys.call(action,input,cookie,peer);
   let finish;
   const result=transaction(()=>handle(action,input,cookie,task=>{finish=task}));
   finish?.();

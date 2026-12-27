@@ -171,5 +171,57 @@ class InstallerTest(unittest.TestCase):
                 install.assert_not_called()
 
 
+
+class ResumeStorageTests(unittest.TestCase):
+    def setUp(self):
+        output=contextlib.redirect_stdout(io.StringIO())
+        output.__enter__()
+        self.addCleanup(output.__exit__,None,None,None)
+
+    def test_missing_or_truncated_config_cannot_reactivate_original_storage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            cfg=dict(id='a'*32,bind='127.0.0.1',host='localhost',mode='1',port=18443)
+            for name in ('state','backup','tls','update-fixture'):
+                (root/name).mkdir()
+            for name in ('initialized','installation.json'):
+                setup.atomic(root/name,setup.json.dumps(cfg,sort_keys=True).encode())
+            path=root/'state/forge.sqlite'
+            with setup.sqlite3.connect(path) as db:
+                db.executescript('PRAGMA user_version=2;CREATE TABLE settings(id,origin);')
+                db.execute('INSERT INTO settings VALUES(?,?)',(cfg['id'],'https://localhost:18443'))
+            path.chmod(0o600)
+            before=path.read_bytes()
+            for contents in (None,b"STATE_DIR='/missing'\n"):
+                if contents:
+                    setup.atomic(root/'compose.env',contents)
+                with patch('setup.certificate') as certificate,patch('setup.run') as run:
+                    with self.assertRaisesRegex(SystemExit,'configuration'):
+                        setup.setup(root,False)
+                    certificate.assert_not_called()
+                    run.assert_not_called()
+                self.assertEqual(path.read_bytes(),before)
+
+            # After a successful update, both the original and the active
+            # database can match the installation ID. Only use the active path.
+            import update
+            state=root/'update-fixture'
+            (state/'forge.sqlite').write_bytes(before)
+            (state/'forge.sqlite').chmod(0o600)
+            env=dict(COMPOSE_PROJECT_NAME='forge-'+cfg['id'],ORIGIN='https://localhost:18443',
+                     INSTALLATION=cfg['id'],PORT='18443',BIND_IP=cfg['bind'],FORGE_UID=str(setup.os.getuid()),
+                     FORGE_GID=str(setup.os.getgid()),STATE_DIR=str(state),BACKUP_DIR=str(root/'backup'),
+                     TLS_DIR=str(root/'tls'),FORGE_IMAGE='fixture:approved',FORGE_REVISION='b'*40)
+            update.publish_env(root,env)
+            with patch('setup.run') as run,patch('setup.certificate'),patch('setup.probe'):
+                run.return_value.stdout=b'image'
+                (root/'tls/fullchain.pem').write_bytes(b'fixture')
+                setup.setup(root,False)
+                compose=next(call for call in run.call_args_list if call.args[:2]==('docker','compose'))
+                self.assertEqual(compose.kwargs['env']['STATE_DIR'],str(state))
+            self.assertEqual(update.active_env(root),env)
+            self.assertEqual(path.read_bytes(),before)
+
+
 if __name__ == '__main__':
     unittest.main()

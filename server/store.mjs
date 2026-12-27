@@ -54,7 +54,16 @@ export function optionalTableQueries(store){
  ];
 }
 
+// A leftover journal belongs to a different database. Never pair it with
+// a newly initialized or restored file, even when the main file is absent.
+function checkDestination(path){
+ for(const suffix of ['-wal','-journal','-shm']){
+  check(!lstatSync(path+suffix,{throwIfNoEntry:false}),409,'SQLite sidecar present. Use an empty destination.');
+ }
+}
 export function initialize(c){
+ checkDestination(c.path);
+ checkDestination(c.path+'.initial');
  check(!existsSync(c.path),409,'Already provisioned');
  const file=c.path+'.initial';
  closeSync(openSync(file,'wx',0o600));
@@ -127,7 +136,12 @@ export function connect(c,readonly=false,{prepareCandidate=false,requireCurrent=
  function transaction(fn){
   guard();db.exec('BEGIN IMMEDIATE');
   try{const result=fn();guard();db.exec('COMMIT');return result}
-  catch(e){db.exec('ROLLBACK');throw e}
+  catch(e){
+   // SQLite may already have rolled back on SQLITE_FULL.
+   if(db.isTransaction)db.exec('ROLLBACK');
+   if(e.errcode===13)check(false,507,'Server storage full. Retry after space is available.');
+   throw e;
+  }
  }
  function capacity(){
   const {bavail,blocks,bsize}=statfsSync(c.path);
@@ -174,6 +188,7 @@ export function compareRecords(a,b,queries,message){
 
 export function snapshot(c,destination,restore=false){
  const source=restore?destination:c.path,target=restore?c.path:destination;
+ checkDestination(target);
  check(!existsSync(target)&&(restore||!existsSync(target+'.sha256')),409,'Use an empty backup or restore destination.');
  for(const suffix of ['-wal','-journal','-shm'])
   check(!existsSync(source+suffix),409,'Stop the server before backup or restore.');

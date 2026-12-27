@@ -69,7 +69,7 @@ After invitation setup and MFA, open **File → Server account → Security · P
 
 Passkeys require a supported browser and a trusted, stable HTTPS hostname. The configured hostname is the relying party ID. The exact origin, including port, is checked. Private IP installations continue using password and authenticator. No public domain is required. Do not change an installation URL to enable passkeys.
 
-Each account can have ten passkeys. Challenges last two minutes and allow one submission. Up to 60 starts per minute are shared across the instance. Password sign-in remains available separately. Removing a passkey ends all sessions for that account. Password reset and starting lost-authenticator recovery remove all its passkeys. Re-enroll after recovery. Remove stale entries from the device separately. Restoring a backup restores the registrations at the time of backup, so review any removals made since that snapshot before reopening access.
+Each account can have ten passkeys. Challenges last two minutes and allow one submission. Sign-in allows 60 starts per minute per direct peer and 600 total. Verified invitation and account enrollments have a separate pool of 120 starts per minute. Clients sharing a NAT or proxy can share a peer quota. The public edge independently limits individual sources and the server never accepts forwarded addresses. Password sign-in remains available separately. Removing a passkey ends all sessions for that account. Password reset and starting lost-authenticator recovery remove all its passkeys. Re-enroll after recovery. Remove stale entries from the device separately. Restoring a backup restores the registrations at the time of backup, so review any removals made since that snapshot before reopening access.
 
 The offline updater adds the passkey table only to its separate candidate. The Server build includes SimpleWebAuthn and locked dependency notices at **Server account → Server software licenses**. The disposable Chromium test in `passkey-journey.mjs` requires a fresh HTTPS fixture at forge.test mapped to loopback, a test CA trusted only by that fixture and the invitation on stdin. It uses a virtual CTAP2 authenticator.
 
@@ -87,11 +87,11 @@ Renewal is manual. Set a reminder at least 30 days before the displayed expiry, 
 
 ## Recovery drill
 
-From server/ set INSTALL to the setup directory and RESTORED to a protected recovery copy of its configuration, keys and metadata. Adjust the absolute bind paths in the copied compose.env for the new host. Preserve the identity and URL. Keep host volumes encrypted. The database includes password hashes, authenticator secrets and draft keys. Treat the protected configuration, certificate renewal configuration, data backup and checksum as a recovery set. The checksum detects corruption and does not authenticate untrusted backups. Keep a separate offline copy. Never share writable storage between instances. Stop the sole writer and use an empty backup directory for each snapshot.
+From server/ set INSTALL to the setup directory and RESTORED to a protected recovery copy of its configuration, keys and metadata. Adjust the absolute bind paths in the copied compose.env for the new host. Preserve the identity and URL. Keep host volumes encrypted. The database includes password hashes, authenticator secrets and draft keys. Treat the protected configuration, certificate renewal configuration, data backup and checksum as a recovery set. The checksum detects corruption and does not authenticate untrusted backups. Keep a separate offline copy. Never share writable storage between instances. Stop the sole writer and use an empty backup directory for each snapshot. Only the offline backup override mounts that directory writable. The running service and restore use a read-only backup mount.
 
 ```
 docker compose --env-file "$INSTALL/compose.env" down
-docker compose --env-file "$INSTALL/compose.env" run --rm -T forge backup
+docker compose -f compose.yaml -f compose.backup.yaml --env-file "$INSTALL/compose.env" run --rm -T forge backup
 # On a clean instance with identical origin and installation ID,
 # point STATE_DIR at an empty directory and BACKUP_DIR at the saved pair.
 docker compose --env-file "$RESTORED/compose.env" run --rm -T forge restore
