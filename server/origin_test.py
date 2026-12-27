@@ -45,8 +45,8 @@ class OriginTests(unittest.TestCase):
             db=sqlite3.connect(target)
             self.assertEqual(db.execute('SELECT * FROM docs').fetchone(),('x','a',5,'manuscript','receipt',None,None,None))
             self.assertEqual(db.execute('SELECT * FROM settings').fetchone(),('instance','new',0))
-            for table in ('identities','passkeys'):
-                self.assertFalse(db.execute('SELECT * FROM '+table).fetchall())
+            self.assertEqual(db.execute('SELECT * FROM identities').fetchall(),[('apple','sample')])
+            self.assertFalse(db.execute('SELECT * FROM passkeys').fetchall())
             db.close()
             with self.assertRaises(SystemExit):
                 convert(source,target,'instance','old','new')

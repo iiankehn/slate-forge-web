@@ -1,4 +1,3 @@
-import {providerService} from './providers.mjs';
 import {passkeyService} from './passkeys.mjs';
 import {handleNotices,isNoticeAction} from './notices.mjs';
 import {format,validate,isStudioId,resourcesId} from './workspace.mjs';
@@ -16,7 +15,7 @@ function verify(secret,code,step){
  const next=Math.floor(now/30000)+delta;
  return delta!==null&&next>(step??-1)?next:null;
 }
-export function service(store,{revision,providers,request}={}){
+export function service(store,{revision}={}){
  const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=new Map();
  const startedAt=Date.now();
@@ -24,22 +23,12 @@ export function service(store,{revision,providers,request}={}){
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
  const access=name=>get('SELECT state FROM account_access WHERE name=?',name)?.state;
  const passkeys=passkeyService(store,{sessions,access,revoke});
- function challengeFor(user,cookie,commit){
-  const id=token(),challenge=token();
-  commit(()=>{
-   pending.delete(cookie);
-   pending.set(id,{kind:'signin',name:user.name,id:challenge,version:user.secret,password:user.password,tries:0,until:Date.now()+180000});
-  });
-  return {cookie:id,challenge,second:Boolean(user.second)};
- }
- const linked=providerService(store,{sessions,access,revoke,config:providers,request,challenge:challengeFor});
  function revoke(name,afterCommit=finish=>finish()){
   for(const [id,s] of sessions)if(s.name===name){
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(id));
   }
   afterCommit(()=>{
    passkeys.clear(name);
-   linked.clear(name);
    for(const [id,s] of sessions)if(s.name===name)sessions.delete(id);
    for(const [id,s] of pending)if(s.name===name)pending.delete(id);
   });
@@ -112,7 +101,6 @@ export function service(store,{revision,providers,request}={}){
    run('UPDATE accounts SET salt=?,password=?,step=?,secondStep=?,codes=?,notice=? WHERE name=?',
     salt,replacement,first??user.step,second??user.secondStep,JSON.stringify(codes.filter(value=>value!==saved)),
     'Password reset. All previous sessions ended and one recovery code was used.',name);
-   run('DELETE FROM identities WHERE name=?',name);
    run('DELETE FROM passkeys WHERE name=?',name);
    revoke(name,afterCommit);
    note('passwordReset');
@@ -136,12 +124,18 @@ export function service(store,{revision,providers,request}={}){
     const codes=JSON.parse(user.codes);
     check(typeof code==='string'&&codes.includes(hash(code)));
     run("UPDATE accounts SET codes=?,notice='Recovery started. Previous sessions were revoked.' WHERE name=?",JSON.stringify(codes.filter(v=>v!==hash(code))),name);
-    run('DELETE FROM identities WHERE name=?',name);
     run('DELETE FROM passkeys WHERE name=?',name);
     revoke(name);
     return enroll(user,'recover');
    }
-   if(action==='beginLogin')return challengeFor(user,cookie,afterCommit);
+   if(action==='beginLogin'){
+    const id=token(),challenge=token();
+    afterCommit(()=>{
+     pending.delete(cookie);
+     pending.set(id,{kind:'signin',name,id:challenge,version:user.secret,password:user.password,tries:0,until:now+180000});
+    });
+    return {cookie:id,challenge,second:Boolean(user.second)};
+   }
    return authenticate(user);
   }
   if(action==='confirm'||action==='secondConfirm'){
@@ -159,7 +153,6 @@ export function service(store,{revision,providers,request}={}){
      run('UPDATE accounts SET salt=?,password=?,draftKey=?,invite=NULL WHERE name=?',p.salt,p.password,token(),p.name);
      run('INSERT INTO docs(id,owner,rev,body) VALUES(?,?,0,?)','private-'+p.name,p.name,blank);
     }
-    if(p.kind==='recover')run('DELETE FROM identities WHERE name=?',p.name);
     if(p.kind==='recover')run('DELETE FROM passkeys WHERE name=?',p.name);
     run('UPDATE accounts SET secret=?,step=?,codes=?,second=NULL,secondStep=NULL,notice=? WHERE name=?',
      p.secret,step,JSON.stringify(p.codes.filter(c=>c!==input.savedCode).map(hash)),p.kind==='recover'?'MFA reset. Previous authenticators and codes revoked.':null,p.name);
@@ -317,7 +310,6 @@ export function service(store,{revision,providers,request}={}){
   return {...status,base:doc.rev+Number(action==='save')};
  }
  return (action,input,cookie)=>{
-  if(action.startsWith('provider'))return linked.call(action,input,cookie);
   if(action.startsWith('passkey'))return passkeys.call(action,input,cookie);
   let finish;
   const result=transaction(()=>handle(action,input,cookie,task=>{finish=task}));

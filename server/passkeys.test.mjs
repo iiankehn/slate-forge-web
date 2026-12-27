@@ -24,7 +24,7 @@ function enrolled(t,origin){
  const otp=new TOTP({secret:setup.secret});
  call('confirm',{savedCode:setup.codes[0],code:otp.generate({timestamp:Date.now()-30000})},setup.cookie);
  const {cookie}=call('login',{name,password,code:otp.generate()});
- return {store,call,cookie,setup,name,password};
+ return {c,store,call,cookie,setup,name,password};
 }
 test('IP origin keeps ordinary MFA and has no passkey ceremony',async t=>{
  const ip='https://192.0.2.1:8443';
@@ -73,7 +73,7 @@ test('passwordless challenges are scoped, short lived and rate limited',async t=
 test('only a separate offline candidate gains passkeys and records survive snapshot restore',t=>{
  const {c}=fixture(t);
  const previous=new DatabaseSync(c.path);
- previous.exec('DROP TABLE passkeys; DROP TABLE identities');
+ previous.exec('DROP TABLE passkeys');
  previous.close();
  const before=readFileSync(c.path);
  const backup=join(c.dir,'before'),candidate={...c,path:join(c.dir,'next')};
@@ -82,7 +82,6 @@ test('only a separate offline candidate gains passkeys and records survive snaps
  assert.throws(()=>connect(candidate,false,{requireCurrent:true}),/offline updater/);
  const store=connect(candidate,false,{prepareCandidate:true,requireCurrent:true});
  store.run('INSERT INTO passkeys VALUES(?,?,?,?,?,?,?,?)',token(),token(),'steward',token(),'Phone',new Uint8Array([1,2]),7,Date.now());
- assert.equal(store.get('SELECT count(*) n FROM identities').n,0);
  const record=store.get('SELECT * FROM passkeys');
  store.db.close();
  const after=join(c.dir,'after'),restored={...c,path:join(c.dir,'restored')};
@@ -92,4 +91,31 @@ test('only a separate offline candidate gains passkeys and records survive snaps
  assert.deepEqual(reopened.get('SELECT * FROM passkeys'),record);
  reopened.db.close();
  assert.deepEqual(readFileSync(c.path),before);
+});
+test('retired links are inert and populated offline updates preserve local credentials and data',async t=>{
+ const {c,store,call,cookie,name,password,setup}=enrolled(t);
+ assert.equal(store.get("SELECT count(*) n FROM sqlite_schema WHERE name='identities'").n,0);
+ store.db.exec('CREATE TABLE identities(provider TEXT,client TEXT,subject TEXT,name TEXT,PRIMARY KEY(provider,subject)) STRICT');
+ for(const id of ['apple','google']){
+  store.run('INSERT INTO identities VALUES(?,?,?,?)',id,'legacy',token(),name);
+  for(const action of ['providerOptions','providerList','providerStart','providerFinish','providerRemove']){
+   for(const session of [undefined,cookie])await assert.rejects(async()=>call(action,{id},session),e=>[401,403,404].includes(e.status));
+  }
+ }
+ assert.equal(call('home',{},cookie).name,name);
+ store.run('INSERT INTO passkeys VALUES(?,?,?,?,?,?,?,?)',token(),token(),name,token(),'Tablet',new Uint8Array([1]),5,Date.now());
+ const records=s=>['accounts','docs','identities','passkeys','settings'].map(table=>s.all('SELECT * FROM '+table));
+ const before=records(store);
+ const backup=join(c.dir,'legacy'),candidate={...c,path:join(c.dir,'candidate')};
+ snapshot(c,backup);
+ snapshot(candidate,backup,true);
+ const next=connect(candidate,false,{prepareCandidate:true,requireCurrent:true});
+ try{
+  assert.deepEqual(records(next),before);
+  const login=service(next);
+  assert.throws(()=>login('home',{},cookie),{status:401});
+  const otp=new TOTP({secret:setup.secret});
+  const auth=login('login',{name,password,code:otp.generate({timestamp:Date.now()+30000})});
+  assert.equal(login('home',{},auth.cookie).name,name);
+ }finally{next.db.close()}
 });

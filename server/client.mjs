@@ -52,9 +52,9 @@ const modes={
  beginLogin:['Sign in','Continue',''],
  setup:['Set up account','Set up MFA','Enter your invitation and choose a password of at least 14 characters.'],
  recover:['Replace your authenticator','Replace authenticator',
-  'Use your password and one unused recovery code. Continuing spends the code, removes all passkeys and linked sign-ins and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
+  'Use your password and one unused recovery code. Continuing spends the code, removes all passkeys and ends all sessions. Finish enrollment to replace your authenticators. '+recoveryHelp],
  resetPassword:['Forgot password','Reset password',
-  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting removes all passkeys and linked sign-ins and ends all sessions. '+recoveryHelp]
+  'Choose a new password of at least 14 characters. You need a current authenticator code and an unused recovery code. Resetting removes all passkeys and ends all sessions. '+recoveryHelp]
 };
 let mode='beginLogin',challenge;
 function showAuth(next='beginLogin'){
@@ -130,62 +130,6 @@ async function displayKeys(){
   $('keyList').append(item);
  }
 }
-function verifyStep(result){
-  challenge=result.challenge;
-  $('methods').hidden=!result.second;
-  page('mfa');
-  $('challenge').elements.code.focus();
-}
-const transactionKey='forge-provider-binding';
-const brands={apple:'Apple',google:'Google'};
-function providerButtons(container,ids,linked=[]){
- const account=container==='linkedAccounts';
- $(container).replaceChildren();
- for(const id of new Set([...ids,...linked])){
-  const button=document.createElement('button'),remove=linked.includes(id);
-  button.id=container+id;
-  button.textContent=(remove?'Unlink ':account?'Link ':'Sign in with ')+brands[id];
-  $(container).append(button);
-  bind(button.id,async()=>{
-   if(remove){
-    if(!confirm('Unlink '+brands[id]+' and end all Forge sessions for this account?'))return;
-    await api('providerRemove',{id});
-    location.replace('/');
-    return;
-   }
-   const {url,binding}=await api('providerStart',{id,link:account});
-   sessionStorage.setItem(transactionKey,binding);
-   location.assign(url);
-  });
- }
-}
-async function showProviders(){
- const target=$('providerHelp');
- $('linkedAccounts').replaceChildren();
- try{
-  const {ids,linked}=await api('providerList');
-  providerButtons('linkedAccounts',ids,linked);
-  target.textContent=ids.length?'Only link accounts you own. You still need your Forge authenticator.':
-   'External sign-in is off. It requires a registered HTTPS hostname and provider credentials configured by the server operator.';
- }catch(error){target.textContent=error.message}
-}
-async function callback(){
- const id=location.pathname.split('/').at(-1),params=new URLSearchParams(location.search);
- history.replaceState(null,'','/');
- const binding=sessionStorage.getItem(transactionKey);
- sessionStorage.removeItem(transactionKey);
- const unique=key=>params.getAll(key).length===1?params.get(key):null;
- try{
-  if(!binding||params.has('error')||!unique('code')||!unique('state'))throw Error();
-  const result=await api('providerFinish',{id,binding,state:unique('state'),code:unique('code')});
-  if(!result.linked)return verifyStep(result);
-  await home();
-  message(brands[id]+' linked. Use your Forge authenticator when signing in.');
- }catch{
-  try{await home()}catch{showAuth()}
-  message('Linked sign-in canceled or unavailable. Check your linked accounts or use a local sign-in method.');
- }
-}
 bind('create',()=>showAuth('setup'));
 bind('forgot',()=>showAuth('resetPassword'));
 bind('lost',()=>showAuth('recover'));
@@ -198,7 +142,10 @@ bind('signin',async data=>{
  const result=await api(mode,data);
  $('signin').reset();
  if(mode==='beginLogin'){
-  verifyStep(result);
+  challenge=result.challenge;
+  $('methods').hidden=!result.second;
+  page('mfa');
+  $('challenge').elements.code.focus();
  }else if(mode==='resetPassword'){
   showAuth();
   message('Password reset. Sign in with your new password and the next authenticator code.');
@@ -234,7 +181,7 @@ async function home(){
  $('notice').textContent=profile.notice;
  $('shared').hidden=!profile.shared;
  $('manage').hidden=!profile.steward;
- await Promise.all([displayKeys(),showProviders()]);
+ await displayKeys();
 }
 bind('second',async()=>enroll(await api('second')));
 bind('logout',async()=>{await api('logout');location.reload()});
@@ -269,9 +216,7 @@ bind('studioBack',home);
 bind('studioRefresh',studio);
 bind('studioCreate',async({title})=>openEditor((await api('studioCreate',{title})).id),true);
 
-api('providerOptions').then(({ids})=>providerButtons('externalSignIn',ids)).catch(()=>{});
-if(location.pathname.startsWith('/signin/'))callback();
-else loadProfile().then(async()=>{
+loadProfile().then(async()=>{
  const reason=sessionStorage.getItem('forge-message');
  sessionStorage.removeItem('forge-message');
  const view=new URLSearchParams(location.search).get('view');

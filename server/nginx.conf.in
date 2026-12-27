@@ -14,11 +14,11 @@ http {
     ssl_protocols TLSv1.2 TLSv1.3;
     map $uri $authentication {
         default "";
-        ~^/api/(login|beginLogin|recover|setup|resetPassword|passkeyStart|passkeyCreate|providerStart)$ $binary_remote_addr;
+        ~^/api/(login|beginLogin|recover|setup|resetPassword|passkeyStart|passkeyCreate)$ $binary_remote_addr;
     }
     map $uri $verification {
         default "";
-        ~^/api/(verifyLogin|confirm|secondConfirm|passkeyRegister|passkeyLogin|providerFinish)$ $binary_remote_addr;
+        ~^/api/(verifyLogin|confirm|secondConfirm|passkeyRegister|passkeyLogin)$ $binary_remote_addr;
     }
     limit_req_zone $authentication zone=auth:10m rate=30r/m;
     limit_req_zone $verification zone=proof:10m rate=30r/m;

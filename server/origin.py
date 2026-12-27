@@ -33,9 +33,17 @@ def destination(cfg, host, ip):
 
 def compare(db, prior, changed):
     for table in TABLES:
+        if table=='identities':
+            # Old previews may have inert records. Preserve them without
+            # requiring or creating this table on newer installations.
+            query="SELECT 1 FROM sqlite_schema WHERE type='table' AND name='identities'"
+            present=prior.execute(query).fetchone()
+            require(present==db.execute(query).fetchone(),'Legacy storage mismatch.')
+            if not present:
+                continue
         columns='*'
         if changed:
-            if table in ('identities','passkeys'):
+            if table=='passkeys':
                 require(not db.execute('SELECT 1 FROM '+table).fetchone(),'Stale origin credentials.')
                 continue
             if table=='docs':
@@ -62,7 +70,6 @@ def convert(source, target, installation, old, new):
         db.execute('UPDATE settings SET origin=?',(new,))
         db.execute('UPDATE docs SET lease=NULL,holder=NULL,expires=NULL')
         db.execute('DELETE FROM passkeys')
-        db.execute('DELETE FROM identities')
         compare(db,prior,True)
         require(db.execute('PRAGMA integrity_check').fetchall()==[('ok',)] and
                 not db.execute('PRAGMA foreign_key_check').fetchone(),'Invalid candidate.')
@@ -140,7 +147,7 @@ def migrate(root, host=None, ip=None, resume=False):
         require(not (root/name).is_symlink(),'Unexpected installation symlink.')
     with closing(sqlite3.connect((Path(old['STATE_DIR'])/'forge.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
         tables={row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
-        require(set(TABLES)<=tables and db.execute(
+        require(set(TABLES)-{"identities"}<=tables and db.execute(
             'SELECT 1 FROM accounts WHERE steward=1 AND password IS NOT NULL AND secret IS NOT NULL').fetchone(),
             'Update the existing installation and enroll the steward first.')
     public_engine()
@@ -157,7 +164,7 @@ def migrate(root, host=None, ip=None, resume=False):
     print('Change',old['ORIGIN'],'to',origin,'using the same installation identity.')
     print('Save and close every client. Offline drafts and settings stay in their original browsers.')
     print('Stop if any client is unconfirmed. Verify password, TOTP and recovery access.')
-    print('Passkeys and provider links will be removed. Sessions end. Stop all proxies.')
+    print('Passkeys will be removed. Sessions end. Stop all proxies.')
     require(ask('Confirm all clients synced and local MFA works. Type the exact OLD URL')==old['ORIGIN'],
             'No change made.')
     stage=Path(tempfile.mkdtemp(prefix='origin-',dir=root))
