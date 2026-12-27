@@ -1,6 +1,6 @@
 // Compile an isolated copy of the canonical Web source. No writes to Web's
 // checkout, build directory, service worker or installed dependencies.
-import {appendFileSync,cpSync,readFileSync,writeFileSync,mkdtempSync,rmSync,symlinkSync,realpathSync} from 'node:fs';
+import {appendFileSync,cpSync,existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync,mkdtempSync,rmSync,symlinkSync,realpathSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {buildSync} from 'esbuild';
 import {join} from 'node:path';
@@ -18,13 +18,47 @@ function adapt(root,file,edits){
  writeFileSync(target,source);
 }
 
+// The shared checkout keeps its own lock. Select Server's exact pins for
+// the browser libraries used by imports and signing, including their notices.
+const pins=['dompurify','node-forge'];
+export function editorModules(dir){
+ const target=join(dir,'node_modules');
+ const dependencies=JSON.parse(readFileSync('package.json','utf8')).dependencies;
+ mkdirSync(target);
+ for(const name of readdirSync('../node_modules')){
+  if(!name.startsWith('.')&&!pins.includes(name))
+   symlinkSync(realpathSync(join('../node_modules',name)),join(target,name),'dir');
+ }
+ for(const name of pins){
+  const source=realpathSync(join('node_modules',name));
+  if(JSON.parse(readFileSync(join(source,'package.json'))).version!==dependencies[name])
+   throw Error('Install locked Server dependencies before building '+name);
+  symlinkSync(source,join(target,name),'dir');
+ }
+}
+
+function verifyEditorInputs(dir){
+ const meta=JSON.parse(readFileSync(join(dir,'dist/build-meta.json')));
+ if(existsSync(join(dir,'dist/sw.js'))||readFileSync(join(dir,'dist/index.html'),'utf8').includes('rel="manifest"'))
+  throw Error('Keep offline installation and service workers out of Server.');
+ const notices=readFileSync(join(dir,'dist/THIRD-PARTY-NOTICES.txt'),'utf8');
+ for(const name of pins){
+  const prefix=realpathSync(join('node_modules',name))+'/';
+  const version=JSON.parse(readFileSync(join(prefix,'package.json'))).version;
+  if(!notices.includes('\n'+name+' '+version+'\n'))throw Error('Missing Server editor notice for '+name);
+  const files=Object.keys(meta.inputs).filter(file=>('/'+file).includes('/node_modules/'+name+'/'));
+  if(!files.length||files.some(file=>!realpathSync(join(dir,file)).startsWith(prefix)))
+   throw Error('Review bundled Server dependency: '+name);
+ }
+}
+
 export function buildEditor(){
  const dir=mkdtempSync(join(tmpdir(),'forge-editor-'));
  try{
   for(const file of ['app.mjs','src','assets','scripts','package.json','package-lock.json','LICENSE.md']){
    cpSync('../'+file,join(dir,file),{recursive:true});
   }
-  symlinkSync(realpathSync('../node_modules'),join(dir,'node_modules'),'dir');
+  editorModules(dir);
   for(const file of ['index.html','app.css','brand','help.html','favicon.ico','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','manifest.webmanifest']){
    cpSync('../dist/'+file,join(dir,'dist',file),{recursive:true});
   }
@@ -140,6 +174,7 @@ const backstage=initWorkspaceHome({appearance,onFocus:()=>location.replace('/?vi
 backstage.open('ManageServer',undefined,document.body);
 `);
   buildSync({entryPoints:[join(dir,'manage-frame.mjs')],bundle:true,format:'esm',minify:true,outfile:join(dist,'manage-frame.js')});
+  verifyEditorInputs(dir);
   rmSync(join(dist,'build-meta.json'));
   const scripts=[...readFileSync(join(dist,'index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)];
   writeFileSync('editor-hashes.json',JSON.stringify(scripts.map(([,source])=>"'sha256-"+createHash('sha256').update(source).digest('base64')+"'")));
