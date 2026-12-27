@@ -81,6 +81,9 @@ def fresh(root):
             sed 's/forge.test/forge.example.org/g' /project/server/passkey-journey.mjs >test.mjs
             node test.mjs </seed
             """)
+        # A bounded fixture-only check of the proxy's GET response. No credentials.
+        assert 429 in [request(directory,'/api/providerStart') for _ in range(21)]
+        assert request(directory,'/api/passkeyList',post=True)==401
         print('Fresh operator public mode and named HTTPS passkey journey passed')
     finally:
         if (directory/'edge/compose.yaml').exists():proxy(directory,'down')
