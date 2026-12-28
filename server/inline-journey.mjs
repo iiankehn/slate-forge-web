@@ -14,7 +14,7 @@ ctx.setDefaultTimeout(8000);
 const page=await ctx.newPage();
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click();
 const doc=p=>p.locator('#document-content');
-const frame=page.frameLocator('iframe[title="Forge Server private library"]');
+const frame=page.frameLocator('iframe[title="Forge Server workspace"]');
 async function connect(name,invite){
  await click(page,'Connect to Server');
  const url=page.getByLabel('Server HTTPS address');
@@ -67,7 +67,7 @@ async function connect(name,invite){
 }
 async function disconnect(){
  await click(page,'Disconnect');
- await expect(page.locator('iframe[title="Forge Server private library"]')).toHaveCount(0);
+ await expect(page.locator('iframe[title="Forge Server workspace"]')).toHaveCount(0);
 }
 try{
  await page.goto(web);
@@ -97,14 +97,14 @@ try{
  await expect(frame.locator('#saveState')).toContainText('Private draft saved');
  await click(page,'Disconnect');
  await click(frame,'Leave encrypted draft');
- await expect(page.locator('iframe[title="Forge Server private library"]')).toHaveCount(0);
+ await expect(page.locator('iframe[title="Forge Server workspace"]')).toHaveCount(0);
  await ctx.unroute('**/api/save');
  await connect('steward');
  await expect(doc(frame)).toContainText('Pending private draft');
  await expect(frame.locator('#saveState')).toContainText('revision 2');
  await frame.locator('#backstageToggle').click();
  await click(frame,'Disconnect');
- await expect(page.locator('iframe[title="Forge Server private library"]')).toHaveCount(0);
+ await expect(page.locator('iframe[title="Forge Server workspace"]')).toHaveCount(0);
  const account=await ctx.newPage();
  await account.goto(server+'/?view=account');
  await click(account,'Sign out');

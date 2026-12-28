@@ -9,7 +9,7 @@ export function notify(type,message){
 export async function authorize(){
  if(parent===window||parent!==top||location.hash!=='#privateDoc')throw Error('Open this view from Forge Web.');
  const panel=document.createElement('dialog');
- panel.innerHTML='<h2>My private library</h2><p>Sign in on Forge Server. Close the library to disconnect. Browser drafts stay in this Web connection.</p><button class="primary">Continue on Server</button><p role="status"></p>';
+ panel.innerHTML='<h2>Connect to Forge Server</h2><p>Sign in on Forge Server. Choose your private library or an available Studio document. Close it to disconnect. Browser drafts stay in this Web connection.</p><button class="primary">Continue on Server</button><p role="status"></p>';
  panel.oncancel=e=>e.preventDefault();
  document.body.append(panel);
  panel.showModal();

@@ -51,6 +51,21 @@ class ResumeTests(unittest.TestCase):
                 update.compose({'COMPOSE_PROJECT_NAME':'fixture'},*args)
                 self.assertEqual(update.HERE/'compose.backup.yaml' in run.call_args.args,args[-1]=='backup')
 
+    def test_optional_client_origin_is_explicit_and_portable(self):
+        import update
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            old=dict(ORIGIN='https://server.test')
+            update.publish_env(root,old)
+            self.assertEqual(update.active_env(root),old)
+            expected=dict(old,FORGE_WEB_ORIGIN='https://web.test:8444')
+            update.publish_env(root,expected)
+            self.assertEqual(update.active_env(root),expected)
+            for invalid in ('*','http://web.test','https://web.test/path','https://web.test:99999',old['ORIGIN']):
+                update.publish_env(root,dict(old,FORGE_WEB_ORIGIN=invalid))
+                with self.assertRaises(SystemExit):
+                    update.active_env(root)
+
     def test_resume_is_bound_to_the_recorded_cutover_phase(self):
         import update
         import json
@@ -61,7 +76,7 @@ class ResumeTests(unittest.TestCase):
             cfg=dict(id='a'*32,bind='127.0.0.1',host='localhost',mode='1',port=18443)
             for file in ['installation.json','initialized']:
                 (root/file).write_text(json.dumps(cfg,sort_keys=True))
-            old=dict(COMPOSE_PROJECT_NAME='forge-'+cfg['id'],ORIGIN='https://localhost:18443',
+            old=dict(FORGE_WEB_ORIGIN='https://web.example',COMPOSE_PROJECT_NAME='forge-'+cfg['id'],ORIGIN='https://localhost:18443',
                      INSTALLATION=cfg['id'],PORT='18443',BIND_IP=cfg['bind'],FORGE_UID=str(os.getuid()),
                      FORGE_GID=str(os.getgid()),STATE_DIR=str(root/'old'),BACKUP_DIR=str(root/'backup'),
                      TLS_DIR=str(root/'tls'),FORGE_IMAGE='previous',FORGE_REVISION='a'*40)

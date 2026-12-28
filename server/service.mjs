@@ -18,7 +18,9 @@ function verify(secret,code,step){
 export function service(store,{revision,limits,client}={}){
  const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=admission(limits);
- const inline=inlineAccess(client,sessions);
+ const inline=inlineAccess(client,sessions,(name,id)=>isStudioId(id)&&id!==resourcesId&&
+  get('SELECT 1 FROM accounts WHERE name=? AND granted=1',name)&&
+  get('SELECT 1 FROM docs WHERE id=? AND owner IS NULL',id));
  const startedAt=Date.now();
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);

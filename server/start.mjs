@@ -26,7 +26,7 @@ async function enter(){
   return;
  }
  if(!embedded&&profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
- const route=location.hash.slice(1);
+ const route=embedded?(profile.document??'privateDoc'):location.hash.slice(1);
  const shared=isStudioId(route);
  if(!shared&&location.hash!=='#privateDoc')return leave();
  const id=shared?route:'private-'+profile.name;
@@ -48,6 +48,16 @@ async function enter(){
    if(draft&&(draft.base!==base||draft.version!==version)){
     if(!draft.inFlight||draft.inFlight!==version||draft.base+1!==base)
      throw Error('A later revision exists. Your encrypted draft remains separate and was not uploaded.');
+   }
+   if(embedded&&shared&&draft){
+    const prompt=document.createElement('dialog');
+    prompt.innerHTML='<h2>Recover Studio draft?</h2><p>This account has an encrypted draft for this document. Restore it and sync to Studio?</p><form method="dialog"><button value="cancel">Keep draft and disconnect</button><button value="sync">Restore and sync</button></form>';
+    document.body.append(prompt);
+    prompt.showModal();
+    await new Promise(resolve=>prompt.onclose=resolve);
+    prompt.remove();
+    if(prompt.returnValue!=='sync')throw Error('Draft preserved. No changes synced.');
+    await request('renew');
    }
    const model=await library(draft?.body??initial.body);
    let hooks,closing=false,durable=!!draft,blocked=false;

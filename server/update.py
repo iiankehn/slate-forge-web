@@ -15,8 +15,9 @@ import time
 
 from setup import HERE, ask, atomic, require, run, probe, authority, public_engine
 
-KEYS = ('COMPOSE_PROJECT_NAME','ORIGIN','INSTALLATION','PORT','BIND_IP','FORGE_UID','FORGE_GID',
-        'STATE_DIR','TLS_DIR','BACKUP_DIR','FORGE_IMAGE','FORGE_REVISION')
+REQUIRED_KEYS = ('COMPOSE_PROJECT_NAME','ORIGIN','INSTALLATION','PORT','BIND_IP','FORGE_UID','FORGE_GID',
+        'STATE_DIR','TLS_DIR','BACKUP_DIR')
+KEYS = REQUIRED_KEYS + ('FORGE_IMAGE','FORGE_REVISION','FORGE_WEB_ORIGIN')
 COMMIT = re.compile(r'[a-f0-9]{40}')
 
 
@@ -30,6 +31,11 @@ def active_env(root):
         value = value[1:-1] if value.startswith("'") and value.endswith("'") else value
         require(value and not any(c in value for c in ("'",'\n','\r','\\')), 'Invalid installation configuration.')
         env[key] = value
+    if 'FORGE_WEB_ORIGIN' in env:
+        client = env['FORGE_WEB_ORIGIN']
+        match = re.fullmatch(r'https://[a-z0-9.-]+(?::([1-9][0-9]{0,4}))?',client)
+        require(match and (not match[1] or (int(match[1]) <= 65535 and match[1] != '443'))
+                and client != env.get('ORIGIN'), 'Invalid Web client origin.')
     return env
 
 

@@ -261,20 +261,34 @@ function consent(){
  if(!target){message('Start the connection from Forge Web.');return}
  const section=document.createElement('section');
  section.id='consent';
- section.innerHTML='<h1>Connect Forge Web</h1><p></p><button id="approve">Connect private library</button><button id="switchAccount">Sign out</button><button id="deny">Cancel</button>';
+ section.innerHTML='<h1>Connect Forge Web</h1><p></p><label hidden>Open in Web<select id="destination"><option value="">My private library</option></select></label><button id="approve">Connect private library</button><button id="switchAccount">Sign out</button><button id="deny">Cancel</button>';
  document.querySelector('main').append(section);
  page('consent');
  $('approve').disabled=true;
  $('deny').onclick=()=>window.close();
  bind('switchAccount',async()=>{await api('logout');location.reload()});
- function receive(e){
+ async function receive(e){
   if(e.origin!==location.origin||e.source!==target||e.data?.type!=='challenge')return;
   removeEventListener('message',receive);
   const {client,state,challenge}=e.data;
   section.querySelector('p').textContent='Allow '+client+' to display and edit the private library of '+profile.name+' for up to 30 minutes? Disconnecting leaves Server signed in.';
+  const select=$('destination');
+  if(profile.shared){
+   try{
+    const {documents}=await api('studioList');
+    for(const {id,title} of documents){
+     if(id!=='studio-resources')select.add(new Option('Studio · '+(title||'Untitled document'),id));
+    }
+    select.parentElement.hidden=false;
+    select.onchange=()=>{
+     $('approve').textContent=select.value?'Connect Studio document':'Connect private library';
+     section.querySelector('p').textContent='Allow '+client+' to display and edit '+(select.value?'only the selected Studio document':'the private library')+' as '+profile.name+' for up to 30 minutes? Disconnecting leaves Server signed in.';
+    };
+   }catch{message('Studio list unavailable. Reconnect to refresh access.')}
+  }
   $('approve').disabled=false;
   bind('approve',async()=>{
-   const {code}=await api('inlineConsent',{client,challenge,name:profile.name});
+   const {code}=await api('inlineConsent',{client,challenge,name:profile.name,document:select.value||null});
    target.postMessage({type:'approved',code,state},location.origin);
   });
  }
