@@ -762,3 +762,35 @@ footer #zoomLabel{padding:2px 6px;white-space:nowrap;text-decoration:underline;t
 /* Keep the single first-visit picker on one row above the accent swatches. */
 #firstVisit .theme-pickers:has([data-base-controls][hidden])>div:last-child{grid-template-columns:auto minmax(48px,1fr) auto;align-items:center;gap:8px}
 #firstVisit .theme-pickers label{margin:0}
+
+/* Keep transient editing controls out of the document's layout. */
+@media screen{
+ .workbody{position:relative}
+ #findbar,#contextbar{
+  position:absolute;z-index:4;width:max-content;max-width:calc(100% - 20px);
+  border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 5px 20px #0002;overscroll-behavior:contain
+ }
+ #findbar{
+  bottom:10px;right:10px;max-height:min(65%,100% - 20px);overflow:auto;
+  max-width:min(32rem,100% - 20px);padding:14px;gap:10px
+ }
+ #findbar .find-fields{width:100%;gap:10px}
+ #findbar .find-fields label{flex:1;min-width:0;color:var(--ink);font-size:12px}
+ #findbar .find-fields input{width:100%;min-width:0;font-size:14px}
+ #findbar .find-actions{width:100%;gap:6px}
+ #findbar .check{min-height:30px;font-size:12px}
+ #findKeyboardHelp{flex-basis:100%;font-size:11px}
+ #findbar .find-actions button{min-height:36px;min-width:36px;font-size:12px}
+ #findbar #closeFind{margin-inline-start:auto}
+ #contextbar{top:10px;left:50%;transform:translateX(-50%);padding:6px 10px}
+ #contextbar>*{flex-shrink:0;white-space:nowrap}
+ .workbody:has(#findbar:not([hidden])) .workspace{scroll-padding-bottom:min(45vh,260px)}
+ .workbody:has(#contextbar:not([hidden])) .workspace{scroll-padding-top:70px}
+ @media(max-width:600px){
+  #findbar{padding:10px}
+  #findbar .find-fields input{font-size:16px}
+  #findbar #findCount{flex-basis:100%;margin:0}
+  #findbar .find-actions button{padding-inline:6px;min-height:40px}
+ }
+}
