@@ -220,6 +220,7 @@ function manage(){
 bind('manage',manage);
 
 function openEditor(id){
+ if(location.search==='?view=connect')return consent();
  sessionStorage.setItem('forge-member',profile.name);
  location.assign('/editor/#'+id);
 }
@@ -254,3 +255,29 @@ loadProfile().then(async()=>{
  else return openEditor('privateDoc');
  if(reason)message(reason);
 }).catch(e=>{showAuth();if(e.status!==401)message(e.message)});
+
+function consent(){
+ const target=window.opener;
+ if(!target){message('Start the connection from Forge Web.');return}
+ const section=document.createElement('section');
+ section.id='consent';
+ section.innerHTML='<h1>Connect Forge Web</h1><p></p><button id="approve">Connect private library</button><button id="switchAccount">Sign out</button><button id="deny">Cancel</button>';
+ document.querySelector('main').append(section);
+ page('consent');
+ $('approve').disabled=true;
+ $('deny').onclick=()=>window.close();
+ bind('switchAccount',async()=>{await api('logout');location.reload()});
+ function receive(e){
+  if(e.origin!==location.origin||e.source!==target||e.data?.type!=='challenge')return;
+  removeEventListener('message',receive);
+  const {client,state,challenge}=e.data;
+  section.querySelector('p').textContent='Allow '+client+' to display and edit the private library of '+profile.name+' for up to 30 minutes? Disconnecting leaves Server signed in.';
+  $('approve').disabled=false;
+  bind('approve',async()=>{
+   const {code}=await api('inlineConsent',{client,challenge,name:profile.name});
+   target.postMessage({type:'approved',code,state},location.origin);
+  });
+ }
+ addEventListener('message',receive);
+ target.postMessage({type:'request'},location.origin);
+}

@@ -1,3 +1,4 @@
+import {inlineAccess} from './inline.mjs';
 import {admission} from './admission.mjs';
 import {passkeyService} from './passkeys.mjs';
 import {handleNotices,isNoticeAction} from './notices.mjs';
@@ -14,9 +15,10 @@ function verify(secret,code,step){
  const next=Math.floor(now/30000)+delta;
  return delta!==null&&next>(step??-1)?next:null;
 }
-export function service(store,{revision,limits}={}){
+export function service(store,{revision,limits,client}={}){
  const {get,run,transaction,space,all}=store;
  const sessions=new Map(),pending=new Map(),attempts=admission(limits);
+ const inline=inlineAccess(client,sessions);
  const startedAt=Date.now();
  const build=/^[a-f0-9]{40}$/.test(revision)?revision:null;
  const account=name=>get('SELECT * FROM accounts WHERE name=?',name);
@@ -40,6 +42,14 @@ export function service(store,{revision,limits}={}){
    run('DELETE FROM admin_activity WHERE id <= (SELECT id FROM admin_activity ORDER BY id DESC LIMIT 1 OFFSET 50)');
   }
   for(const map of [sessions,pending])for(const [k,v] of map)if(v.until<=now)map.delete(k);
+  const delegated=inline(action,input,cookie,now);
+  if(delegated)return delegated;
+  if(action==='disconnect'){
+   check(cookie?.startsWith('inline:'));
+   run('UPDATE docs SET expires=0 WHERE holder=?',hash(cookie));
+   afterCommit(()=>sessions.delete(cookie));
+   return {};
+  }
   const {name,password,code}=input;
   if(action==='cancelAuth'){
    passkeys.cancel(cookie);
@@ -199,6 +209,10 @@ export function service(store,{revision,limits}={}){
    return enroll(u,'second');
   }
   if(action==='logout'){
+   for(const [key,s] of sessions)if(s.parent===cookie){
+    run('UPDATE docs SET expires=0 WHERE holder=?',hash(key));
+    sessions.delete(key);
+   }
    sessions.delete(cookie);
    run('UPDATE docs SET expires=0 WHERE holder=?',hash(cookie));return {cookie:''};
   }
@@ -336,6 +350,7 @@ export function service(store,{revision,limits}={}){
   return {...status,base:doc.rev+Number(action==='save')};
  }
  return (action,input,cookie,peer,prepare)=>{
+  if(cookie?.startsWith('inline:'))check(!action.startsWith('passkey'));
   if(action.startsWith('passkey'))return passkeys.call(action,input,cookie,peer);
   let finish;
   const result=transaction(()=>{

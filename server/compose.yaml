@@ -11,6 +11,7 @@ services:
     ports:
       - "${BIND_IP:-127.0.0.1}:${PORT:-8443}:8443"
     environment:
+      FORGE_WEB_ORIGIN: ${FORGE_WEB_ORIGIN:-}
       FORGE_VERIFY_ONLY: ${FORGE_VERIFY_ONLY:-0}
       FORGE_REVISION: ${FORGE_REVISION:-unrecorded}
       ORIGIN: ${ORIGIN:?Set the trusted HTTPS origin}

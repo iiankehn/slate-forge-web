@@ -1,3 +1,5 @@
+import {registeredOrigin} from './inline.mjs';
+import {hash} from './store.mjs';
 import {inventory} from './validate-save.mjs';
 import {clientPeer} from './admission.mjs';
 import {bodyReader,responseBudget} from './requests.mjs';
@@ -17,8 +19,9 @@ else{
  const tls={cert:readFileSync('/tls/fullchain.pem'),key:readFileSync('/tls/key.pem'),minVersion:'TLSv1.2'};
  const verifyOnly=process.env.FORGE_VERIFY_ONLY==='1';
  const revision=process.env.FORGE_REVISION||'unrecorded';
- const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision}),host=new URL(c.origin).host;
- const serve=staticSite('public'),read=bodyReader(),reserve=responseBudget();
+ const client=registeredOrigin(process.env.FORGE_WEB_ORIGIN,c.origin);
+ const store=connect(c,false,{prepareCandidate:verifyOnly,requireCurrent:true}),call=service(store,{revision,client}),host=new URL(c.origin).host;
+ const serve=staticSite('public',client),read=bodyReader(),reserve=responseBudget();
  const server=createServer(tls,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
@@ -39,7 +42,9 @@ else{
    if(req.method==='GET'&&serve(req,res))return;
    check(!verifyOnly,503,'Update verification is in progress.');
    check(req.method==='POST'&&req.headers.origin===c.origin&&req.headers['content-type']==='application/json'&&/^\/api\/[a-zA-Z]+$/.test(req.url));
-   const cookie=req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
+   const auth=req.headers.authorization;
+   if(auth)check(client&&/^Bearer [\w-]{43}$/.test(auth)&&!req.headers.cookie);
+   const cookie=auth?'inline:'+hash(auth.slice(7)):req.headers.cookie?.match(/(?:^|; )__Host-forge=([\w-]+)/)?.[1];
    // Authenticate before buffering a large save. The actual save rechecks
    // the session, grant, document lease and revision inside its transaction.
    const writer=req.url==='/api/save'?call('saveReady',{},cookie).name:undefined;

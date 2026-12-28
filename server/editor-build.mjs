@@ -74,7 +74,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   edit('src/workspace-home.mjs',[
    ['    <section class="home-start" aria-label="Start or open a document">',`    <section class="home-section" aria-label="Forge Server"><div class="home-actions">
     \${globalThis.forgeWorkspace.studioAccess?'<button type="button" data-home-action="serverStudio">Studio documents</button>':''}
-    <button type="button" data-home-action="serverAccount">Server account</button>
+    <button type="button" data-home-action="serverAccount">\${server.embedded?'Disconnect':'Server account'}</button>
     </div></section>
     <section class="home-start" aria-label="Start or open a document">`],
    ["const pages={Home:'Home',Documents:'Documents',Print:'Export and print',Settings:'Settings',Session:'Backups'};",

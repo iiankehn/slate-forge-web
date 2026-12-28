@@ -1,3 +1,4 @@
+import {authorize,embedded,notify,confirmDraft} from './connect.mjs';
 // The shared app is loaded only after a successful authenticated open.
 import {api} from './api.mjs';
 import {connectNoticeFeed} from './notice-ui.mjs';
@@ -6,11 +7,17 @@ import {drafts} from './draft.mjs';
 import {library,isStudioId,resourcesId} from './workspace.mjs';
 
 function leave(reason,view='account'){
+ if(embedded){
+  document.body.inert=true;
+  api('disconnect').then(()=>notify('forge-ended',reason),()=>notify('forge-ended',reason||'Revocation unconfirmed. Sign out on Server.'));
+  return;
+ }
  if(reason)sessionStorage.setItem('forge-message',reason);
  location.replace('/?view='+view);
 }
 
 async function enter(){
+ if(embedded)await authorize();
  const profile=await api('home');
  if(location.hash==='#manage'){
   if(!profile.steward)return leave('Server management is available to stewards.');
@@ -18,7 +25,7 @@ async function enter(){
   await import('./manage-frame.js');
   return;
  }
- if(profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
+ if(!embedded&&profile.name!==sessionStorage.getItem('forge-member'))return leave('Select a library after signing in.');
  const route=location.hash.slice(1);
  const shared=isStudioId(route);
  if(!shared&&location.hash!=='#privateDoc')return leave();
@@ -61,7 +68,7 @@ async function enter(){
     if(notice){notice.hidden=false;notice.querySelector('span').textContent=offline}
    }
    const host={
-    ...model,
+    ...model,embedded,
     shared,
     studioAccess:profile.shared,
     steward:profile.steward,
@@ -139,7 +146,7 @@ async function enter(){
       await hooks.flush();
       if(hooks.pending()||hooks.unstaged()||draft)throw Error('Wait for pending edits to finish before closing.');
      }catch(error){
-      if(!hasCurrentDraft()||!confirm('The server has not confirmed the save. Leave the encrypted draft on this browser and close?')){
+      if(!hasCurrentDraft()||!(embedded?await confirmDraft():confirm('The server has not confirmed the save. Leave the encrypted draft on this browser and close?'))){
        document.body.inert=false;closing=false;warning(error);return;
       }
      }
@@ -166,8 +173,15 @@ async function enter(){
      if(observedWrite===writeGeneration&&!closing)warning(error);
     }finally{checkingLease=false}
    }
+   if(embedded){
+    addEventListener('message',e=>{
+     if(e.source===parent&&e.data?.type==='forge-disconnect')host.close();
+    });
+
+   }
    globalThis.forgeWorkspace=host;
    await import('./app.js');
+   if(embedded)notify('forge-connected',profile.name);
    const stopNotices=connectNoticeFeed();
    const timer=setInterval(heartbeat,25000);
    addEventListener('online',heartbeat);
