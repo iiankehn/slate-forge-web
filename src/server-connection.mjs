@@ -61,7 +61,15 @@ export function connectServer(){
    frame.referrerPolicy='no-referrer';
    frame.sandbox='allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox';
    addEventListener('message',receive);
-   frame.onload=()=>frame.contentWindow.postMessage({type:'forge-init'},origin);
+   frame.onload=()=>{
+    // A replacement frame cannot close or resume its predecessor's grant.
+    if(locked){
+     finish();
+     alert('The Server view reloaded. Reconnect to check your last save. If the previous connection is still active, sign out directly on Server.');
+     return;
+    }
+    frame.contentWindow.postMessage({type:'forge-init'},origin);
+   };
    frame.src=origin+'/editor/?inline#privateDoc';
    dialog.append(frame);
    return new Promise(resolve=>{release=resolve});
