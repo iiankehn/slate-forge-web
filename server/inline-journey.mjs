@@ -87,6 +87,41 @@ try{
   await page.locator('#closeBackstage').click();
   await expect(doc(page)).toHaveText('Local only');
   console.log('Disabled registration and direct fallback passed');
+ }else if(process.env.LIFECYCLE==='1'){
+  await connect('steward',seed);
+  await doc(frame).fill('Saved before frame reload');
+  await expect(frame.locator('#saveState')).toContainText('revision 1');
+  const second=await ctx.newPage();
+  await second.goto(web);
+  await second.locator('#workspaceHome').waitFor({state:'attached'});
+  if(!await second.locator('#workspaceHome').isVisible())await second.locator('#backstageToggle').click();
+  async function begin(){
+   await click(second,'Connect to Server');
+   await second.getByLabel('Server HTTPS address').fill(server);
+   await click(second,'Connect');
+  }
+  await begin();
+  await expect(second.getByText('Disconnect Forge Server in the other tab first.')).toBeVisible();
+  await click(second,'Cancel');
+  const gone=()=>expect(page.locator('iframe[title="Forge Server workspace"]')).toHaveCount(0);
+  page.once('dialog',d=>d.accept());
+  await frame.locator('body').evaluate(()=>location.reload());
+  await gone();
+  await begin();
+  const next=second.frameLocator('iframe[title="Forge Server workspace"]');
+  const incoming=ctx.waitForEvent('page');
+  await click(next,'Continue on Server');
+  const popup=await incoming;
+  await popup.locator('#consent').waitFor();
+  second.once('dialog',d=>d.accept());
+  await click(popup,'Cancel');
+  await expect(second.locator('iframe[title="Forge Server workspace"]')).toHaveCount(0);
+  await connect('steward');
+  await expect(doc(frame)).toHaveText('Saved before frame reload');
+  await disconnect();
+  await page.locator('#closeBackstage').click();
+  await expect(doc(page)).toHaveText('Local only');
+  console.log('Second tab exclusion, reload, popup cancel and reconnect passed');
  }else{
  const token=await connect('steward',seed);
  assert(token);

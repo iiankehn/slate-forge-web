@@ -1,6 +1,6 @@
 import {authorize,embedded,notify,confirmDraft} from './connect.mjs';
 // The shared app is loaded only after a successful authenticated open.
-import {api} from './api.mjs';
+import {api,disconnect} from './api.mjs';
 import {connectNoticeFeed} from './notice-ui.mjs';
 import {serverManagement} from './management.mjs';
 import {drafts} from './draft.mjs';
@@ -9,7 +9,7 @@ import {library,isStudioId,resourcesId} from './workspace.mjs';
 function leave(reason,view='account'){
  if(embedded){
   document.body.inert=true;
-  api('disconnect').then(()=>notify('forge-ended',reason),()=>notify('forge-ended',reason||'Revocation unconfirmed. Sign out on Server.'));
+  disconnect().then(()=>notify('forge-ended',reason),()=>notify('forge-ended',reason||'Revocation unconfirmed. Sign out on Server.'));
   return;
  }
  if(reason)sessionStorage.setItem('forge-message',reason);
