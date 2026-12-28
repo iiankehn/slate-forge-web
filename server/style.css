@@ -1,35 +1,49 @@
-:root{color-scheme:light dark;--background:#edf0ea;--surface:#fff;--ink:#26332f;--muted:#4e5f57;--line:#829188;--accent:#286453;--focus:#176d63;--notice:#85341f}
-@media(prefers-color-scheme:dark){:root{--background:#151d1b;--surface:#222e2a;--ink:#f2f6f1;--muted:#c0d0c7;--line:#849891;--accent:#266256;--focus:#8fe2c2;--notice:#ffc49e}}
+/* Backstage system defaults. The signed-out shell never loads account preferences. */
+:root{
+ color-scheme:light;
+ --bg:#f1f3ef;--surface:#fff;--ink:#26322c;--muted:#526057;--line:#dfe4df;
+ --hover:#f0f3ed;--accent:#286453;--accent-contrast:#fff;--control:#78867c;--notice:#85341f;
+ font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  color-scheme:dark;
+  --bg:#171e19;--surface:#29342d;--ink:#e3ebe5;--muted:#a6b4aa;--line:#46534b;
+  --hover:#36483b;--accent:#84a69c;--accent-contrast:#102019;--control:#92a49a;--notice:#ffc49e
+ }
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--background);color:var(--ink);font:1rem/1.5 system-ui}
-header{display:flex;align-items:center;gap:14px;padding:14px max(1rem,5vw);border-bottom:1px solid var(--line);background:var(--surface);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:12px;padding:17px 16px;background:var(--surface);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 header img{display:block;max-width:100%;object-fit:contain}
-main{margin:clamp(1rem,5vw,3rem) auto;width:min(94%,48rem)}
-section{padding:clamp(1rem,4vw,2rem);background:var(--surface);border-radius:12px}
-h1{margin:0 0 1rem;font-size:1.65rem}
-button,input,select{font:inherit;min-height:44px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:7px}
-button{margin:.25rem .25rem .25rem 0;background:var(--surface);color:var(--ink)}
-form button{background:var(--accent);color:#fff}
-button,summary{cursor:pointer}
-button:disabled{cursor:wait}
-label,input{display:block}
-label,details{margin:1rem 0}
-input{width:min(100%,28rem);margin-top:.35rem;background:var(--surface);color:var(--ink)}
-code{overflow-wrap:anywhere}
-pre{overflow:auto}
+main{width:100%;max-width:760px;padding:28px 16px;min-width:0}
+main:has(:is(#auth,#mfa,#setup):not([hidden])){max-width:530px}
+@media(min-width:800px){
+ body{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+ header{flex-direction:column;align-items:flex-start;gap:8px;padding:35px 22px;border:0;border-right:1px solid var(--line)}
+ main{padding:54px 28px 28px;justify-self:center}
+}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,28px)}
+h1{margin:0 0 20px;font:400 clamp(27px,3vw,38px)/1.15 system-ui;letter-spacing:-.035em}
+h2{margin:24px 0 12px;padding-top:20px;border-top:1px solid var(--line);font-size:18px}
+p{color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;background:var(--surface);min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--control);border-radius:7px}
+button{margin:4px 4px 4px 0;cursor:pointer}
+button:where(:hover){background:var(--hover)}
+form button,#usePasskey,#privateDoc{background:var(--accent);color:var(--accent-contrast);border-color:transparent;font-weight:600}
+:is(form button,#usePasskey,#privateDoc):hover{filter:brightness(.93)}
+button:disabled{cursor:wait;opacity:.75}
+label{display:block;margin:16px 0;font-weight:600}
+input,select{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:400}
+code,pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#secret,#codes{display:block;background:var(--bg);padding:12px;border-radius:8px}
 #status{color:var(--notice);font-weight:600}
-#status:empty{display:none}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-
-:is(#auth,#mfa,#setup){max-width:30rem;margin:auto}
-main:has(:is(#auth,#mfa,#setup):not([hidden])){max-width:30rem}
-:is(#auth,#mfa,#setup) form button,#create{width:100%}
-#authLinks{margin-top:.65rem}
-#authLinks button:not(#create,#usePasskey),#retryLogin,#lostMfa,#back,#cancelSetup{padding-inline:.25rem;border:0;text-decoration:underline;text-underline-offset:.2em}
-select{display:block;width:100%;margin-top:.35rem;background:var(--surface);color:var(--ink)}
-#codes{white-space:pre-wrap;overflow-wrap:anywhere}
-button:hover{border-color:var(--focus)}
-[hidden]{display:none!important}
-
-#usePasskey{width:100%;background:var(--accent);color:#fff}
-#keyList button{overflow-wrap:anywhere;max-width:100%}
+#status:empty,[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:is(#auth,#mfa,#setup) button{width:100%;margin-inline:0}
+#authLinks{margin-top:8px}
+#authLinks button:not(#create),#retryLogin,#lostMfa,#back,#cancelSetup{
+ border-color:transparent;color:var(--accent);margin-block:0;text-decoration:underline;text-underline-offset:3px
+}
+#create{margin-top:14px}
