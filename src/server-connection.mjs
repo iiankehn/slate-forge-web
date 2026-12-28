@@ -5,7 +5,7 @@ export function connectServer(){
  dialog.setAttribute('aria-label','Forge Server connection');
  dialog.style.cssText='width:min(440px,96vw);max-width:100vw;max-height:100dvh;color:var(--ink);background:var(--surface)';
  dialog.innerHTML=`<form><h2>Connect to Forge Server</h2>
- <p>Only connect to a Server you trust. Your local documents stay here. Sign in separately on Server.</p>
+ <p>Only connect to a Server you trust. Your local documents stay here. Choose a private library or a permitted Studio document on Server.</p>
  <label>Server HTTPS address<input type="url" required placeholder="https://forge.example.org" style="display:block;width:100%;font-size:16px;padding:8px"></label>
  <button class="primary">Connect</button></form>
  <div role="status" style="overflow-wrap:anywhere"></div>
@@ -56,7 +56,7 @@ export function connectServer(){
    form.hidden=true;
    dialog.style.cssText+=';width:100vw;height:100dvh;padding:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;align-content:flex-start';
    frame=document.createElement('iframe');
-   frame.title='Forge Server private library';
+   frame.title='Forge Server workspace';
    frame.style.cssText='width:100%;height:calc(100dvh - 110px);border:0';
    frame.referrerPolicy='no-referrer';
    frame.sandbox='allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox';
