@@ -9,7 +9,7 @@ export function connectServer(){
  <label>Server HTTPS address<input type="url" required placeholder="https://forge.example.org" style="display:block;width:100%;font-size:16px;padding:8px"></label>
  <button class="primary">Connect</button></form>
  <div role="status" style="overflow-wrap:anywhere"></div>
- <a hidden target="_blank" rel="noopener noreferrer">Open Server directly in a separate tab</a>
+ <a hidden style="color:var(--ink);text-decoration:underline" target="_blank" rel="noopener noreferrer">Open Server directly in a separate tab</a>
  <button type="button">Cancel</button>`;
  const form=dialog.querySelector('form'),input=form.querySelector('input'),status=dialog.querySelector('[role=status]');
  const cancel=dialog.lastElementChild,link=dialog.querySelector('a');

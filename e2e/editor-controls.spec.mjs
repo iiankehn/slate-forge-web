@@ -117,3 +117,18 @@ test('ribbon selection survives resize and phone panels keep focus and dismissal
  await expect(root).toContainText('Working manuscript');
  await expect(root.locator('table')).toHaveCount(1);
 });
+
+test('phone Word count keeps Close available while reviewing the writing goal',async({page})=>{
+ await page.setViewportSize({width:320,height:640});
+ await page.goto('./');
+ const doc=page.locator('#document-content');
+ await expect(doc).toBeAttached();
+ if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();
+ if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();
+ await doc.fill('Local manuscript');
+ await page.locator('#stats').click();
+ await page.locator('#applyGoal').scrollIntoViewIfNeeded();
+ for(const id of ['#applyGoal','#closeDialog'])await expect(page.locator(id)).toBeInViewport({ratio:.99});
+ await page.locator('#closeDialog').click();
+ await expect(doc).toHaveText('Local manuscript');
+});
