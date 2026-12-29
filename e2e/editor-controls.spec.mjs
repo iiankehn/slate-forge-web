@@ -39,3 +39,42 @@ test('footer zoom and selected text commands leave native contexts available',as
  await expect(root.locator('strong')).toHaveText('Everyday writing');
  await expect(menu).toHaveCount(0);await expect(root).toBeFocused();
 });
+
+test('floating controls fit a narrow phone without moving the manuscript',async({page})=>{
+ await page.setViewportSize({width:320,height:640});
+ await page.goto('./');
+ const root=page.locator('#document-content'),area=page.locator('.workbody');
+ await expect(root).toBeAttached();
+ if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();
+ if(await page.locator('#workspaceHome').isVisible())await page.locator('#closeBackstage').click();
+ const fits=async(selector,before)=>{
+  const bar=page.locator(selector);
+  await expect(bar).toBeVisible();
+  expect(await area.boundingBox()).toEqual(before);
+  expect(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  for(const button of await bar.locator('button:visible').all())await expect(button).toBeInViewport({ratio:0.99});
+ };
+ await root.fill('Alpha beta Alpha');
+ const before=await area.boundingBox();
+ await page.locator('.ribbon-panel:not([hidden]) [data-menu-action=find]').click();
+ const query=page.locator('#findQuery');
+ await expect(query).toBeFocused();
+ await query.fill('Alpha');
+ await query.press('Enter');
+ await expect(page.locator('#findCount')).toHaveText('2 of 2');
+ await fits('#findbar',before);
+ const match=await root.evaluate(el=>el.editor.view.coordsAtPos(el.editor.state.selection.from));
+ expect(match.top).toBeGreaterThanOrEqual(before.y);
+ expect(match.bottom).toBeLessThanOrEqual((await page.locator('#findbar').boundingBox()).y);
+ await query.press('Tab');
+ await expect(page.locator('#replaceQuery')).toBeFocused();
+ await page.keyboard.press('Escape');
+ await expect(root).toBeFocused();
+ await page.getByRole('tab',{name:'Insert',exact:true}).click();
+ const insert=await area.boundingBox();
+ await page.locator('[data-menu-action="insert:table"]').click();
+ await fits('#contextbar',insert);
+ const rows=root.locator('tr'),count=await rows.count();
+ await page.locator('#addRow').press('Enter');
+ await expect(rows).toHaveCount(count+1);
+});
