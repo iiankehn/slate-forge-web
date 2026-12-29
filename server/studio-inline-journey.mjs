@@ -11,6 +11,23 @@ const engine={chromium,firefox,webkit}[process.env.ENGINE||'chromium'];
 const browser=await engine.launch();
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click();
 const doc=p=>p.locator('#document-content');
+async function checkStudioControls(frame){
+ await frame.locator('#backstageToggle').click();
+ await expect(frame.locator('#homeContent')).toContainText('Disconnect and open Studio');
+ await expect(frame.locator('[data-blank]')).toBeHidden();
+ await expect(frame.locator('[data-save-template]')).toBeVisible();
+ await expect(frame.locator('[data-home-action=serverStudio]')).toHaveCount(0);
+ await frame.locator('[data-home-page=Documents]').click();
+ await expect(frame.locator('#documents')).toContainText('Server document');
+ await expect(frame.locator('#libraryNew')).toBeHidden();
+ await expect(frame.locator('[data-home-action=import]')).toBeHidden();
+ await frame.locator('[data-home-page=Print]').click();
+ await frame.locator('[data-home-action=export]').click();
+ await expect(frame.locator('#history')).toBeVisible();
+ await expect(frame.locator('#duplicate')).toBeHidden();
+ await expect(frame.locator('#delete')).toBeHidden();
+ await frame.locator('#closeDialog').click();
+}
 async function member(name,invite,existing){
  const ctx=existing??await browser.newContext();
  ctx.setDefaultTimeout(12000);
@@ -125,6 +142,7 @@ try{
  await expect(doc(b.frame)).toHaveText(process.env.EXTRA_RECOVERY?'Charlie recovery':'Independent Y');
  await b.leave();
  await b.open('X');
+ await checkStudioControls(b.frame);
  await expect(doc(b.frame)).toHaveText('Later acknowledged');
  await b.leave();
  await a.local();await b.local();

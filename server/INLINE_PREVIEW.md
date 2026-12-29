@@ -11,3 +11,17 @@ If a connection fails, open Server directly in its own tab. That route cannot se
 Synthetic HTTPS regression entry point is inline-journey.mjs with Web on 127.0.0.1:8444 and a disposable Server on localhost:8443. Supply a fresh invitation via stdin. BLOCKED=1 tests a Server without registration. VIRTUAL_KEY=1 uses a Chromium virtual authenticator for the second user. Tests require a trusted fixture certificate.
 
 Use studio-inline-journey.mjs with the same disposable fixture for two writers. The Studio picker lists permitted titles on the Server origin. Conflict recovery never replaces a newer revision. Reopening a matching pending Studio draft requires confirmation before syncing.
+
+## File and editor scope
+
+| Operation | Private library, direct or connected | Studio document, direct or connected |
+| --- | --- | --- |
+| Edit, format, review and use version history | Within the leased library | Within the selected document |
+| New, duplicate, document import, template-based creation and Recently deleted | Available within the library | Unavailable in this editor. Create a document in Studio directly on Server. |
+| Save, edit, rename and remove custom templates | Library templates | Templates stored with this record only |
+| Snippets, saved PDF forms and OCR work | Library files | Files stored with this record only |
+| Export, print and download backups | Subject to Server export policy | Subject to the same policy. A workspace backup here covers the open record only. |
+
+Opening Export may save a version history entry. Check the save indicator before disconnecting. A downloaded workspace backup does not include other Studio records, account access, installation configuration or drafts held only in other browser profiles. Keep separate verified Server backups.
+
+Use the direct instance for the Studio list and creation, the separately leased migrated Studio resources entry where present, account security, and authorized stewardship. The consent picker can display permitted titles on Server. Selecting one never delegates access to the rest. A private connection leases the whole private library. The browser's standalone documents remain separate.

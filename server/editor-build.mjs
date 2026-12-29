@@ -71,6 +71,15 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
   }
   edit('src/pdf-workspace.mjs',[["status('Saved on this browser.')","status('PDF updated. Check workspace save status.')"]]);
   edit('src/ocr-workspace.mjs',[['Correction saved on this browser.','Correction updated. Check workspace save status.'],['Scan saved on this browser.','Scan updated. Check workspace save status.']]);
+  edit('src/app-menus.mjs',[
+   ['Save on this device','Save on Server'],
+   ['End session…','Close workspace…']
+  ]);
+  edit('src/saved-templates.mjs',[
+   ["row.append(create);",`if(globalThis.forgeWorkspace.shared){
+    const label=document.createElement('strong');label.textContent=template.title;row.append(label);
+   }else row.append(create);`]
+  ]);
   edit('src/workspace-home.mjs',[
    ['    <section class="home-start" aria-label="Start or open a document">',`    <section class="home-section" aria-label="Forge Server"><div class="home-actions">
     \${globalThis.forgeWorkspace.studioAccess?'<button type="button" data-home-action="serverStudio">Studio documents</button>':''}
@@ -84,6 +93,16 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    ["home.querySelector('[data-home-save-help]').onclick=()=>run('appStatus');","const saveHelp=home.querySelector('[data-home-save-help]');if(saveHelp)saveHelp.onclick=()=>run('appStatus');"],
    ["home.querySelector('[data-tour]').onclick=startTour;","const tourButton=home.querySelector('[data-tour]');if(tourButton)tourButton.onclick=startTour;"],
    ["  if(page==='Home'){\n   content.innerHTML","  if(page==='ManageServer'&&server.steward)disposePanel=server.mountManagement(content);\n  if(page==='Home'){\n   content.innerHTML"],
+   ['  for(const b of content.querySelectorAll',`  if(server.shared){
+   // Only this leased record is mounted. Other Studio rows need fresh consent.
+   for(const node of content.querySelectorAll('.home-start,[aria-labelledby="builtInTemplatesHeading"],[data-home-action="import"],[data-home-action="trash"],#libraryNew'))node.hidden=true;
+   if(page==='Home'||page==='Documents'){
+    const scope=document.createElement('p');
+    scope.textContent='Templates and tool files here belong to this Studio document. '+(server.embedded?'Disconnect and open Studio directly on Server to create a document or browse Studio resources.':'Use Studio documents to create or open another document.');
+    content.prepend(scope);
+   }
+  }
+  for(const b of content.querySelectorAll`],
    ['Your documents stay in this browser. Keep a backup before clearing site data or switching devices.','Changes save to the open Server library. Check save status before leaving.'],
    ['Check this browser’s saved workspaces, storage space and recovery options.','Check Server storage and encrypted draft recovery.'],
    ['Remove this workspace','Leave this library'],
@@ -98,6 +117,19 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    ['import {Editor,generateText,generateHTML}',"import {workspaceHost as host} from './src/workspace-host.mjs';\nimport {Editor,getSchema,generateText,generateHTML}"],
    [original.split('\n').find(line=>line.startsWith("action('privacy',")),"action('privacy',()=>modal('About your workspace','<p>Documents, templates, PDFs and scans save to the open server library. Everyone granted access to Studio can read its shared library. This browser keeps interface preferences and encrypted pending drafts. Close the library and sign out before leaving.</p>'));"],
    ["function runMenuAction(name){if(!editor||!templateAllows(name))return;","function runMenuAction(name){if(!editor||!templateAllows(name))return;if(name==='serverStudio')return host.close('studio');if(name==='serverAccount')return host.close('account');"],
+   ['Device document','Server document'],
+   ['Save on this device writes to this browser’s storage.','Save on Server updates the open workspace.'],
+   ["function commandAvailable(action){","function commandAvailable(action){if(host.shared&&['new','import','trash','export:duplicate'].includes(action))return false;"],
+   ["action('delete',()=>{modal('Delete this document?',",`if(host.shared){$('delete').hidden=true;$('duplicate').hidden=true}
+ action('delete',()=>{if(host.shared)return;modal('Delete this document?',`],
+   ["modal('Create a document',`<p>Choose a starting point.", "modal(host.shared?'Studio templates':'Create a document',`<p>Choose a starting point."],
+   ['previewStyle;previewStyle();for(const button',`previewStyle;previewStyle();
+ if(host.shared){
+  const body=$('dialogBody');
+  body.querySelector('p').textContent='These templates are saved with this Studio document. Create new documents in Studio on Server.';
+  for(const node of body.querySelectorAll('label[for=templateStyle],#templateStyle,h3:first-of-type,.template-grid'))node.hidden=true;
+ }
+ for(const button`],
    ["function add(title,content){","function add(title,content){if(host.shared){toast('Close this document and use Create document in Studio.');return}"],
    ["function showTrash(){","function showTrash(){if(host.shared){toast('Studio document deletion is unavailable in this preview.');return}"],
    ["action('import',()=>{","action('import',()=>{if(host.shared){toast('Import into your private library. Studio import is unavailable in this preview.');return}"],
