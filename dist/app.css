@@ -785,12 +785,21 @@ footer #zoomLabel{padding:2px 6px;white-space:nowrap;text-decoration:underline;t
  #findbar #closeFind{margin-inline-start:auto}
  #contextbar{top:10px;left:50%;transform:translateX(-50%);padding:6px 10px}
  #contextbar>*{flex-shrink:0;white-space:nowrap}
+ .workbody:has(#findbar:not([hidden])) .canvas-bottom{min-height:min(45vh,260px)}
  .workbody:has(#findbar:not([hidden])) .workspace{scroll-padding-bottom:min(45vh,260px)}
  .workbody:has(#contextbar:not([hidden])) .workspace{scroll-padding-top:70px}
  @media(max-width:600px){
-  #findbar{padding:10px}
+  #contextbar{flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;max-height:45%;overflow:auto}
+  #contextbar button{padding-inline:6px;min-height:36px}
+  #contextbar :is(#deleteRow,#deleteColumn){flex-basis:36%}
+  .workbody:has(#contextbar:not([hidden])) .workspace{scroll-padding-top:104px}
+  #findbar{padding:8px;gap:6px;max-height:min(74%,100% - 20px)}
+  #findbar .find-actions{gap:4px}
+  #findbar .check{flex:1 0 30%;gap:4px;min-height:26px}
+  #findbar .check input{margin:0;flex-shrink:0}
+  #findKeyboardHelp{order:1;line-height:1.2}
   #findbar .find-fields input{font-size:16px}
   #findbar #findCount{flex-basis:100%;margin:0}
-  #findbar .find-actions button{padding-inline:6px;min-height:40px}
+  #findbar .find-actions button{padding-inline:4px;min-height:40px}
  }
 }
