@@ -59,3 +59,41 @@ test('Reset settings, recovery deletion and ordinary workspace removal are separ
   return true;
  })).toBe(true);
 });
+
+test('a stale End session keeps the newer workspace and its OCR data',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('slate-forge.onboarding.v1','1'));
+ await page.goto('./');
+ await page.locator('#closeBackstage').click();
+ await page.locator('#document-content').fill('Original text');
+ await expect(page.locator('#saveState')).toHaveText('Saved on this device');
+ await page.locator('#backstageToggle').click();
+ await page.locator('[data-home-page=Session]').click();
+ await page.locator('[data-home-action=end]').click();
+ await expect(page.locator('#confirmEnd')).toBeVisible();
+ // Simulate the other tab's acknowledged device save after the dialog opens.
+ const read=async seed=>page.evaluate(async seed=>{
+  const id=JSON.parse(sessionStorage.getItem('document-studio.session.v1')).id;
+  const access=(name,storeName,field,update)=>new Promise((resolve,reject)=>{
+   const req=indexedDB.open(name,1);
+   req.onupgradeneeded=()=>req.result.createObjectStore(storeName,{keyPath:field});
+   req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction(storeName,seed?'readwrite':'readonly');
+    const store=tx.objectStore(storeName),get=store.get(id);
+    get.onsuccess=()=>{if(seed)store.put(update(get.result))};
+    tx.oncomplete=()=>{db.close();resolve(get.result)};
+    tx.onabort=()=>reject(tx.error);
+   };
+  });
+  const drafts=await access('slate-forge-ocr-drafts','drafts','workspace',()=>({workspace:id,text:'Latest scan'}));
+  const row=await access('document-studio-device','workspaces','id',record=>{
+   record.revision++;record.state.docs[0].title='Latest title';return record;
+  });
+  return [row.state?.docs[0].title,drafts?.text];
+ },seed);
+ await read(true);
+ await page.locator('#confirmEnd').click();
+ await expect(page.locator('#saveState')).toContainText('Save problem');
+ await expect(page.locator('#dialog #endSessionStatus')).toContainText('Nothing was removed');
+ expect(await read(false)).toEqual(['Latest title','Latest scan']);
+});
