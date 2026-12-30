@@ -128,6 +128,13 @@ async function enter(){
       closing=true;
       const home=document.getElementById('workspaceHome'),hold=e=>e.preventDefault();
       home.addEventListener('cancel',hold);home.inert=true;
+      // Only an empty slot or a previously acknowledged generation may
+      // remain here. Fail before the remote reset if that cannot be verified.
+      try{await storage.clear()}catch{
+       closing=false;home.inert=false;home.removeEventListener('cancel',hold);
+       report.textContent='Private library kept. Browser draft cleanup could not be confirmed. Reopen to check for changes before retrying.';
+       return;
+      }
       try{
        await request('clearPrivate',{confirmation:input.value});
       }catch(error){
@@ -138,10 +145,8 @@ async function enter(){
        report.textContent=fail(error);return;
       }
       host.canLeave=true;
-      let result='Private Server library cleared.';
-      try{await storage.clear()}catch{result+=' Browser draft cleanup could not be confirmed.'}
       sessionStorage.removeItem(key);
-      leave(result);
+      leave('Private Server library cleared.');
      };
      body.append(details);
     },

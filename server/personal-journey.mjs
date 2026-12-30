@@ -2,7 +2,7 @@
 import {expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 
-export async function clearFixture(page,name){
+export async function clearFixture(page,name,{loseResponse=false}={}){
  assert.equal(new URL(page.url()).hostname,'localhost');
  const doc=page.locator('#document-content');
  const before=await doc.innerText();
@@ -23,8 +23,35 @@ export async function clearFixture(page,name){
  await expect(page.getByText('Type the confirmation exactly.')).toBeVisible();
  await expect(doc).toHaveText(before);
  await page.getByLabel('Type CLEAR '+name+' to confirm').fill('CLEAR '+name);
+ // Simulate a failed local draft transaction after the last acknowledged edit.
+ const resets=[];
+ page.on('request',r=>{if(new URL(r.url()).pathname==='/api/clearPrivate')resets.push(r.method())});
+ await page.evaluate(()=>{
+  const proto=IDBObjectStore.prototype;
+  const getKey=proto.getKey;
+  proto.getKey=function(...args){
+   const req=getKey.apply(this,args);
+   if(this.transaction.db.name==='forge-server-drafts'){
+    proto.getKey=getKey;this.transaction.abort();
+   }
+   return req;
+  };
+ });
  await clear.click();
- await expect(page.locator('#status')).toHaveText('Private Server library cleared.');
+ await expect(page.getByText(/Private library kept/)).toBeVisible();
+ assert.deepEqual(resets,[]);
+ await expect(doc).toHaveText(before);
+ if(loseResponse){
+  await page.route('**/api/clearPrivate',async route=>{
+   const response=await route.fetch();
+   assert.equal(response.status(),200);
+   await route.abort('failed');
+  },{times:1});
+ }
+ await clear.click();
+ await expect(page.locator('#status')).toHaveText(loseResponse?
+  'Clear was not confirmed. Reopen your private library to check its state.':'Private Server library cleared.');
+ assert.deepEqual(resets,['POST']);
  await page.locator('#privateDoc').click();
  await expect(doc).toHaveText('');
  await expect(page.locator('#documents .doc')).toHaveCount(1);
