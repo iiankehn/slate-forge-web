@@ -70,9 +70,13 @@ const appearance=initAppearance();
 appearance.resetEditorOptions=()=>{
  spelling=true;
  if(editor)editor.view.dom.spellcheck=true;
+ menus.resetDisplay();
+ screenZoom?.setManual(100);
  $('librarySort').selectedIndex=0;$('libraryScope').selectedIndex=0;
  renderList();
  try{
+  localStorage.removeItem('slate-forge.ribbon-preferences');
+  localStorage.removeItem('slate-forge.editor-zoom');
   localStorage.removeItem('slate-forge.spellcheck');
   localStorage.removeItem('slate-forge.library-view');
   return true;

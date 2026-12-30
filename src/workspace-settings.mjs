@@ -76,7 +76,7 @@ export function mountAppearance(host,model,{setup=false}={}){
  </div>
  ${setup?'':more}
  ${!setup&&model.personalRibbon?'<details class="personal-ribbon"></details>':''}
- ${!setup&&model.reset?'<details><summary>Reset settings</summary><p>Restore the system theme, colors, Essentials ribbon, default editor view, spelling and library view for this browser. Personal ribbon changes will be removed. Documents, accounts, backups and Server policies stay unchanged.</p><button type="button" data-reset-settings>Restore default settings</button></details>':''}
+ ${!setup&&model.reset?'<details><summary>Reset settings</summary><p>Restore the system theme, colors, Essentials ribbon, default editor view, 100% zoom, spelling and library view for this browser. Personal ribbon changes will be removed. Documents, accounts, backups and Server policies stay unchanged.</p><button type="button" data-reset-settings>Restore default settings</button></details>':''}
  <p id="${id('appearanceStatus')}" role="status"></p>`;
  if(host.querySelector('.personal-ribbon'))mountPersonalRibbon(host.querySelector('.personal-ribbon'),model.personalRibbon);
  const reset=host.querySelector('[data-reset-settings]');

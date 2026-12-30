@@ -172,5 +172,7 @@ export function initAppMenus({appearance,onAction,isAvailable=()=>true,isPressed
  appearance?.subscribe(syncMode);
  syncMode();
  tabs.addEventListener('keydown',event=>{const index=categories.findIndex(entry=>entry.trigger===event.target);if(index<0)return;if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?categories.length-1:(index+(event.key==='ArrowRight'?1:-1)+categories.length)%categories.length;select(categories[next].name,true)}if(event.key==='Escape'){event.preventDefault();document.getElementById('document-content')?.focus()}});
- mount.append(nav);const initialCollapsed=collapsed;select(active);collapsed=initialCollapsed;apply();remember();return {close(){},refresh,select,get active(){return active}};
+ mount.append(nav);const initialCollapsed=collapsed;select(active);collapsed=initialCollapsed;apply();remember();return {close(){},refresh,select,
+  resetDisplay(){collapsed=false;compact=false;apply();remember()},
+  get active(){return active}};
 }
