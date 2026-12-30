@@ -1,3 +1,4 @@
+import {offerExportCopy} from './src/export-picker.mjs';
 import {closeHistory} from '@tiptap/pm/history';
 import {mountReader} from './src/read-aloud.mjs';
 import {pageMargin} from './src/page-margins.mjs';
@@ -328,7 +329,12 @@ function showFontSettings(){
 
 function action(id,fn){$(id).onclick=fn}function close(){stopReading();cleanupDesignEditor();dialogVersion++;$('dialog').close()}
 let downloadURLs=[];
-function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type}));downloadURLs.push(url);let panel=$('downloadResult');if(!panel){panel=document.createElement('div');panel.id='downloadResult'}const destination=$('dialog').open?$('dialogBody'):document.querySelector('main');if(panel.parentElement!==destination)destination.append(panel);panel.replaceChildren();let label=document.createElement('p');label.textContent='Your file is ready. Save it before ending this session.';let link=document.createElement('a');link.href=url;link.download=name;link.textContent='Save '+name;link.className='download-link';let dismiss=document.createElement('button');dismiss.textContent='Dismiss';dismiss.onclick=()=>{panel.remove();URL.revokeObjectURL(url)};panel.append(label,link);try{let file=new File([text],name,{type});if(navigator.canShare?.({files:[file]})){let share=document.createElement('button');share.textContent='Share / Save to Files';share.onclick=async()=>{try{await navigator.share({files:[file],title:name})}catch(error){if(error.name!=='AbortError')toast('Sharing is unavailable. Use the Save link instead.')}};panel.append(share)}}catch{}panel.append(dismiss);link.focus()}
+function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type}));downloadURLs.push(url);let panel=$('downloadResult');if(!panel){panel=document.createElement('div');panel.id='downloadResult'}const destination=$('dialog').open?$('dialogBody'):document.querySelector('main');if(panel.parentElement!==destination)destination.append(panel);panel.replaceChildren();let label=document.createElement('p');label.textContent='Your file is ready. Save it before ending this session.';let link=document.createElement('a');link.href=url;link.download=name;link.textContent='Save '+name;link.className='download-link';let dismiss=document.createElement('button');dismiss.textContent='Dismiss';dismiss.onclick=()=>{panel.remove();URL.revokeObjectURL(url)};panel.append(label,link);try{let file=new File([text],name,{type});
+ const owner=state,documentId=state.active,generation=dialogVersion;
+ const currentExport=()=>owner===state&&documentId===state.active&&!deviceEnding&&dialogVersion===generation&&
+  (destination!==$('dialogBody')||$('dialog').open);
+ offerExportCopy(panel,file,label,currentExport);
+ if(navigator.canShare?.({files:[file]})){let share=document.createElement('button');share.textContent='Share / Save to Files';share.onclick=async()=>{try{await navigator.share({files:[file],title:name})}catch(error){if(error.name!=='AbortError')toast('Sharing is unavailable. Use the Save link instead.')}};panel.append(share)}}catch{}panel.append(dismiss);link.focus()}
 
 function filename(){return (current().title||'Untitled document').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,100)||'Document'}
 function plainDocumentText(){const notes=currentReferences().notes;return generateText(finalDocumentJSON(editor.getJSON()),editor.options.extensions)+(notes.length?'\n\nNotes\n'+notes.map(note=>note.number+'. '+note.text).join('\n'):'')}
@@ -553,7 +559,27 @@ action('backup',async()=>{
  }
 });
 
-action('import',()=>{if(templateMode)return;modal('Open a document',`<p>Files are read on your device. Choose an ODT, DOCX, HTML, text file, or a workspace ZIP, encrypted .sfbackup, or legacy JSON backup.</p><label for="nativeFileInput">Choose a file · DOCX/HTML 20 MB, ODT/text 5 MB, JSON 50 MB, ZIP 120 MB</label><input type="file" id="nativeFileInput" accept=".odt,.docx,.html,.htm,.txt,.json,.zip,.sfbackup"><p>DOCX import keeps supported document content; complex page layouts and tracked changes can change.</p>`);$('nativeFileInput').onchange=e=>{let file=e.target.files[0];if(!file)return;close();importFile(file)}});$('fileInput').onchange=e=>{let file=e.target.files[0];e.target.value='';if(file)importFile(file)};
+action('import',()=>{if(templateMode)return;modal('Open a document',`<p>Choose or drop one ODT, DOCX, PDF, HTML, text file, or a workspace ZIP, encrypted .sfbackup, or legacy JSON backup.</p><label for="nativeFileInput">Choose a file · PDF 40 MB, DOCX/HTML 20 MB, ODT/text 5 MB, JSON 50 MB, ZIP 120 MB</label><input type="file" id="nativeFileInput" accept=".odt,.docx,.pdf,.html,.htm,.txt,.json,.zip,.sfbackup"><p>DOCX import keeps supported document content; complex page layouts and tracked changes can change.</p>`);
+ const input=$('nativeFileInput'),owner=state,version=dialogVersion;
+ function openSelected(files){
+  if(!files?.length||!input.isConnected||!$('dialog').open||version!==dialogVersion||state!==owner||deviceEnding||templateMode)return;
+  const file=files[0];
+  if(files.length!==1||!/\.(docx|odt|pdf|html?|txt|zip|json|sfbackup)$/i.test(file.name)){
+   input.setCustomValidity('Choose one supported file.');input.reportValidity();return;
+  }
+  input.setCustomValidity('');
+  close();
+  if(/\.pdf$/i.test(file.name))consumeLaunchFiles({files:[{getFile:()=>file}]},f=>showDocumentTool('pdf',f),toast,()=>state===owner&&!deviceEnding&&!templateMode);
+  else importFile(file);
+ }
+ input.onchange=()=>openSelected(input.files);
+ // Limit drops to the picker. Do not intercept editor selection or image drags.
+ const dropzone=document.createElement('div');
+ input.before(dropzone);
+ dropzone.append(input.labels[0],input);
+ dropzone.ondragover=event=>{if(event.dataTransfer?.types.includes('Files'))event.preventDefault()};
+ dropzone.ondrop=event=>{event.preventDefault();openSelected(event.dataTransfer?.files)};
+});$('fileInput').onchange=e=>{let file=e.target.files[0];e.target.value='';if(file)importFile(file)};
 async function importFile(file){const active=workspaceGuard(),valid=()=>active()&&!templateMode;if(!valid())return;if(/\.sfbackup$/i.test(file.name)){if(file.size>120000053){toast('Encrypted backup exceeds 120 MB.');return}modal('Unlock workspace backup','<p>Enter the password used when exporting this backup. Restored content will save in ordinary device storage.</p><label>Password<input id="unlockBackupPassword" type="password" autocomplete="current-password" maxlength="1024"></label><button id="unlockBackup" class="primary">Unlock and restore</button><p id="unlockBackupStatus" role="status"></p>');const token=dialogVersion;action('unlockBackup',async()=>{const button=$('unlockBackup'),status=$('unlockBackupStatus'),password=$('unlockBackupPassword').value;button.disabled=true;status.textContent='Unlocking…';try{const bytes=await decryptBackup(new Uint8Array(await file.arrayBuffer()),password);if(token!==dialogVersion||!valid())return;$('unlockBackupPassword').value='';close();await importFile(new File([bytes],'Restored-workspace.zip',{type:'application/zip'}))}catch(error){if(status.isConnected)status.textContent=error.message}finally{if(button.isConnected)button.disabled=false}});return}if(file.size>(/\.zip$/i.test(file.name)?120000000:/\.json$/i.test(file.name)?50000000:/\.html?$/i.test(file.name)?20000000:/\.docx$/i.test(file.name)?DOCX_INPUT_LIMIT:5000000)){toast('Choose DOCX/HTML under 20 MB, ODT/text under 5 MB, JSON under 50 MB, or ZIP under 120 MB.');return}try{if(/\.odt$/i.test(file.name)){const result=importODTDocument(new Uint8Array(await file.arrayBuffer()));if(!valid())return;if(!add(file.name.replace(/\.odt$/i,''),odtEditorContent(result,editor.schema,cleanHTML,document)))return;current().layout=result.layout;layout();save();toast('ODT opened with supported formatting and page design. '+(result.warnings.join(' ')||'Complex layout and review metadata may change.'));return}if(/\.docx$/i.test(file.name)){const result=await importDOCX(new Uint8Array(await file.arrayBuffer()));if(!valid())return;if(!add(file.name.replace(/\.docx$/i,''),cleanHTML(result.html)))return;current().layout=result.layout;layout();save();toast('DOCX opened with supported formatting and text revisions. '+(result.warnings.join(' ')||'Complex layout and comments may change.'));return}
  if(/\.zip$/i.test(file.name)){
   const bytes=await file.arrayBuffer();
