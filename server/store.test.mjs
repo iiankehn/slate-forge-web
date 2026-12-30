@@ -289,6 +289,10 @@ test('legacy writing record opens without mutation and round-trips library tools
  assert.deepEqual(form.bytes,pdf.bytes);
  assert.deepEqual(form.state,pdf.state);
  assert.equal(form.revision,1);
+ form.bytes.fill(0);form.state.edits.push(2);
+ const repacked=JSON.parse(await libraryB.pack(state));
+ assert.deepEqual(repacked.pdfs,JSON.parse(saved).pdfs);
+ for(const bytes of ["=AAA","AB=A","A==="])await assert.rejects(library(JSON.stringify({...repacked,pdfs:[{...pdf,bytes}]})),/Invalid PDF/);
  assert.throws(()=>validate({...JSON.parse(saved),pdfs:[{...pdf,bytes:'!!!!'}]}));
  assert.throws(()=>validate({...JSON.parse(saved),state:{...state,active:'deleted'}}));
  assert.deepEqual((await library(body)).restore(deps).templates,[]);

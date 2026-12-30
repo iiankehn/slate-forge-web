@@ -17,7 +17,7 @@ export function validate(value){
  }
  let total=0;
  for(const pdf of pdfs){
-  if(typeof pdf.bytes!=='string'||pdf.bytes.length%4||/[^a-zA-Z0-9+/=]/.test(pdf.bytes)||pdf.bytes.length>Math.ceil(PDF_FILE_LIMIT/3)*4||
+  if(typeof pdf.bytes!=='string'||pdf.bytes.length%4||/[^a-zA-Z0-9+/=]/.test(pdf.bytes)||pdf.bytes.slice(0,-2).includes('=')||(pdf.bytes.at(-2)==='='&&!pdf.bytes.endsWith('='))||pdf.bytes.length>Math.ceil(PDF_FILE_LIMIT/3)*4||
      typeof pdf.id!=='string'||typeof pdf.name!=='string')throw Error('Invalid PDF record');
   total+=pdf.bytes.length;
  }
@@ -44,15 +44,24 @@ export async function library(body){
  if(!legacy){
   await restoreOCRBackup(ocrDraftStore,value.state.id,value.ocr);
   for(const record of value.pdfs){
-   const bytes=Uint8Array.from(atob(record.bytes),c=>c.charCodeAt(0));
-   pdfs.set(record.id,{...record,bytes});
+   // Keep validated wire bytes until the PDF tool actually requests a copy.
+   pdfs.set(record.id,record);
   }
  }
  const toolStore={
-  async list(){return structuredClone([...pdfs.values()])},
+  async list(){
+   return [...pdfs.values()].map(record=>{
+    const copy=structuredClone(record);
+    const binary=atob(copy.bytes);
+    copy.bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)copy.bytes[i]=binary.charCodeAt(i);
+    return copy;
+   });
+  },
   async put(record,revision=record.revision||0){
    if((pdfs.get(record.id)?.revision||0)!==revision)throw Error('PDF revision changed.');
-   pdfs.set(record.id,{...structuredClone(record),revision:revision+1,updated:Date.now()});
+   const {bytes,...metadata}=record;
+   pdfs.set(record.id,{...structuredClone(metadata),bytes:encode(new Uint8Array(bytes)),revision:revision+1,updated:Date.now()});
    return revision+1;
   },
   async putMany(records){
@@ -80,7 +89,7 @@ export async function library(body){
    return state;
   },
   async pack(state){
-   const records=[...pdfs.values()].map(pdf=>({...pdf,bytes:encode(new Uint8Array(pdf.bytes))}));
+   const records=[...pdfs.values()];
    const snapshot={format,state,pdfs:records,ocr:await collectOCRBackup(ocrDraftStore,state.id)};
    validate(snapshot);
    return JSON.stringify(snapshot);
