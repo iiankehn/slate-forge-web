@@ -76,15 +76,7 @@ for(const settings of [false,true])test('interrupted cleanup resumes only the en
   await page.getByText('Clear my data',{exact:true}).click();
   await page.locator('[data-confirm-local]').fill('CLEAR');
  }else await end(page);
- await page.evaluate(()=>{
-  const put=IDBObjectStore.prototype.put;
-  IDBObjectStore.prototype.put=function(row,...args){
-   if(this.transaction.db.name==='slate-forge-ocr-drafts'&&row.ended&&!row.text&&!row.cleanupHold){
-    this.transaction.abort();return;
-   }
-   return put.call(this,row,...args);
-  };
- });
+ await interruptScanCleanup(page);
  await page.locator(settings?'[data-clear-local]':'#confirmEnd').click();
  await expect(page.locator('#cleanupNotice')).toBeVisible();
  const partial=await records(page,id);
@@ -95,4 +87,43 @@ for(const settings of [false,true])test('interrupted cleanup resumes only the en
  await expect(page.locator('#document-content')).toHaveText('');
  await expect(page.locator('#cleanupNotice')).toContainText('finished');
  expect(await records(page,id)).toMatchObject({ended:true,current:[false,false,false],other:[true,true,true]});
+});
+
+async function interruptScanCleanup(page){
+ await page.evaluate(()=>{
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(row,...args){
+   if(this.transaction.db.name==='slate-forge-ocr-drafts'&&row.ended&&!row.text&&!row.cleanupHold){
+    this.transaction.abort();return;
+   }
+   return put.call(this,row,...args);
+  };
+ });
+}
+
+test('a retry after another tab finishes cleanup cannot remove or adopt that tab’s newer writing',async({page,context})=>{
+ const id=await seed(page);
+ await end(page);
+ await interruptScanCleanup(page);
+ await page.locator('#confirmEnd').click();
+ await expect(page.locator('#cleanupNotice')).toContainText('cleanup is incomplete');
+ const key='document-studio.session.v1';
+ expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),key))
+  .toEqual({format:'slate-forge-device-pointer',version:1,id});
+ const next=await context.newPage();
+ await next.goto('./');
+ await expect(next.locator('#cleanupNotice')).toContainText('finished');
+ await next.locator('#closeBackstage').click();
+ await next.locator('#document-content').fill('Newer writing');
+ await expect(next.locator('#saveState')).toHaveText('Saved on this device');
+ const newer=await next.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).id,key);
+ expect(newer).not.toBe(id);
+ await records(next,newer,true);
+ await page.getByRole('button',{name:'Reload and retry cleanup'}).click();
+ await expect(page.locator('#document-content')).toHaveText('');
+ expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).id,key)).not.toBe(newer);
+ expect(await records(page,id)).toMatchObject({ended:true,current:[false,false,false]});
+ expect(await records(page,newer)).toMatchObject({ended:false,current:[true,true,true]});
+ await next.reload();
+ await expect(next.locator('#document-content')).toHaveText('Newer writing');
 });
