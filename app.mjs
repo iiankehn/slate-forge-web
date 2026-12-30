@@ -51,7 +51,7 @@ import {LivePagination} from './src/live-pagination.mjs';
 import {createWorkspaceBackup,readWorkspaceBackup} from './src/workspace-backup.mjs';
 import {CommentMark,CommentAnchor,ChangeMark,TrackTextChanges,reviewKey,reviewItems,reviewAttrs,decideChange,decideAllChanges,updateComment,finalDocumentJSON,REVIEW_CSS} from './src/review.mjs';
 import {ColumnSection,sectionAttrs,SECTION_CSS} from './src/sections.mjs';
-import {toolStore,hasToolDrafts} from './src/tool-storage.mjs';
+import {toolStore,hasToolDrafts,forgetToolDrafts} from './src/tool-storage.mjs';
 import {DesignCanvasNode,normalizeScene,sceneSVG,sceneKey,rasterizeScene,DESIGN_CSS} from './src/design-model.mjs';
 import {createDesignEditor} from './src/design-editor.mjs';
 import {TableOfContentsNode,FootnoteNode,ReferenceIndex,referenceIndex,noteText,tocDepth,tocStart,REFERENCE_CSS,importMammothNotes} from './src/references.mjs';
@@ -373,6 +373,8 @@ async function reviewPreviousRestore(id,active){
  return true;
 }
 async function reportInterruptedRestore(){
+ if(resumedCleanup)cleanupNotice(resumedCleanup==='finished'?'Interrupted workspace cleanup finished.':'Interrupted removal was cancelled. The previous workspace was kept.');
+ if(!state)return;
  const id=state.id,active=workspaceGuard();
  try{
   if(!interruptedRestore(localStorage,id))return;
@@ -483,6 +485,24 @@ async function appendBackup(result,valid){
  }});
 }
 
+function cleanupNotice(message,blocked=false){
+ const notice=document.createElement(blocked?'dialog':'p');
+ notice.id='cleanupNotice';
+ notice.setAttribute('role',blocked?'alertdialog':'status');
+ notice.setAttribute('aria-label','Workspace cleanup');
+ notice.textContent=message+' Encrypted recovery copies are unchanged.';
+ if(!blocked){
+  ($('workspaceHome').querySelector('.home-main')||document.querySelector('main')).prepend(notice);
+  const dismiss=document.createElement('button');
+  dismiss.textContent='Dismiss';dismiss.onclick=()=>notice.remove();notice.append(' ',dismiss);
+  return;
+ }
+ const retry=document.createElement('button');
+ retry.textContent='Reload and retry cleanup';retry.onclick=()=>location.reload();
+ notice.addEventListener('cancel',event=>event.preventDefault());
+ notice.append(' ',retry);document.body.append(notice);notice.showModal();
+}
+let resumedCleanup;
 async function start(){let record=null;
  let raw=null;
  try{raw=sessionStorage.getItem(KEY);state=raw?JSON.parse(raw):null}catch{}
@@ -497,7 +517,18 @@ async function start(){let record=null;
  };
  let pending='BroadcastChannel'in window&&state?.id?probe(state.id):null;
  const pointer=isDevicePointer(state);
- try{deviceDatabase=deviceStore();record=state?.id?await deviceDatabase.get(state.id):await deviceDatabase.latest();if(record?.ended){state=null;record=null}else if(record?.state&&(isDevicePointer(state)||!state||(record.state.modifiedAt||0)>(state.modifiedAt||0)))state=record.state;if(isDevicePointer(state)){state=null;toast('The saved workspace is unavailable. Import an exported backup to restore it.')}}catch{if(isDevicePointer(state))state=null;deviceError='Device storage is unavailable. Export a backup before closing.'}try{state??=fresh();if(!Array.isArray(state.docs)||!state.id)throw Error();if(!Array.isArray(state.trash))state.trash=[]}catch{state=fresh();record=null;toast('A new workspace was started. Import an exported backup to restore documents.')}
+ try{
+  deviceDatabase=deviceStore();
+  try{resumedCleanup=await deviceDatabase.removal.resume(navigator.locks)}
+  catch(error){
+   // If IndexedDB itself is unavailable, retain the normal session-only fallback.
+   if(await deviceDatabase.removal.pending()){
+    cleanupNotice('Workspace cleanup is incomplete. Close other tabs and retry before sharing this browser.',true);
+    return;
+   }
+   throw error;
+  }
+  record=state?.id?await deviceDatabase.get(state.id):await deviceDatabase.latest();if(record?.ended){state=null;record=null}else if(record?.state&&(isDevicePointer(state)||!state||(record.state.modifiedAt||0)>(state.modifiedAt||0)))state=record.state;if(isDevicePointer(state)){state=null;toast('The saved workspace is unavailable. Import an exported backup to restore it.')}}catch{if(isDevicePointer(state))state=null;deviceError='Device storage is unavailable. Export a backup before closing.'}try{state??=fresh();if(!Array.isArray(state.docs)||!state.id)throw Error();if(!Array.isArray(state.trash))state.trash=[]}catch{state=fresh();record=null;toast('A new workspace was started. Import an exported backup to restore documents.')}
 // A duplicated tab can inherit sessionStorage. Give it an empty workspace when its source tab is alive.
 if('BroadcastChannel'in window){
  if(pending?.id!==state.id){channel?.close();pending=probe(state.id)}
@@ -614,8 +645,19 @@ async function importFile(file){const active=workspaceGuard(),valid=()=>active()
  }else throw Error('Unsupported format');toast('File opened in this session.')}catch(error){if(valid())toast('Could not open file: '+error.message)}};
 action('end',()=>{modal('End this session?',`<p>Export your documents or a session backup first. Ending removes this workspace from the tab and ordinary device storage. Its encrypted recovery copy remains locked, if enabled.</p><button class="wide" id="backupBeforeEnd">Export session backup</button><button class="wide danger" id="confirmEnd">End session and clear documents</button>`);action('backupBeforeEnd',()=>$('backup').click());action('confirmEnd',async()=>{const token=dialogVersion;try{await flushRecovery();if(token!==dialogVersion||!$('dialog').open)return}catch{if(token!==dialogVersion||!$('dialog').open)return;modal('Latest recovery save failed','<p>Export a backup before ending if you need your latest changes. The last successful recovery copy will remain locked.</p><button id="saveBeforeEnd" class="wide">Export backup</button><button id="forceEnd" class="wide danger">End without saving latest changes</button>');action('saveBeforeEnd',()=>$('backup').click());action('forceEnd',endSessionNow);return}endSessionNow()})});
 action('privacy',()=>modal('About your workspace',`<p>This app has no user accounts or cloud document storage. Random workspace tokens organize browser-local files; they are not logins or hardware identifiers. There is no cross-device sync. Documents, trash and history save automatically in this browser profile and reopen after closing. Ordinary device copies are not code-protected. Anyone using this browser profile can open saved work.</p><p>Separate live tabs use separate workspaces. This is workspace separation, not user authentication. On shared devices, use End session before handing over the browser: it removes this workspace’s ordinary device copy and tab contents.</p><p>Optional encrypted recovery is separate and requires its code. End session leaves that copy locked. Keep codes private. Appearance preferences are saved separately and remain after ending.</p><p>Browser clearing or storage limits can remove local work. Keep exported backups. Downloaded files remain after End session.</p>`));
-if('launchQueue'in window)window.launchQueue.setConsumer(params=>{if(templateMode){toast('Finish editing the template before opening a file.');return}workspaceHome?.close();const id=state.id;return consumeLaunchFiles(params,file=>/\.pdf$/i.test(file.name)?showDocumentTool('pdf',file):importFile(file),toast,()=>state.id===id)});wireDeviceFeatures();handleShortcut();action('focus',toggleFocus);action('closeDialog',close);$('dialog').addEventListener('close',()=>{if(!$('dialog').open){stopReading();cleanupDesignEditor()}});$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))close()});addEventListener('resize',layout);addEventListener('beforeunload',e=>{if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(closeInspectorOnEscape(e,{open:!$('inspector').hidden,dialogOpen:!!document.querySelector('dialog[open]'),onClose:closeInspector}))return;if(exitFocusOnEscape(e,{focused:document.body.classList.contains('focus'),dialogOpen:!!document.querySelector('dialog[open]'),onExit:()=>toggleFocus(false)}))return;if(e.defaultPrevented)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&!document.querySelector('dialog[open]')){e.preventDefault();showPagePreview()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showCommands()}if((e.ctrlKey||e.metaKey)&&e.key==='f'&&!document.querySelector('dialog[open]')){e.preventDefault();showFind()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveWorkspaceNow()}if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(document.body.classList.contains('show-library'))sidebar.closeMobile(true)}});}
-async function endSessionNow(){if(committingRestore){toast(restoreBusy);return}if(templateMode)return;dismissReader();if(deviceEnding)return;clearTimeout(deviceTimer);deviceEnding=true;workspaceEpoch++;
+if('launchQueue'in window)window.launchQueue.setConsumer(params=>{if(deviceEnding){toast('Finish workspace cleanup before opening a file.');return}if(templateMode){toast('Finish editing the template before opening a file.');return}workspaceHome?.close();const id=state.id;return consumeLaunchFiles(params,file=>/\.pdf$/i.test(file.name)?showDocumentTool('pdf',file):importFile(file),toast,()=>state.id===id)});wireDeviceFeatures();handleShortcut();action('focus',toggleFocus);action('closeDialog',close);$('dialog').addEventListener('close',()=>{if(!$('dialog').open){stopReading();cleanupDesignEditor()}});$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))close()});addEventListener('resize',layout);addEventListener('beforeunload',e=>{if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(closeInspectorOnEscape(e,{open:!$('inspector').hidden,dialogOpen:!!document.querySelector('dialog[open]'),onClose:closeInspector}))return;if(exitFocusOnEscape(e,{focused:document.body.classList.contains('focus'),dialogOpen:!!document.querySelector('dialog[open]'),onExit:()=>toggleFocus(false)}))return;if(e.defaultPrevented)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&!document.querySelector('dialog[open]')){e.preventDefault();showPagePreview()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showCommands()}if((e.ctrlKey||e.metaKey)&&e.key==='f'&&!document.querySelector('dialog[open]')){e.preventDefault();showFind()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveWorkspaceNow()}if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(document.body.classList.contains('show-library'))sidebar.closeMobile(true)}});}
+async function endSessionNow(){
+ if(deviceEnding)return;
+ const dialog=$('dialog'),hold=e=>e.preventDefault();
+ dialog.inert=true;dialog.addEventListener('cancel',hold);
+ try{
+  const valid=workspaceGuard();
+  await withRestoreLock(navigator.locks,state.id,()=>valid()&&removeCurrentWorkspace(),()=>{
+   toast('Another tab is restoring this workspace. Wait for it to finish.');
+  });
+ }finally{dialog.inert=false;dialog.removeEventListener('cancel',hold)}
+}
+async function removeCurrentWorkspace(){if(committingRestore){toast(restoreBusy);return}if(templateMode)return;dismissReader();if(deviceEnding)return;clearTimeout(deviceTimer);deviceEnding=true;workspaceEpoch++;
  const owner=state,writer=deviceWriter;
  const report=message=>{
   deviceEnding=false;deviceError=message;renderSaveStatus();
@@ -629,21 +671,35 @@ async function endSessionNow(){if(committingRestore){toast(restoreBusy);return}i
  };
  try{
   if(!writer)throw Error('Device storage is unavailable.');
-  // End session and Settings must both check ownership before touching the
-  // independent tool stores. DeviceWriter.end checks the revision again at commit.
+  if(!navigator.locks)return report('Close other tabs and use a secure browser with Web Locks to remove this workspace. Nothing was removed.');
   await writer.tail.catch(()=>{});
   const record=await deviceDatabase.get(owner.id);
   if(state!==owner||deviceWriter!==writer||record?.ended||(record?.revision??0)!==writer.revision){
    return report('Workspace changed. Nothing was removed. Export your changes, then reload and review the current copy.');
   }
-  await toolStore().end(owner.id);
-  await ocrDraftStore().end(owner.id);
-  await writer.end(owner.id);
-  sessionStorage.removeItem(KEY);
+  const result=await deviceDatabase.removal.remove(navigator.locks,owner.id,writer.revision,
+   ()=>state===owner&&deviceWriter===writer&&deviceEnding);
+  if(result==='cancelled')return report('Removal cancelled. Nothing was removed. Export your changes and reload to check the saved copy.');
+  writer.ended=true;
+  stopRecovery();forgetToolDrafts(owner.id);
+  deviceDirty=false;deviceError='';dirty=false;
+  try{
+   // Keep a pointer to the ended ID during retry, never the old plaintext
+   // or a different workspace selected by recency.
+   if(result==='incomplete')sessionStorage.setItem(KEY,JSON.stringify({format:'slate-forge-device-pointer',version:1,id:owner.id}));
+   else sessionStorage.removeItem(KEY);
+  }catch{
+   cleanupNotice('Device documents were removed. Tab cleanup failed. Close this tab before sharing this browser.',true);
+   return;
+  }
+  if(result==='incomplete'){
+   cleanupNotice('Device documents were removed but PDF or scan cleanup is incomplete. Close other tabs and retry before sharing this browser.',true);
+   return;
+  }
  }catch{
-  return report('Could not confirm complete removal. Export your changes and review saved data before sharing the browser.');
+  return report('Could not confirm complete removal. Reload to check cleanup before sharing this browser.');
  }
- stopRecovery();clearSessionUI();$('search').value='';editor.destroy();editor=null;state=fresh();deviceWriter=new DeviceWriter(deviceDatabase);deviceEnding=false;deviceDirty=false;deviceError='';toolsError='';let d=blank();state.docs=[d];state.active=d.id;close();loading=true;mountEditor();$('title').value=d.title;loading=false;layout();stats();renderList();save();workspaceHome?.open();toast('Session ended. Its device copy was removed; encrypted recovery remains locked.')}
+ clearSessionUI();$('search').value='';editor.destroy();editor=null;state=fresh();deviceWriter=new DeviceWriter(deviceDatabase);deviceEnding=false;deviceDirty=false;deviceError='';toolsError='';let d=blank();state.docs=[d];state.active=d.id;close();loading=true;mountEditor();$('title').value=d.title;loading=false;layout();stats();renderList();save();workspaceHome?.open();toast('Session ended. Its device copy was removed; encrypted recovery remains locked.')}
 function showHistory(){let history=current().history;modal('Version history','<p>Snapshots are kept in this session, up to 12 per document. Restoring replaces the current content.</p>'+history.map((h,i)=>`<button class="wide" data-restore="${i}">${esc(h.title||'Untitled document')}<small>${new Date(h.at).toLocaleString()}</small></button>`).reverse().join(''));for(let b of document.querySelectorAll('[data-restore]'))b.onclick=()=>{let snapshot=history[Number(b.dataset.restore)];close();checkpoint();editor.commands.setContent(snapshot.content);$('title').value=snapshot.title;if(snapshot.layout){current().layout=normalizeLayout(snapshot.layout);layout()}update();toast('Version restored.')}}
 let panelSelection,findIndex=0,findSelection=null;
 function clearSessionUI(){dismissReader();objectPanelAnchor='';panelImagePosition=null;toggleFocus(false);metricsCache=null;outlineSignature='';for(let url of downloadURLs)URL.revokeObjectURL(url);downloadURLs=[];$('downloadResult')?.remove();if($('findbar'))$('findbar').hidden=true;for(let id of ['findQuery','replaceQuery'])if($(id))$(id).value='';if($('findCount'))$('findCount').textContent='Type to search';if($('inspector'))$('inspector').hidden=true;if($('panelBody'))$('panelBody').replaceChildren();if($('contextbar'))$('contextbar').hidden=true;findIndex=0}
@@ -956,7 +1012,7 @@ function mountClearData(body){
     }else{
      await flushDeviceSave();await flushRecovery();
      if(!valid()||deviceError||deviceDirty||!deviceWriter)throw Error('Resolve pending saves first.');
-     await endSessionNow();
+     await removeCurrentWorkspace();
      if(deviceError)status.textContent=deviceError;
     }
    },()=>{status.textContent='Another tab is restoring this workspace.'});
