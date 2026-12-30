@@ -66,6 +66,17 @@ import {createRecoveryCode,parseRecoveryCode,openWorkspace,recoveryStore,Recover
 import {moveImageTo,dropImage} from './src/image-movement.mjs';
 let applyingRedactions=false;
 const appearance=initAppearance();
+appearance.resetEditorOptions=()=>{
+ spelling=true;
+ if(editor)editor.view.dom.spellcheck=true;
+ $('librarySort').selectedIndex=0;$('libraryScope').selectedIndex=0;
+ renderList();
+ try{
+  localStorage.removeItem('slate-forge.spellcheck');
+  localStorage.removeItem('slate-forge.library-view');
+  return true;
+ }catch{return false}
+};
 const sidebar=initSidebar();
 let pageNavigation=null;
 function ribbonPressed(action){if(action==='pagedEditing')return pagedEditing;if(action==='continuousEditing')return !pagedEditing;if(action==='focus')return document.body.classList.contains('focus');if(action==='zoomFit')return screenZoom?.preference.mode==='fit';if(action==='zoomReset')return screenZoom?.preference.mode==='manual'&&screenZoom.preference.percent===100}

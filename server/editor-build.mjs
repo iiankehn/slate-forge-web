@@ -156,7 +156,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    ["toast('Workspace saved on this device.')","toast('Workspace saved on server.')"],
    ['onSave:()=>{if(state.id===sessionId)scheduleRecovery()}','onSave:()=>{if(state.id===sessionId)save()}'],
    [' switch(category){',` if(['deviceStorage','recovery','offlineTools','appStatus','installApp'].includes(category)){
-  host.settings(body);return ()=>controller.abort();
+  host.settings(body,category);return ()=>controller.abort();
  }
  switch(category){`],
    ['workspaceHome.start({direct:!!launchAction(location.search)})','workspaceHome.start({direct:true})'],

@@ -101,13 +101,49 @@ async function enter(){
      status.title=button.title;
      document.title=caption+' · Slate Forge Server';
     },
-    settings(body){
+    settings(body,category){
      body.replaceChildren();
      const info=document.createElement('p');
      info.textContent=caption+' · '+profile.name+'. Changes sync to Forge Server. Encrypted drafts are kept in this browser until saved. Reopen the same document or library after signing in to recover a draft. Offline launch is unavailable.';
      const close=document.createElement('button');
      close.textContent=closeLabel;close.onclick=()=>host.close();
      body.append(info,close);
+     if(shared||embedded||category!=='deviceStorage')return;
+     const details=document.createElement('details');
+     details.innerHTML=`<summary>Clear my data</summary>
+      <p>Remove all documents, history, trash, templates, snippets, PDFs and scans in your private Server library and its draft here. Your account, settings, Studio documents, other accounts and independent backups stay intact. Other devices can retain separate drafts. This cannot be undone.</p>
+      <label><span></span><input autocomplete="off"></label>
+      <button class="danger" type="button">Clear private Server library</button>
+      <p role="status"></p>`;
+     const phrase='CLEAR '+profile.name;
+     details.querySelector('span').textContent='Type '+phrase+' to confirm';
+     const report=details.querySelector('[role=status]');
+     const input=details.querySelector('input');
+     details.querySelector('button').onclick=async()=>{
+      if(closing||!hooks)return;
+      if(input.value!==phrase){report.textContent='Type the confirmation exactly.';input.focus();return}
+      if(hooks.pending()||hooks.unstaged()||draft||offline||blocked||paused||uncertain){
+       report.textContent='Resolve pending saves and reconnect first.';return;
+      }
+      closing=true;
+      const home=document.getElementById('workspaceHome'),hold=e=>e.preventDefault();
+      home.addEventListener('cancel',hold);home.inert=true;
+      try{
+       await request('clearPrivate',{confirmation:input.value});
+      }catch(error){
+       if(!error.status||error.status>=500&&error.status!==507){
+        host.canLeave=true;leave('Clear was not confirmed. Reopen your private library to check its state.');return;
+       }
+       closing=false;home.inert=false;home.removeEventListener('cancel',hold);
+       report.textContent=fail(error);return;
+      }
+      host.canLeave=true;
+      let result='Private Server library cleared.';
+      try{await storage.clear()}catch{result+=' Browser draft cleanup could not be confirmed.'}
+      sessionStorage.removeItem(key);
+      leave(result);
+     };
+     body.append(details);
     },
     async authorizeExport(){
      await request('authorizeExport');

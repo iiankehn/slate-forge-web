@@ -458,3 +458,44 @@ test('SQLITE_FULL and read-only faults preserve the acknowledged manuscript and 
  assert.throws(retry,{status:409});
  assert.equal(read().receipt,next);
 });
+
+test('private clear requires fresh direct ownership, exact confirmation and current lease and revision',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'forge-clear-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ t.mock.timers.enable({apis:['Date'],now:Date.now()});
+ const c=config({DATA:dir,ORIGIN:'https://forge.example',INSTALLATION:token()});
+ const seed=initialize(c),store=connect(c);
+ t.after(()=>store.db.close());
+ let free=50;
+ const call=service({...store,space:()=>free});
+ function enroll(name,invite){
+  const password=token(),setup=call('setup',{name,password,invite});
+  const otp=new TOTP({secret:setup.secret});
+  call('confirm',{savedCode:setup.codes[0],code:otp.generate()},setup.cookie);
+  t.mock.timers.tick(31000);
+  return call('login',{name,password,code:otp.generate()}).cookie;
+ }
+ const admin=enroll('steward',seed),name='writer';
+ const user=enroll(name,call('invite',{name},admin).invite);
+ const studio=call('studioCreate',{title:'keep'},user).id;
+ const open=id=>{const {base,lease,receipt:version}=call('open',{id,name},user);return {base,lease,version,id,confirmation:'CLEAR writer'}};
+ const wrong=open(studio),current=open('private-writer');
+ const body=JSON.stringify({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'My draft'}]}]});
+ call('save',{...current,receipt:'saved',body},user);
+ const scoped={...current,base:1,version:'saved'};
+ const clear=(value,actor=user)=>call('clearPrivate',value,actor);
+ const others=()=>store.all("SELECT * FROM docs WHERE id!='private-writer' ORDER BY id");
+ const keep=others();
+ assert.throws(()=>clear(wrong),{status:403});
+ assert.throws(()=>clear(scoped,admin),{status:403});
+ assert.throws(()=>clear(current),{status:409});
+ assert.throws(()=>clear({...scoped,confirmation:''}),{status:400});
+ free=5;assert.throws(()=>clear(scoped),{status:507});free=50;
+ assert.equal(store.get("SELECT body FROM docs WHERE id='private-writer'").body,body);
+ assert.equal(clear(scoped).base,2);
+ assert.throws(()=>call('save',{...scoped,receipt:'stale',body},user),{status:423});
+ assert.deepEqual(others(),keep);
+ assert.equal(store.get("SELECT body FROM docs WHERE id='private-writer'").body,blank);
+ t.mock.timers.tick(301000);
+ assert.throws(()=>clear(open('private-writer')),{status:403});
+});

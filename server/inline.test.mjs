@@ -64,6 +64,7 @@ test('delegated private lease enforces read, export, revocation and expiry',t=>{
  assert.throws(()=>call('serverDiagnostics',{},first),{status:403});
  const {base,lease,receipt:version}=call('open',{id,name},first);
  assert.throws(()=>call('open',{id,name},owner),{status:423});
+ assert.throws(()=>call('clearPrivate',{id,lease,base,version,confirmation:'CLEAR '+name},first),{status:403});
  store.run('UPDATE settings SET allowExport=0');
  assert.throws(()=>call('authorizeExport',{id,lease,base,version},first),{status:403});
  call('disconnect',{},first);
