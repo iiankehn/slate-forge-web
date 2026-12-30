@@ -31,3 +31,30 @@ export async function clearFixture(page,name){
  await doc.fill('New library after reset');
  await expect(page.locator('#saveState')).toContainText('revision 3');
 }
+
+// Use a disposable, full private library with a home document already saved.
+export async function checkTextImport(page,account){
+ assert.equal(new URL(page.url()).hostname,'localhost');
+ const open=async()=>{
+  await page.locator('#backstageToggle').click();
+  await page.locator('[data-home-action=import]').first().click();
+  await page.locator('#nativeFileInput').setInputFiles({
+   name:'Notes.txt',mimeType:'text/plain',buffer:Buffer.from('First\rSecond\r\nThird\nFourth')
+  });
+ };
+ await expect(page.locator('#docCount')).toHaveText('200');
+ await open();
+ await expect(page.locator('#toast')).toContainText('holds up to 200');
+ await expect(page.locator('#docCount')).toHaveText('200');
+ await clearFixture(page,account);
+ await open();
+ const check=async()=>{
+  await expect(page.locator('#title')).toHaveValue('Notes');
+  await expect(page.locator('#document-content p')).toHaveText(['First','Second','Third','Fourth']);
+  await expect(page.locator('#docCount')).toHaveText('2');
+ };
+ await check();
+ await expect(page.locator('#saveState')).toContainText(/revision [4-9]/);
+ await page.reload();
+ await check();
+}
