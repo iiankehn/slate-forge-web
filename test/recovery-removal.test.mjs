@@ -33,3 +33,14 @@ test('a revision acknowledged while proving ownership is preserved',async()=>{
  await assert.rejects(store.remove(code),/changed/);
  assert.equal((await openWorkspace(await read(prior.id),code)).id,'later');
 });
+
+import {deviceStore,DeviceWriter} from '../src/device-storage.mjs';
+test('an ordinary clear cannot tombstone a workspace changed after confirmation',async()=>{
+ const store=deviceStore(new IDBFactory()),first=new DeviceWriter(store);
+ const state={id:'one',docs:[]};
+ await first.save(state);
+ const stale=new DeviceWriter(store,1);
+ await first.save({...state,docs:[{id:'recent'}]});
+ await assert.rejects(stale.end('one'),/remove/);
+ assert.equal((await store.get('one')).state.docs[0].id,'recent');
+});

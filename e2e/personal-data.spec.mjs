@@ -1,6 +1,11 @@
 import {test,expect} from '@playwright/test';
 test('Reset settings, recovery deletion and ordinary workspace removal are separate',async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('slate-forge.onboarding.v1','1'));
+ await page.addInitScript(()=>{
+  if(localStorage.getItem('slate-forge.onboarding.v1'))return;
+  localStorage.setItem('slate-forge.onboarding.v1','1');
+  localStorage.setItem('slate-forge.editor-zoom',JSON.stringify({mode:'manual',percent:125}));
+  localStorage.setItem('slate-forge.ribbon-preferences',JSON.stringify({compact:true,collapsed:true}));
+ });
  await page.goto('./');
  const button=name=>page.getByRole('button',{name,exact:true});
  const category=async id=>{
@@ -16,6 +21,8 @@ test('Reset settings, recovery deletion and ordinary workspace removal are separ
  await page.locator('#uiTheme').selectOption('dark');
  await page.getByText('Reset settings',{exact:true}).click();
  await button('Restore default settings').click();
+ await expect(page.locator('#zoomLabel')).toHaveText('100%');
+ await expect(page.locator('.ribbon-compact,.ribbon-collapsed')).toHaveCount(0);
  await expect(page.locator('#uiTheme')).toHaveValue('system');
  await expect(page.locator('#settingsRibbonMode')).toHaveValue('essentials');
  await expect(page.locator('#document-content')).toHaveText('Synthetic personal draft');

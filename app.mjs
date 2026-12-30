@@ -71,9 +71,13 @@ const appearance=initAppearance();
 appearance.resetEditorOptions=()=>{
  spelling=true;
  if(editor)editor.view.dom.spellcheck=true;
+ menus.resetDisplay();
+ screenZoom?.setManual(100);
  $('librarySort').selectedIndex=0;$('libraryScope').selectedIndex=0;
  renderList();
  try{
+  localStorage.removeItem('slate-forge.ribbon-preferences');
+  localStorage.removeItem('slate-forge.editor-zoom');
   localStorage.removeItem('slate-forge.spellcheck');
   localStorage.removeItem('slate-forge.library-view');
   return true;
@@ -878,7 +882,7 @@ function mountClearData(body){
  <button type="button" class="danger" data-clear-local>Clear current workspace only</button>
  <p>Encrypted recovery copies remain locked. To remove one separately, enter its private code. This also removes access to that copy from any other workspace using it here.</p>
  <label>Recovery code<input data-remove-code type="password" autocomplete="off"></label>
- <label><input type="checkbox" data-confirm-code> Permanently remove this encrypted copy</label>
+ <label class="check"><input type="checkbox" data-confirm-code> Permanently remove this encrypted copy</label>
  <button type="button" class="danger" data-clear-code>Delete recovery copy only</button>
  <p role="status"></p>`;
  body.append(scope);
