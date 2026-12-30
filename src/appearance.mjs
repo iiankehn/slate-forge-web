@@ -74,6 +74,14 @@ export function initAppearance(){const media=matchMedia('(prefers-color-scheme: 
   document.body.dataset.uiTheme=theme;document.body.dataset.themePreference=preference;document.body.dataset.darkPage=String(darkPage&&theme==='dark');for(const [name,value] of Object.entries({'--accent':colors.accent,'--accent-contrast':colors.contrast,'--chosen-accent':preset.fixed||accent}))document.body.style.setProperty(name,value);applyThemeChrome(document,theme,accent);document.body.dataset.uiPalette=preference;for(const name of ['bg','surface','panel','ink','muted','line','hover','selected']){if(palette?.[name])document.body.style.setProperty('--'+name,palette[name]);else document.body.style.removeProperty('--'+name)}if(palette){document.documentElement.style.backgroundColor=palette.surface;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',palette.surface)}for(const sync of subscribers)sync()}
  function persist(){saved=true;try{localStorage.setItem('document-studio.appearance',preference);localStorage.setItem('document-studio.preferences',JSON.stringify({accent,darkPage,...(base===DEFAULT_BASE?{}:{themeBase:base})}))}catch{saved=false}apply();return saved&&viewSaved&&ribbonSaved}
  media.addEventListener('change',apply);apply();return {get:()=>preference,getBase:()=>base,setBase(value){base=normalizeAccent(value);if(THEME_PRESETS[preference].group!=='Custom')preference=resolveUITheme(preference,media.matches)==='dark'?'customDark':'customLight';return persist()},options:()=>({accent,darkPage,saved:saved&&viewSaved&&ribbonSaved,defaultView,ribbonMode}),
+ reset(){
+  preference='system';base=DEFAULT_BASE;accent='#286453';darkPage=false;
+  const ribbon=this.personalRibbon?.change('reset')??true;
+  this.setDefaultView('continuous');
+  this.setRibbonMode('essentials');
+  const extra=this.resetEditorOptions?.()??true;
+  return persist()&&ribbon&&extra;
+ },
  subscribe(sync){subscribers.add(sync);return ()=>subscribers.delete(sync)},
  setRibbonMode(value){
   ribbonMode=normalizeRibbonMode(value);

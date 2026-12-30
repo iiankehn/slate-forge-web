@@ -67,6 +67,17 @@ import {createRecoveryCode,parseRecoveryCode,openWorkspace,recoveryStore,Recover
 import {moveImageTo,dropImage} from './src/image-movement.mjs';
 let applyingRedactions=false;
 const appearance=initAppearance();
+appearance.resetEditorOptions=()=>{
+ spelling=true;
+ if(editor)editor.view.dom.spellcheck=true;
+ $('librarySort').selectedIndex=0;$('libraryScope').selectedIndex=0;
+ renderList();
+ try{
+  localStorage.removeItem('slate-forge.spellcheck');
+  localStorage.removeItem('slate-forge.library-view');
+  return true;
+ }catch{return false}
+};
 const sidebar=initSidebar();
 let pageNavigation=null;
 function ribbonPressed(action){if(action==='pagedEditing')return pagedEditing;if(action==='continuousEditing')return !pagedEditing;if(action==='focus')return document.body.classList.contains('focus');if(action==='zoomFit')return screenZoom?.preference.mode==='fit';if(action==='zoomReset')return screenZoom?.preference.mode==='manual'&&screenZoom.preference.percent===100}
@@ -833,6 +844,60 @@ function scheduleDeviceSave(){if(deviceEnding)return;if(!deviceWriter){deviceErr
 async function flushDeviceSave(){if(templateWrite)await templateWrite;clearTimeout(deviceTimer);if(deviceEnding||!deviceDirty)return;if(!deviceWriter)throw Error(deviceError||'Device storage is unavailable.');return deviceSaveDrain.flush()}
 
 async function saveWorkspaceNow(){if(templateMode)return saveEditedTemplate();try{checkpoint();save();await flushDeviceSave();await flushRecovery();if(dirty||deviceDirty||deviceError||recoveryDirty||toolsPending||toolsError)throw Error(toolsError||deviceError||'Some changes still need saving. Check App status or export a backup.');toast('Workspace saved on this device.')}catch(error){toast(error.message)}}
+function mountClearData(body){
+ const scope=document.createElement('details'),active=workspaceGuard();
+ scope.innerHTML=`<summary>Clear my data</summary>
+ <p>Only this browser. Clear the current workspace to remove its documents, history, trash, templates, snippets, PDFs and scans. Other workspaces, Server data, downloaded backups and settings remain. This cannot be undone. Close other tabs first.</p>
+ <label>Type CLEAR to remove this workspace<input autocomplete="off" data-confirm-local></label>
+ <button type="button" class="danger" data-clear-local>Clear current workspace only</button>
+ <p>Encrypted recovery copies remain locked. To remove one separately, enter its private code. This also removes access to that copy from any other workspace using it here.</p>
+ <label>Recovery code<input data-remove-code type="password" autocomplete="off"></label>
+ <label><input type="checkbox" data-confirm-code> Permanently remove this encrypted copy</label>
+ <button type="button" class="danger" data-clear-code>Delete recovery copy only</button>
+ <p role="status"></p>`;
+ body.append(scope);
+ const field=key=>scope.querySelector('[data-'+key+']');
+ const status=scope.querySelector('[role=status]');
+ const valid=()=>active()&&scope.isConnected&&$('workspaceHome').open&&!templateMode;
+ async function clear(recovery){
+  if(!valid()||committingRestore||toolsPending||templateWrite){status.textContent='Finish pending saves first.';return}
+  if(recovery?!field('confirm-code').checked:field('confirm-local').value!=='CLEAR'){
+   status.textContent=recovery?'Confirm removal of the encrypted copy.':'Type CLEAR first.';return;
+  }
+  try{
+   if(interruptedRestore(localStorage,state.id)){status.textContent='Review the interrupted restore first.';return}
+  }catch{status.textContent='Unable to check restore status. Nothing was removed.';return}
+  const code=field('remove-code').value.trim();
+  const home=$('workspaceHome'),hold=e=>e.preventDefault();
+  home.addEventListener('cancel',hold);home.inert=true;
+  try{
+   await withRestoreLock(navigator.locks,state.id,async()=>{
+    if(!valid())return;
+    if(recovery){
+     const {id}=parseRecoveryCode(code);
+     if(id===state.recoveryId){await flushRecovery();await recoveryWriter?.tail}
+     if(!valid())return;
+     await recoveryStore().remove(code);
+     if(active()&&id===state.recoveryId){stopRecovery();state.recoveryId=null;save()}
+     field('remove-code').value='';field('confirm-code').checked=false;
+     status.textContent='Encrypted copy removed. Ordinary documents were kept.';
+    }else{
+     await flushDeviceSave();await flushRecovery();
+     if(!valid()||deviceError||deviceDirty||!deviceWriter)throw Error('Resolve pending saves first.');
+     // A stale tab must never clear a later acknowledged copy.
+     const currentRecord=await deviceDatabase.get(state.id);
+     if(!valid()||currentRecord?.ended||currentRecord?.revision!==deviceWriter.revision)
+      throw Error('Workspace changed. Reload and review the current copy first.');
+     await endSessionNow();
+     if(deviceError)status.textContent='Removal may be incomplete. '+deviceError;
+    }
+   },()=>{status.textContent='Another tab is restoring this workspace.'});
+  }catch(error){status.textContent=error.message||'Removal could not be verified.'}
+  finally{home.inert=false;home.removeEventListener('cancel',hold)}
+ }
+ field('clear-local').onclick=()=>clear(false);
+ field('clear-code').onclick=()=>clear(true);
+}
 function renderDeviceStorage(body,notify){body.innerHTML=('<p>Documents save automatically on this browser, even with encrypted recovery off. Each workspace has a random local token, not a hardware device ID. No app account is required. Closing and reopening restores saved work. Anyone using this browser profile can open ordinary saved documents. Use End session to remove this workspace on shared devices.</p><button class="wide" id="saveDeviceNow">Save on device now</button><button class="wide primary" id="requestDevicePersistence">Allow persistent device storage</button><p id="persistenceStatus" role="status">Checking storage permission…</p><p>The browser may show a permission prompt or decide automatically. If permission is declined, saving still works but the browser may evict data. Clearing site data removes saved work regardless of permission. Keep exported backups.</p><h3>Workspace capacity</h3><p id="workspaceCapacity"></p><p id="storageCapacityEstimate" role="status">Checking available storage…</p><button id="refreshStorageCapacity" class="wide">Refresh capacity</button><h3>Saved workspaces on this browser</h3><div id="savedWorkspaces">Loading…</div>');const workspaceId=state.id;async function refreshCapacity(){if(workspaceId!==state.id)return;const stats=workspaceUsage(state);$('workspaceCapacity').textContent=`${stats.documents} of ${stats.documentLimit} documents · ${stats.deleted} deleted · ${stats.historyEntries} history entries · ${(stats.bytes/1048576).toFixed(1)} MB of text, embedded images and history.`+(tabCache.reduced?' Tab cache is reduced; committed work reopens from device storage.':'');const output=$('storageCapacityEstimate');try{const estimate=formatStorageEstimate(await navigator.storage?.estimate?.());if(!output.isConnected||workspaceId!==state.id)return;output.textContent=estimate?`${estimate.usedMB} MB used of approximately ${estimate.quotaMB} MB for this site (${estimate.percent}%). `+(estimate.nearLimit?'Storage is nearly full. Export backups and remove unused files or workspaces.':'This includes offline components and saved document tools. Browser capacity can change.'):'The browser does not provide a storage-capacity estimate.'}catch{if(output.isConnected)output.textContent='Storage capacity could not be checked.'}}action('refreshStorageCapacity',refreshCapacity);refreshCapacity();const output=$('persistenceStatus');navigator.storage?.persisted?.().then(granted=>{if(output.isConnected)output.textContent=granted?'Persistent storage is allowed.':'Persistent storage has not been granted.'}).catch(()=>{if(output.isConnected)output.textContent='Permission status is unavailable.'});if(!navigator.storage?.persist)output.textContent='Persistent storage permission is unavailable in this browser context.';action('saveDeviceNow',async()=>{try{deviceDirty=true;await flushDeviceSave();notify('Workspace saved on this device.')}catch(error){notify(error.message)}});action('requestDevicePersistence',async()=>{const result=await requestPersistence(navigator.storage);if(output.isConnected)output.textContent={granted:'Persistent storage allowed. Manual clearing still removes saved work.',denied:'The browser did not grant persistent storage. Device saving remains available.',unavailable:'Persistent storage permission is unavailable.'}[result]});const list=$('savedWorkspaces');deviceDatabase?.summaries().then(records=>{if(!list.isConnected)return;list.replaceChildren();for(const record of records){const button=document.createElement('button');button.className='wide';const titles=record.titles;button.textContent=titles.slice(0,2).join(' · ')+(record.documentCount>2?' +'+(record.documentCount-2):'');button.setAttribute('aria-label','Open workspace: '+button.textContent);button.disabled=record.id===state.id;button.onclick=()=>openDeviceWorkspace(record.id,notify);const small=document.createElement('small');small.textContent=record.id===state.id?'Current workspace':new Date(record.updated).toLocaleString();button.append(small);list.append(button)}if(!records.length)list.textContent='No saved workspaces yet.'}).catch(()=>{if(list.isConnected)list.textContent='Saved workspaces could not be read.'});if(!deviceDatabase)list.textContent='Device storage is unavailable.'}
 async function workspaceIsOpen(id){if(!('BroadcastChannel'in window))return false;const probe=new BroadcastChannel('document-studio-tabs-v1'),token=uuid();let owned=false;probe.onmessage=e=>{if(e.data.kind==='owned'&&e.data.token===token)owned=true};probe.postMessage({kind:'probe',id,token});await new Promise(resolve=>setTimeout(resolve,250));probe.close();return owned}
 async function openDeviceWorkspace(id,notify){if(committingRestore){notify(restoreBusy);return}const sessionId=state.id,token=dialogVersion;try{await flushDeviceSave();await flushRecovery();const record=await deviceDatabase.get(id);if(!record?.state||record.ended)throw Error('This workspace is no longer available.');if(await workspaceIsOpen(id))throw Error('This workspace is open in another tab. Use that tab or close it first.');if(sessionId!==state.id||token!==dialogVersion||!$('workspaceHome').open)return;if(committingRestore){notify(restoreBusy);return}stopRecovery();clearSessionUI();state=record.state;toolsError=hasToolDrafts(state.id)?'Unsaved PDF edits remain in this tab. Export a complete backup before closing.':'';deviceWriter=new DeviceWriter(deviceDatabase,record.revision);deviceDirty=false;deviceError='';workspaceHome.close();openDoc(state.active);if(state.recoveryId)recoveryStatus('Recovery locked — unlock to resume');toast('Saved workspace opened.');reportInterruptedRestore()}catch(error){notify(error.message)}}
@@ -859,7 +924,7 @@ function renderSettings(category,body,select){
  const notify=message=>{if(!signal.aborted&&feedback.isConnected)feedback.textContent=message};
  const showBackups=()=>workspaceHome.open('Session');
  switch(category){
-  case 'deviceStorage':renderDeviceStorage(body,notify);break;
+  case 'deviceStorage':renderDeviceStorage(body,notify);mountClearData(body);break;
   case 'recovery':renderRecovery(body,notify);break;
   case 'offlineTools':renderOfflinePreparation(body,controller);break;
   case 'appStatus':renderAppStatus(body,select,showBackups);break;
@@ -902,7 +967,7 @@ function renderRecovery(body,notify){if(!recoveryAvailable()){body.innerHTML=('<
   body.innerHTML='<h3>Save your recovery code</h3><p>Save this code somewhere private before enabling recovery. Anyone with the code can unlock its copy on this browser. We cannot recover a lost code.</p><label for="newRecoveryCode">Recovery code</label><textarea id="newRecoveryCode" readonly></textarea><label class="check"><input type="checkbox" id="savedRecoveryCode"> I have saved this code somewhere private</label><button id="confirmRecovery" class="primary">Enable encrypted recovery</button><button id="cancelRecovery">Cancel</button>';
   action('cancelRecovery',()=>openSettings('recovery'));
   $('newRecoveryCode').value=code;$('newRecoveryCode').focus();
-  action('confirmRecovery',async()=>{if(committingRestore){notify(restoreBusy);return}if(!$('savedRecoveryCode').checked){notify('Save the recovery code and tick the checkbox first.');return}let sessionId=state.id,token=dialogVersion;const button=$('confirmRecovery');button.disabled=true;try{let writer=completeRecoveryWriter(code,0);await writer.save(state);if(sessionId!==state.id||token!==dialogVersion||!button.isConnected)return;recoveryWriter=writer;state.recoveryId=parseRecoveryCode(code).id;recoveryLastSaved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});recoveryStatus('Recovery enabled');scheduleRecovery();openSettings('recovery');$('settingsFeedback').textContent='Encrypted recovery enabled. Keep your code safe.'}catch(error){notify('Recovery could not be enabled: '+error.message);if(button.isConnected)button.disabled=false}})});
+  action('confirmRecovery',async()=>{if(committingRestore){notify(restoreBusy);return}if(!$('savedRecoveryCode').checked){notify('Save the recovery code and tick the checkbox first.');return}let sessionId=state.id,token=dialogVersion;const button=$('confirmRecovery');button.disabled=true;try{let writer=completeRecoveryWriter(code,0);await writer.save(state);if(sessionId!==state.id||token!==dialogVersion||!button.isConnected)return;recoveryWriter=writer;state.recoveryId=parseRecoveryCode(code).id;recoveryLastSaved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});recoveryStatus('Recovery enabled');save();openSettings('recovery');$('settingsFeedback').textContent='Encrypted recovery enabled. Keep your code safe.'}catch(error){notify('Recovery could not be enabled: '+error.message);if(button.isConnected)button.disabled=false}})});
  async function openSavedRecovery(resume=false){
   if(committingRestore){notify(restoreBusy);return}
   if(!resume&&!$('replaceRecoveryWorkspace').checked){notify('Confirm replacing this tab’s workspace first.');return}

@@ -76,8 +76,16 @@ export function mountAppearance(host,model,{setup=false}={}){
  </div>
  ${setup?'':more}
  ${!setup&&model.personalRibbon?'<details class="personal-ribbon"></details>':''}
+ ${!setup&&model.reset?'<details><summary>Reset settings</summary><p>Restore the system theme, colors, Essentials ribbon, default editor view, spelling and library view for this browser. Personal ribbon changes will be removed. Documents, accounts, backups and Server policies stay unchanged.</p><button type="button" data-reset-settings>Restore default settings</button></details>':''}
  <p id="${id('appearanceStatus')}" role="status"></p>`;
  if(host.querySelector('.personal-ribbon'))mountPersonalRibbon(host.querySelector('.personal-ribbon'),model.personalRibbon);
+ const reset=host.querySelector('[data-reset-settings]');
+ if(reset)reset.onclick=()=>{
+  const saved=model.reset();
+  const layout=host.querySelector('.personal-ribbon');
+  if(layout)mountPersonalRibbon(layout,model.personalRibbon);
+  get('appearanceStatus').textContent=saved?'Default settings restored.':'Some settings could not be saved in this browser.';
+ };
  const preview=mountInterfacePreview(host.querySelector('[data-interface-preview]'),model);
  const get=key=>host.querySelector('#'+id(key));
  function sync(){
