@@ -14,6 +14,11 @@ test('device reopen is read-only until an edit and a live owner keeps its worksp
  });
  await expect.poll(snapshot).toBeGreaterThan(0);
  const revision=await snapshot();
+ await page.reload();
+ await page.locator('#closeBackstage').click();
+ await expect(page.locator('#document-content')).toHaveText('Reopen inventory');
+ await expect(page.locator('#saveState')).toHaveText('Saved on this device');
+ expect(await snapshot()).toBe(revision);
  await page.evaluate(()=>sessionStorage.removeItem('document-studio.session.v1'));
  await page.reload();
  await page.locator('#closeBackstage').click();
@@ -26,4 +31,19 @@ test('device reopen is read-only until an edit and a live owner keeps its worksp
  await second.close();
  await page.locator('#document-content').fill('Reopen inventory edited');
  await expect.poll(snapshot).toBeGreaterThan(revision);
+ const beforeUnsentEdit=await snapshot();
+ // Simulate a tab copy captured just before the device write, with a tied clock.
+ await page.evaluate(()=>{
+  const key='document-studio.session.v1',state=JSON.parse(sessionStorage.getItem(key));
+  state.docs.find(doc=>doc.id===state.active).title='Retained tab title';
+  sessionStorage.setItem(key,JSON.stringify(state));
+ });
+ await page.reload();
+ await page.locator('#closeBackstage').click();
+ await expect(page.locator('#title')).toHaveValue('Retained tab title');
+ await expect.poll(snapshot).toBeGreaterThan(beforeUnsentEdit);
+ await page.evaluate(()=>sessionStorage.removeItem('document-studio.session.v1'));
+ await page.reload();
+ await page.locator('#closeBackstage').click();
+ await expect(page.locator('#title')).toHaveValue('Retained tab title');
 });

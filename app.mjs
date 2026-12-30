@@ -483,7 +483,9 @@ async function appendBackup(result,valid){
  }});
 }
 
-async function start(){let record=null;try{let raw=sessionStorage.getItem(KEY);state=raw?JSON.parse(raw):null}catch{}
+async function start(){let record=null;
+ let raw=null;
+ try{raw=sessionStorage.getItem(KEY);state=raw?JSON.parse(raw):null}catch{}
  // Start the full ownership check while IndexedDB reads an existing tab.
  const probe=id=>{
   let collision=false;
@@ -505,14 +507,22 @@ if('BroadcastChannel'in window){
 }
 // Reopening an acknowledged device snapshot does not create a new revision.
 // Session-only edits and repaired or new workspaces still need a durable write.
-const fromDevice=record?.state===state&&!!current()&&!!deviceDatabase;
+// A normal reload also has a full tab copy. Equal timestamps alone
+// cannot prove that the latest tab edit reached IndexedDB.
+let matchedTab=false;
+if(raw&&!pointer&&record?.state&&record.state!==state&&record.state.id===state.id&&
+   record.state.modifiedAt===state.modifiedAt&&current()){
+ try{matchedTab=JSON.stringify(record.state)===raw}catch{}
+}
+raw=null;
+const fromDevice=(matchedTab||record?.state===state)&&!!current()&&!!deviceDatabase;
 if(fromDevice&&pointer)tabCache.reduced=true;
 if(!deviceError)deviceWriter=new DeviceWriter(deviceDatabase,record?.revision||0);
 if(!state.docs.length){let d=blank();state.docs.push(d);state.active=d.id}if(!current())state.active=state.docs[0].id;
 mountEditor();
 screenZoom??=new EditorZoom({page:$('page'),workspace:document.querySelector('.workspace'),input:$('zoom'),label:$('zoomLabel'),button:$('fitWidth'),onChange:()=>{pageNavigation?.refresh();menus.refresh()}});
 pageNavigation??=new PageNavigation({root:$('page'),workspace:document.querySelector('.workspace'),button:$('pageNavigator'),onNavigate:navigateEditingPage,onChange:()=>menus.refresh()});
-$('title').value=current().title;$('title').disabled=false;layout();stats();renderList();if(fromDevice)cacheTab();else save();if(state.recoveryId)recoveryStatus('Recovery locked — unlock to resume');setInterval(checkpoint,60000);
+$('title').value=current().title;$('title').disabled=false;layout();stats();renderList();if(matchedTab)renderSaveStatus();else if(fromDevice)cacheTab();else save();if(state.recoveryId)recoveryStatus('Recovery locked — unlock to resume');setInterval(checkpoint,60000);
 function allowCodeBlock(){const range=editor.state.selection;let conflict=false;editor.state.doc.descendants((node,pos)=>{if(!node.isTextblock)return;if(pos>range.to||pos+node.nodeSize<range.from)return false;if(node.attrs.paragraphChange)conflict=true;node.descendants(child=>{if(child.marks?.some(mark=>mark.type.name==='formatChange'))conflict=true});return false});if(conflict)toast('Accept or reject formatting changes in these paragraphs before converting to a code block.');return !conflict}
 for(let b of document.querySelectorAll('[data-command]')){b.onmousedown=e=>e.preventDefault();b.onclick=()=>{let c=editor.chain().focus(),name=b.dataset.command;if(name==='codeBlock'&&!allowCodeBlock())return;let map={codeBlock:'toggleCodeBlock',undo:'undo',redo:'redo',bold:'toggleBold',italic:'toggleItalic',underline:'toggleUnderline',strike:'toggleStrike',highlight:'toggleHighlight',superscript:'toggleSuperscript',subscript:'toggleSubscript',bulletList:'toggleBulletList',orderedList:'toggleOrderedList'};c[map[name]]().run();stats()}}
 $('title').oninput=update;$('search').oninput=renderList;try{const prefs=JSON.parse(localStorage.getItem('slate-forge.library-view')||'{}');for(const [id,key]of [['librarySort','sort'],['libraryScope','scope']])if([...$(id).options].some(option=>option.value===prefs[key]))$(id).value=prefs[key]}catch{}for(const id of ['librarySort','libraryScope'])$(id).onchange=()=>{try{localStorage.setItem('slate-forge.library-view',JSON.stringify({sort:$('librarySort').value,scope:$('libraryScope').value}))}catch{}renderList()};$('block').onchange=e=>{if(e.target.value==='code'&&!allowCodeBlock()){stats();return}let c=editor.chain().focus();e.target.value==='code'?c.setCodeBlock().run():e.target.value==='p'?c.setParagraph().run():c.setHeading({level:Number(e.target.value.slice(1))}).run()};for(const button of document.querySelectorAll('[data-align]')){button.onmousedown=event=>{if(event.button===0)event.preventDefault()};button.onclick=()=>{if(!editor.isActive('codeBlock'))editor.chain().focus().setTextAlign(button.dataset.align).run()}}$('textColor').oninput=e=>editor.chain().focus().setColor(e.target.value).run();$('automaticTextColor').onmousedown=event=>{if(event.button===0)event.preventDefault()};action('automaticTextColor',()=>{if(!editor.isActive('codeBlock')&&hasTextColor(editor))editor.chain().focus().unsetColor().run()});
