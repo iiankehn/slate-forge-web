@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveExportCopy} from '../src/export-picker.mjs';
+import {saveExportCopy,exportDelivery} from '../src/export-picker.mjs';
 for(const stage of ['picker','permission','write','revocation','success']){
  test('Save a copy checks destination lifetime and permissions at '+stage,async()=>{
   const events=[];
@@ -32,3 +32,41 @@ for(const stage of ['picker','permission','write','revocation','success']){
   }
  });
 }
+
+for(const sharing of [false,true]){
+ test((sharing?'Share':'Save')+' rechecks ownership and authorization for each prepared handoff',async()=>{
+  let current=false,checks=0,calls=0,allowed=false,leave=false;
+  const notices=[];
+  const send=exportDelivery(()=>current,async()=>{
+   checks++;
+   if(!allowed)throw Error('unavailable');
+   if(leave)current=false;
+  },message=>notices.push(message));
+  const deliver=()=>calls++;
+  await send(deliver,sharing);
+  assert.equal(checks,0);
+  current=true;
+  await send(deliver,sharing);
+  assert.equal(calls,0);
+  allowed=true;leave=true;
+  await send(deliver,sharing);
+  assert.equal(calls,0);
+  current=true;leave=false;
+  await send(deliver,sharing);
+  assert.equal(calls,1);
+  allowed=false;
+  await send(deliver,sharing);
+  assert.equal(calls,1);
+  assert.equal(checks,4);
+  assert.equal(notices.length,4);
+ });
+}
+test('local sharing begins synchronously and cancellation stays quiet',async()=>{
+ const notices=[];
+ const send=exportDelivery(()=>true,null,message=>notices.push(message));
+ let started=false;
+ const done=send(()=>{started=true;throw new DOMException('Canceled','AbortError')},true);
+ assert(started);
+ await done;
+ assert.deepEqual(notices,[]);
+});

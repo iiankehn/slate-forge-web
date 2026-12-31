@@ -1,4 +1,4 @@
-import {offerExportCopy} from './src/export-picker.mjs';
+import {offerExportCopy,exportDelivery} from './src/export-picker.mjs';
 import {closeHistory} from '@tiptap/pm/history';
 import {mountReader} from './src/read-aloud.mjs';
 import {pageMargin} from './src/page-margins.mjs';
@@ -331,13 +331,46 @@ function showFontSettings(){
 }
 
 function action(id,fn){$(id).onclick=fn}function close(){stopReading();cleanupDesignEditor();dialogVersion++;$('dialog').close()}
-let downloadURLs=[];
-function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type}));downloadURLs.push(url);let panel=$('downloadResult');if(!panel){panel=document.createElement('div');panel.id='downloadResult'}const destination=$('dialog').open?$('dialogBody'):document.querySelector('main');if(panel.parentElement!==destination)destination.append(panel);panel.replaceChildren();let label=document.createElement('p');label.textContent='Your file is ready. Save it before ending this session.';let link=document.createElement('a');link.href=url;link.download=name;link.textContent='Save '+name;link.className='download-link';let dismiss=document.createElement('button');dismiss.textContent='Dismiss';dismiss.onclick=()=>{panel.remove();URL.revokeObjectURL(url)};panel.append(label,link);try{let file=new File([text],name,{type});
- const owner=state,documentId=state.active,generation=dialogVersion;
+async function download(name,text,type){
+ const authorizeDelivery=null;
+ const owner=state,documentId=state.active,generation=dialogVersion,source=current(),content=editor.state.doc;
+ const destination=$('dialog').open?$('dialogBody'):document.querySelector('main');
  const currentExport=()=>owner===state&&documentId===state.active&&!deviceEnding&&dialogVersion===generation&&
-  (destination!==$('dialogBody')||$('dialog').open);
- offerExportCopy(panel,file,label,currentExport);
- if(navigator.canShare?.({files:[file]})){let share=document.createElement('button');share.textContent='Share / Save to Files';share.onclick=async()=>{try{await navigator.share({files:[file],title:name})}catch(error){if(error.name!=='AbortError')toast('Sharing is unavailable. Use the Save link instead.')}};panel.append(share)}}catch{}panel.append(dismiss);link.focus()}
+  current()===source&&editor.state.doc===content&&(destination!==$('dialogBody')||$('dialog').open);
+ if(authorizeDelivery){
+  try{await authorizeDelivery()}catch(error){if(currentExport())toast(error.message);return}
+ }
+ if(!currentExport())return;
+ let panel=$('downloadResult');
+ if(!panel){panel=document.createElement('div');panel.id='downloadResult'}
+ if(panel.parentElement!==destination)destination.append(panel);
+ panel.replaceChildren();
+ const label=document.createElement('p'),link=document.createElement('a'),dismiss=document.createElement('button');
+ label.setAttribute('role','status');
+ label.textContent='Your file is ready. Save it before ending this session.';
+ link.download=name;link.textContent='Save '+name;link.className='download-link';
+ link.setAttribute('role','link');link.tabIndex=0;
+ dismiss.textContent='Dismiss';dismiss.onclick=()=>panel.remove();
+ panel.append(label,link);
+ const file=new File([text],name,{type});
+ const currentPanel=()=>link.isConnected&&currentExport();
+ // Do not publish a reusable blob URL on the prepared panel.
+ const deliver=exportDelivery(currentPanel,authorizeDelivery,message=>{if(link.isConnected)label.textContent=message});
+ link.onclick=()=>deliver(()=>{
+  const anchor=document.createElement('a'),url=URL.createObjectURL(file);
+  anchor.href=url;anchor.download=name;
+  try{anchor.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),60000)}
+ });
+ link.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();link.click()}};
+ offerExportCopy(panel,file,label,currentPanel,authorizeDelivery??undefined);
+ if(navigator.canShare?.({files:[file]})){
+  const share=document.createElement('button');
+  share.textContent='Share / Save to Files';
+  share.onclick=()=>deliver(()=>navigator.share({files:[file],title:name}),true);
+  panel.append(share);
+ }
+ panel.append(dismiss);link.focus();
+}
 
 function filename(){return (current().title||'Untitled document').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,100)||'Document'}
 function plainDocumentText(){const notes=currentReferences().notes;return generateText(finalDocumentJSON(editor.getJSON()),editor.options.extensions)+(notes.length?'\n\nNotes\n'+notes.map(note=>note.number+'. '+note.text).join('\n'):'')}
@@ -416,7 +449,7 @@ if('launchQueue'in window)window.launchQueue.setConsumer(params=>{if(templateMod
 async function endSessionNow(){if(templateMode)return;dismissReader();if(deviceEnding)return;clearTimeout(deviceTimer);deviceEnding=true;try{await toolStore().end(state.id);await ocrDraftStore().end(state.id);if(deviceWriter)await deviceWriter.end(state.id);else if(deviceDatabase)await deviceDatabase.end(state.id);else throw Error('Device storage is unavailable.');sessionStorage.removeItem(KEY)}catch{deviceEnding=false;deviceError='Could not clear saved workspace. Export your changes, then reload or clear this site’s data before sharing the browser.';renderSaveStatus();toast(deviceError);return}stopRecovery();clearSessionUI();$('search').value='';editor.destroy();editor=null;state=fresh();deviceWriter=new DeviceWriter(deviceDatabase);deviceEnding=false;deviceDirty=false;deviceError='';toolsError='';let d=blank();state.docs=[d];state.active=d.id;close();loading=true;mountEditor();$('title').value=d.title;loading=false;layout();stats();renderList();save();workspaceHome?.open();toast('Session ended. Its device copy was removed; encrypted recovery remains locked.')}
 function showHistory(){let history=current().history;modal('Version history','<p>Snapshots are kept in this session, up to 12 per document. Restoring replaces the current content.</p>'+history.map((h,i)=>`<button class="wide" data-restore="${i}">${esc(h.title||'Untitled document')}<small>${new Date(h.at).toLocaleString()}</small></button>`).reverse().join(''));for(let b of document.querySelectorAll('[data-restore]'))b.onclick=()=>{let snapshot=history[Number(b.dataset.restore)];close();checkpoint();editor.commands.setContent(snapshot.content);$('title').value=snapshot.title;if(snapshot.layout){current().layout=normalizeLayout(snapshot.layout);layout()}update();toast('Version restored.')}}
 let panelSelection,findIndex=0,findSelection=null;
-function clearSessionUI(){dismissReader();objectPanelAnchor='';panelImagePosition=null;toggleFocus(false);metricsCache=null;outlineSignature='';for(let url of downloadURLs)URL.revokeObjectURL(url);downloadURLs=[];$('downloadResult')?.remove();if($('findbar'))$('findbar').hidden=true;for(let id of ['findQuery','replaceQuery'])if($(id))$(id).value='';if($('findCount'))$('findCount').textContent='Type to search';if($('inspector'))$('inspector').hidden=true;if($('panelBody'))$('panelBody').replaceChildren();if($('contextbar'))$('contextbar').hidden=true;findIndex=0}
+function clearSessionUI(){dismissReader();objectPanelAnchor='';panelImagePosition=null;toggleFocus(false);metricsCache=null;outlineSignature='';$('downloadResult')?.remove();if($('findbar'))$('findbar').hidden=true;for(let id of ['findQuery','replaceQuery'])if($(id))$(id).value='';if($('findCount'))$('findCount').textContent='Type to search';if($('inspector'))$('inspector').hidden=true;if($('panelBody'))$('panelBody').replaceChildren();if($('contextbar'))$('contextbar').hidden=true;findIndex=0}
 function updateContext(){if(!editor)return;const image=selectedImagePosition()!==null,table=!image&&editor.isActive('table');$('contextbar').hidden=!table&&!image;$('contextLabel').textContent=table?'TABLE TOOLS':image?'IMAGE TOOLS':'';$('objectTab').hidden=!table&&!image;$('objectTab').textContent=image?'Image':'Table';$('objectDesign').textContent=image?'Image design':'Table design';for(let id of ['addRow','addColumn','deleteRow','deleteColumn'])$(id).hidden=!table;for(let id of ['removeImage','imageDescription'])$(id).hidden=!image;if(editor.isFocused)panelSelection=editor.state.selection.toJSON();if(!$('inspector').hidden&&$('objectTab').classList.contains('active')){if(!image&&!table){$('panelBody').innerHTML='<p>Select an image or place the cursor in a table to continue designing.</p>';objectPanelAnchor=''}else if(objectAnchor()!==objectPanelAnchor)showObjectDesign()}}
 function enterInspector(){
  const panel=$('inspector');

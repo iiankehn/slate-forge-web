@@ -143,13 +143,7 @@ if(!workspaceHost)throw Error('Open a permitted library from Forge Server.');`);
    [original.split('\n').find(line=>line.startsWith('function cacheTab()')), 'function cacheTab(){dirty=false;renderSaveStatus();return true}'],
    ['layout();stats();renderList();save();if(state.recoveryId)','layout();stats();renderList();if(host.pending)save();else renderSaveStatus();if(state.recoveryId)'],
    [original.split('\n').find(line=>line.startsWith("action('end',")),"action('end',()=>host.close());"],
-   ['offerExportCopy(panel,file,label,currentExport);',
-    'offerExportCopy(panel,file,label,currentExport,()=>host.authorizeExport());'],
-   ['function download(name,text,type){let url',`async function download(name,text,type){
- const token=dialogVersion;
- try{await host.authorizeExport()}catch(error){toast(error.message);return}
- if(token!==dialogVersion)return;
- let url`],
+   ['const authorizeDelivery=null;', 'const authorizeDelivery=()=>host.authorizeExport();'],
    ["$('printMeasuredPages').onclick=()=>{cleanupPrint?.();cleanupPrint=printPreview(root)","$('printMeasuredPages').onclick=async()=>{cleanupPrint?.();try{await host.authorizeExport()}catch(e){toast(e.message);return}if(token===dialogVersion)cleanupPrint=printPreview(root)"],
    ["$('storageWarning').hidden=!failed;","$('storageWarning').hidden=!failed&&!host.storagePaused;"],
    ["message=toolsError||deviceError||'This tab could not be saved. Export a backup before leaving.'","message=toolsError||deviceError||(host.storagePaused?'Server saves are paused because storage is low. New edits will wait to sync. Check save status before closing.':'This tab could not be saved. Export a backup before leaving.')"],
