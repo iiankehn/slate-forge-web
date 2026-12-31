@@ -43,3 +43,24 @@ export function offerExportCopy(panel,file,label,current,authorize=async()=>{}){
  };
  panel.append(button);
 }
+
+// Revalidate at the handoff. Standalone sharing stays in the tap handler.
+export function exportDelivery(current,authorize,report){
+ let busy=false;
+ return async(deliver,sharing=false)=>{
+  if(busy)return;
+  busy=true;
+  try{
+   if(!current())return report('This export is no longer current. Export again.');
+   if(authorize){
+    try{await authorize()}catch{return report('Cannot confirm export permission. Check your connection, sign-in and access.')}
+    if(!current())return report('This export is no longer current. Export again.');
+   }
+   if(sharing&&globalThis.navigator?.userActivation?.isActive===false)
+    return report('The share request expired. Tap Share again or use Save.');
+   try{await deliver()}catch(error){
+    if(error.name!=='AbortError')report(sharing?'Sharing is unavailable. Use Save instead.':'Could not start the download.');
+   }
+  }finally{busy=false}
+ };
+}
