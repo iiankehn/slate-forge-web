@@ -6,7 +6,7 @@ Slate Forge is a free, local-first web application for writing, document design 
 
 ## Release status
 
-Slate Forge reached general availability on December 10, 2026. The latest published build is [20261218-0550.428](https://github.com/iiankehn/slate-forge-web/releases/tag/20261218-0550.428).
+Slate Forge reached general availability on December 10, 2026. The most recent verified Web deployment includes the [full-template-editor hotfix](https://github.com/iiankehn/slate-forge-web/pull/119) ([Pages verification](https://github.com/iiankehn/slate-forge-web/actions/runs/50731138340)).
 
 - [Release history](https://github.com/iiankehn/slate-forge-web/releases)
 - [Supported workflows and known limits](docs/GA_SUPPORT_MATRIX.md)
