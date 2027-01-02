@@ -19,7 +19,16 @@ test('Reset settings, recovery deletion and ordinary workspace removal are separ
  await page.locator('[data-home-page=Settings]').click();
  await page.locator('#settingsRibbonMode').selectOption('expanded');
  await page.locator('#uiTheme').selectOption('dark');
- await page.getByText('Reset settings',{exact:true}).click();
+ // Settle the native selects and bring the disclosure fully into view before clicking.
+ const reset=page.getByText('Reset settings',{exact:true});
+ await expect(page.locator('#uiTheme')).toHaveValue('dark');
+ await reset.evaluate(async el=>{
+  await document.fonts.ready;
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ });
+ await reset.click();
+ await expect(button('Restore default settings')).toBeVisible();
  await button('Restore default settings').click();
  await expect(page.locator('#zoomLabel')).toHaveText('100%');
  await expect(page.locator('.ribbon-compact,.ribbon-collapsed')).toHaveCount(0);
