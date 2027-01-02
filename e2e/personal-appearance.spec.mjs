@@ -113,3 +113,41 @@ test('File Appearance keeps personal commands and accessible themes separate fro
  await expect(page.locator('[data-menu-action=find]')).toBeVisible();
  await expect(root).toHaveText('Keep this text');
 });
+
+test('Connect keeps its label and direct fallback readable across themes',async({page,isMobile})=>{
+ await page.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+ await page.goto('./');
+ const doc=page.locator('#document-content'),home=page.locator('#workspaceHome');
+ await expect(doc).toBeAttached();
+ if(await page.locator('#firstVisit').isVisible())await page.locator('[data-skip]').click();
+ if(await home.isVisible())await page.locator('#closeBackstage').click();
+ await doc.fill('Local manuscript');
+ await page.locator('#backstageToggle').click();
+ await page.locator('[data-home-page=Settings]').click();
+ const trigger=home.getByRole('button',{name:'Connect to Server'});
+ const dialog=page.getByRole('dialog',{name:'Forge Server connection'});
+ const connect=dialog.getByRole('button',{name:'Connect',exact:true});
+ for(const [theme,base,accent] of [['white'],['dark'],['contrast'],['vision'],['customLight','#ffffff','#ffffff'],['customDark','#000000','#000000'],['customDark','#ff00ff','#00ff00']]){
+  if(base)for(const [name,value] of [['Main color',base],['Accent color',accent]]){
+   await page.getByLabel(name,{exact:true}).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))},value);
+  }
+  await page.locator('#uiTheme').selectOption(theme);
+  await trigger.click();
+  const input=dialog.getByLabel('Server HTTPS address');
+  await expect(input).toBeFocused();
+  await input.fill('https://server.test');
+  await input.press('Tab');await expect(connect).toBeFocused();
+  const normal=await contrast(connect);
+  const fill=await connect.evaluate(el=>getComputedStyle(el).backgroundColor);
+  if(isMobile)await connect.tap();else{await connect.hover();await connect.click()}
+  const link=dialog.getByRole('link');
+  await expect(link).toHaveAttribute('href','https://server.test');
+  await expect(dialog.locator('iframe')).toHaveCount(0);
+  await expect(connect).toHaveCSS("background-color",fill);
+  for(const ratio of [normal,await contrast(connect),await contrast(link)])expect(ratio,theme).toBeGreaterThanOrEqual(4.5);
+  await link.focus();await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+ }
+ await page.locator('#closeBackstage').click();
+ await expect(doc).toHaveText('Local manuscript');
+});

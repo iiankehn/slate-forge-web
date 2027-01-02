@@ -110,7 +110,8 @@ jobs:
     needs: [plan, build]
     if: contains(fromJSON('["ui","full"]'), needs.plan.outputs.lane)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The full desktop Firefox and WebKit profiles each run 156 journeys sequentially, plus setup and reporting.
+    timeout-minutes: ${{ (matrix.project == 'desktop-firefox' || matrix.project == 'desktop-webkit') && 22 || 15 }}
     strategy:
       fail-fast: false
       matrix:

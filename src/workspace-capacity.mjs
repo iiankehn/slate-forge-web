@@ -12,3 +12,14 @@ export class LibraryBodyIndex{
 }
 export function workspaceUsage(state){const docs=state.docs||[],trash=state.trash||[];return {documents:docs.length,deleted:trash.length,historyEntries:[...docs,...trash].reduce((n,d)=>n+(d.history?.length||0),0),bytes:new TextEncoder().encode(JSON.stringify(state)).length,documentLimit:MAX_DOCUMENTS}}
 export function deviceSaveFailure(error){return error?.name==='QuotaExceededError'?'Device storage is full. Export a backup and remove unused files or workspaces. Your last saved copy was kept.':'Device save failed. Your last saved copy was kept. Export a backup.'}
+
+// Backups append to a library. Encrypted recovery replaces it instead.
+export function checkRestoreCapacity(incoming,existing={}) {
+ validateWorkspaceCounts(incoming,{existingDocuments:existing.docs?.length??0,existingDeleted:existing.trash?.length??0,requireDocuments:true});
+ for(const [field,limit] of [['templates',20],['snippets',30]]){
+  const items=incoming[field]===undefined?[]:incoming[field];
+  if(!Array.isArray(items)||items.some(item=>!item||typeof item!=='object'||Array.isArray(item)))throw Error('Invalid backup '+field+'.');
+  const available=limit-(existing[field]?.length??0);
+  if(items.length>available)throw Error('Cannot restore '+items.length+' '+field+'. Space for '+available+' of '+limit+' remains. Use a workspace with enough room.');
+ }
+}

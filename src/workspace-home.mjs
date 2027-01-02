@@ -1,3 +1,4 @@
+import {connectServer} from './server-connection.mjs';
 import {mountSettings} from './workspace-settings.mjs';
 import {initOnboarding} from './workspace-onboarding.mjs';
 import {renderStarterCards,renderRecentCards} from './workspace-cards.mjs';
@@ -45,6 +46,11 @@ export function initWorkspaceHome({documents,activeId,onOpen,onCreate,onTemplate
   refreshSaveStatus();
   home.querySelector('[data-home-save-help]').onclick=()=>run('appStatus');
   home.querySelector('#closeBackstage').onclick=dismiss;
+  if(!globalThis.forgeWorkspace){
+   const connect=document.createElement("button");
+   connect.textContent="Connect to Server";connect.onclick=connectServer;
+   home.querySelector("nav").append(connect);
+  }
   for(const button of home.querySelectorAll('[data-home-page]'))button.onclick=()=>open(button.dataset.homePage);
   home.querySelector('[data-tour]').onclick=startTour;
   const content=home.querySelector('#homeContent');
