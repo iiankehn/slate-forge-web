@@ -1,6 +1,12 @@
 # Slate Forge Web roadmap
 
-Matrix-scoped GA is complete. The January 1, 2027 milestone concerns polish and bounded compatibility. The approved UI refresh and #102 phone correction are complete. Read [project status](PROJECT_STATUS.md) for active scope and [the development handoff](DEV_HANDOFF.md) for release evidence.
+Web shipped optional Server connections, scoped settings reset and data cleanup, recovery checks, supported file handling and responsive editor refinements in [20270102-1211.486](https://github.com/iiankehn/slate-forge-web/releases/tag/20270102-1211.486). [Release evidence](RELEASE_2027_01_02.md).
+
+## Server candidate and remaining validation
+
+[Server #118](https://github.com/iiankehn/slate-forge-web/pull/118) stays separate at `63f739578413983c73d984d3e689a2558a976e39`. It includes local MFA and passkeys, Backstage administration, document leases, recovery, operator updates and private or public HTTPS. See the [candidate guide](https://github.com/iiankehn/slate-forge-web/blob/63f739578413983c73d984d3e689a2558a976e39/server/README.md). No Server GA deployment is implied.
+
+Keep support claims within verified browser and LibreOffice workflows. Track physical device trust, native sharing and Word exchange separately. Browser storage partitions limit connection coordination. Local files and offline drafts must be reconciled before changing origins. Custom OS menus and a separate native application are outside this release.
 
 ## Deferred compatibility
 
